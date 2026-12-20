@@ -1,0 +1,1862 @@
+% ==============================================================================
+% Neuralese For Dummies: A Seeds-of-Logic Walkthrough
+% Author: Jon Poplett
+% Compile with pdfLaTeX. Repeat until the contents and references settle.
+% ==============================================================================
+\documentclass[11pt,oneside,openany]{book}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,backgrounds,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DummiesBlack,
+  urlcolor=DummiesLink,
+  citecolor=DummiesBlack,
+  pdftitle={Neuralese For Dummies: A Seeds-of-Logic Walkthrough},
+  pdfauthor={Jon Poplett}
+]{hyperref}
+
+% ------------------------------------------------------------------------------
+% Signature "For Dummies" Color Palette
+% ------------------------------------------------------------------------------
+\definecolor{DummiesYellow}{RGB}{255,210,0}
+\definecolor{DummiesGold}{RGB}{225,175,0}
+\definecolor{DummiesBlack}{RGB}{20,20,20}
+\definecolor{DummiesChalk}{RGB}{34,37,42}
+\definecolor{DummiesCream}{RGB}{255,251,232}
+\definecolor{DummiesWarnRed}{RGB}{196,40,28}
+\definecolor{DummiesWarnBg}{RGB}{255,244,242}
+\definecolor{DummiesTechBlue}{RGB}{27,79,114}
+\definecolor{DummiesTechBg}{RGB}{242,247,252}
+\definecolor{DummiesRemGreen}{RGB}{26,115,64}
+\definecolor{DummiesRemBg}{RGB}{242,251,245}
+\definecolor{DummiesGray}{RGB}{245,245,245}
+\definecolor{DummiesLink}{RGB}{11,83,148}
+
+% ------------------------------------------------------------------------------
+% Typography & Page Headers
+% ------------------------------------------------------------------------------
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.28}
+\pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{NEURALESE FOR DUMMIES}}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\bfseries\small\colorbox{DummiesYellow}{\strut\;\thepage\;}}
+\renewcommand{\headrulewidth}{1.2pt}
+
+% Part & Chapter Styling in Classic Yellow-and-Black Chalkboard Aesthetic
+\titleformat{\part}[display]
+  {\centering\sffamily\bfseries}
+  {\colorbox{DummiesBlack}{\textcolor{DummiesYellow}{\strut\quad PART \thepart \quad}}}
+  {14pt}
+  {\Huge\textcolor{DummiesBlack}}
+
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries}
+  {\begin{tcolorbox}[
+      colback=DummiesBlack,
+      colframe=DummiesYellow,
+      boxrule=2.5pt,
+      arc=4pt,
+      left=10pt,right=10pt,top=6pt,bottom=6pt,
+      width=0.42\textwidth
+    ]
+    \large\textcolor{DummiesYellow}{CHAPTER \thechapter}
+   \end{tcolorbox}}
+  {-4pt}
+  {\Huge\textcolor{DummiesBlack}}
+  [\vspace{4pt}{\color{DummiesYellow}\titlerule[3pt]}\vspace{-2pt}{\color{DummiesBlack}\titlerule[1pt]}]
+
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{DummiesBlack}}
+  {\colorbox{DummiesYellow}{\strut\,\thesection\,}}
+  {0.6em}
+  {}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{DummiesTechBlue}}
+  {\thesubsection}
+  {0.5em}
+  {}
+
+% ------------------------------------------------------------------------------
+% Custom Pure-Vector TikZ "For Dummies" Margin Badges (Zero External Font Deps)
+% ------------------------------------------------------------------------------
+\newcommand{\BadgeTip}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Lightbulb
+    \fill[DummiesYellow] (0,0.22) circle (0.42);
+    \fill[DummiesYellow] (-0.20,-0.25) rectangle (0.20,0.05);
+    \draw[DummiesBlack,line width=1pt] (-0.12,-0.10) -- (0,0.18) -- (0.12,-0.10);
+    \fill[white] (-0.14,0.34) circle (0.09);
+    \fill[gray!60] (-0.18,-0.42) rectangle (0.18,-0.25);
+    % Rays
+    \foreach \ang in {35,90,145} {
+      \draw[DummiesYellow,line width=1.2pt] (\ang:0.52) -- (\ang:0.74);
+    }
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {TIP};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeRemember}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesRemGreen!40!DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Tied ribbon bow
+    \draw[DummiesYellow,line width=2.4pt,rounded corners=2pt]
+      (-0.48,0.22) .. controls (-0.15,0.52) and (-0.05,0.12) .. (0,0.08)
+      .. controls (0.05,0.12) and (0.15,0.52) .. (0.48,0.22)
+      .. controls (0.35,-0.08) and (0.08,0.02) .. (0,0.08)
+      .. controls (-0.08,0.02) and (-0.35,-0.08) .. (-0.48,0.22);
+    \draw[DummiesYellow,line width=2.2pt] (-0.08,0.05) -- (-0.28,-0.46);
+    \draw[DummiesYellow,line width=2.2pt] (0.08,0.05) -- (0.28,-0.46);
+    \fill[white] (0,0.08) circle (0.11);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {REMEMBER};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeWarning}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesWarnRed] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Cartoon bomb
+    \fill[DummiesBlack] (-0.06,-0.12) circle (0.44);
+    \fill[DummiesBlack] (0.10,0.20) rectangle (0.28,0.36);
+    \fill[white,opacity=0.8] (-0.22,0.04) circle (0.10);
+    \draw[DummiesYellow,line width=1.5pt] (0.22,0.34) .. controls (0.38,0.52) and (0.48,0.44) .. (0.52,0.56);
+    % Spark
+    \foreach \a in {0,60,120,180,240,300} {
+      \draw[DummiesYellow,line width=1.1pt] ($(0.52,0.56)+(\a:0.05)$) -- ($(0.52,0.56)+(\a:0.20)$);
+    }
+    \node[fill=DummiesBlack,text=DummiesYellow,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {WARNING!};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeTech}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesTechBlue] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Thick-rimmed nerd glasses
+    \fill[white] (-0.36,0.06) circle (0.28);
+    \fill[white] (0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (-0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (0.36,0.06) circle (0.28);
+    \draw[DummiesYellow,line width=2pt] (-0.08,0.10) -- (0.08,0.10);
+    \fill[DummiesBlack] (-0.32,0.06) circle (0.08);
+    \fill[DummiesBlack] (0.40,0.06) circle (0.08);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.6pt,rounded corners=1.5pt] at (0,-0.92) {TECH STUFF};
+  \end{tikzpicture}%
+}
+
+% ------------------------------------------------------------------------------
+% "In This Chapter" & Four Classic Callout Environments
+% ------------------------------------------------------------------------------
+\newtcolorbox{inthischapter}{
+  colback=DummiesCream,
+  colframe=DummiesBlack,
+  boxrule=1.5pt,
+  leftrule=8pt,
+  arc=3pt,
+  title={\sffamily\bfseries\textcolor{DummiesYellow}{IN THIS CHAPTER}},
+  colbacktitle=DummiesBlack,
+  toptitle=4pt,bottomtitle=4pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt
+}
+
+\newenvironment{dummiestip}[1][Tip]{%
+  \begin{tcolorbox}[colback=DummiesCream,colframe=DummiesGold,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTip\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesBlack}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiesremember}[1][Remember]{%
+  \begin{tcolorbox}[colback=DummiesRemBg,colframe=DummiesRemGreen,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeRemember\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesRemGreen!80!black}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummieswarning}[1][Heads Up!]{%
+  \begin{tcolorbox}[colback=DummiesWarnBg,colframe=DummiesWarnRed,boxrule=1.3pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeWarning\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesWarnRed}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiestech}[1][Technical Stuff]{%
+  \begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTech\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesTechBlue}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+% Keep the same field names wherever a record is introduced.
+\newcommand{\UPSNFields}{\texttt{[ClaimShape, Material, Tool, Priority, ClosureStatus, InEdges -> OutEdges]}}
+% Chalkboard Code / SL-UPSN Box
+\newtcolorbox{upsnbox}[1][SL-UPSN / Equation Block]{
+  colback=DummiesChalk,
+  colframe=DummiesYellow,
+  coltext=white,
+  fontupper=\small,
+  boxrule=1.6pt,
+  arc=3pt,
+  title={\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{#1}},
+  colbacktitle=DummiesYellow,
+  left=10pt,right=10pt,top=4pt,bottom=4pt
+}
+
+% ==============================================================================
+% Use a shared visual key for connections throughout the book.
+\tikzset{
+  dataflow/.style={-{Latex[length=2.25mm,width=1.65mm]},line width=.95pt,draw=DummiesBlack},
+  block/.style={draw=DummiesBlack,line width=.95pt,rounded corners=3pt,fill=DummiesCream,
+    align=center,inner sep=3pt,font=\sffamily\footnotesize},
+  edgeword/.style={font=\sffamily\footnotesize,inner sep=2pt,align=center},
+  rowlabel/.style={font=\sffamily\bfseries\footnotesize,inner sep=0pt,anchor=west}
+}
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% FULL-BLEED COVER PAGE
+% ------------------------------------------------------------------------------
+\pagenumbering{Alph}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[inner sep=0pt] at (current page.center) {%
+      \includegraphics[width=\paperwidth,height=\paperheight]{figures/neuralese_for_dummies_cover.jpg}%
+    };
+    % Editable cover copy. Coordinates follow the original 864 by 1152 artwork.
+    \begin{scope}[shift={(current page.north west)},x={0.0011574074\paperwidth},y={-0.00086805556\paperheight}]
+      \filldraw[fill=DummiesCream,draw=DummiesBlack,line width=1.5pt,rounded corners=6pt]
+        (25,501) rectangle (439,694);
+      \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{21}{24}\selectfont]
+        at (46,531) {Inside the book};
+      \foreach \y/\topic in {
+        570/{Send a two-number message},
+        602/{Map rules and exceptions in SL-UPSN},
+        634/{Prove relays work at any finite depth},
+        666/{Audit a proof in twelve steps}} {
+          \fill[DummiesBlack] (50,\y) circle (2.1pt);
+          \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{14}{17}\selectfont]
+            at (65,\y) {\topic};
+      }
+    \end{scope}
+  \end{tikzpicture}
+  \null
+\end{titlepage}
+\frontmatter
+
+% ------------------------------------------------------------------------------
+% TITLE PAGE
+% ------------------------------------------------------------------------------
+\thispagestyle{empty}
+\begingroup
+\centering
+\vspace*{0.17\textheight}
+{\color{DummiesYellow}\rule{0.16\linewidth}{5pt}\par}
+\vspace{12pt}
+{\sffamily\bfseries\fontsize{33}{39}\selectfont\color{DummiesBlack}Neuralese For Dummies\par}
+{\sffamily\bfseries\LARGE\color{DummiesTechBlue}A Seeds-of-Logic Walkthrough\par}
+\vspace{24pt}
+{\sffamily\Large Jon Poplett\par}
+\vspace{1.3cm}
+\begin{minipage}{0.81\linewidth}
+\centering\large\itshape
+\textquotedblleft A listener wants piano. The room votes for drums.\\
+Can a machine send a single message that lets someone else make the right choice in either setting?\textquotedblright
+\end{minipage}\par
+\endgroup
+\clearpage
+
+% ------------------------------------------------------------------------------
+% INTRODUCTION: ABOUT THIS BOOK & ICONS USED
+% ------------------------------------------------------------------------------
+\chapter*{Introduction: Welcome to Neuralese!}
+\addcontentsline{toc}{chapter}{Introduction: Welcome to Neuralese!}
+\markboth{Introduction}{Introduction}
+
+Suppose Mara puts on her headphones and wants to hear \textbf{piano}. Meanwhile, the room takes a vote for the shared speakers and picks \textbf{drums}. Now split that problem across a brick wall: one machine sees the two preferences (but has no idea what playback device is plugged in), and a second machine holds the device switch (but has no idea what anyone voted for). Can the first machine slide \textbf{one tiny two-number message} under the door so the second machine always plays the right instrument?
+
+Yes---and even better, you don't need a supercomputer or hand-wavy metaphors to see \emph{every single gear turn}. In this book, you'll watch two tiny matrices invent their own secret continuous code (\textbf{Neuralese}), translate that code by changing the question, watch a seemingly ``perfect'' model face-plant when chained into a relay, \textbf{prove mathematically} that a well-trained 8-number channel works to any finite tree depth, compile all 256 three-bit Boolean rulebooks out of those same 8 numbers, and connect the whole machine directly to Graph Neural Networks, Transformers, and modern latent reasoning models.
+
+\section*{Your Reading Path}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Chapters 1--3.} Give a rule and its exceptions addresses. Follow Mara's choice through the graph and see how the question guides the choice of tool.
+  \item \textbf{Chapters 4--6.} Find out why four messages suffice and three fail. Train two agents to invent a code, then translate one message by changing the question.
+  \item \textbf{Chapters 7--8.} Watch a relay pass every two-level test and fail at three. Use the Universal Proof Selection Network (UPSN) to see why the 400-update relay needs an induction proof for ``every finite depth.''
+  \item \textbf{Chapter 9.} Reuse that guarantee to build a relay for any finite binary rulebook.
+  \item \textbf{Chapters 10--12.} See how a model can rank tools. Audit a broadcast, trace a failed check to the step that needs repair, and reproduce the relay experiments.
+  \item \hyperref[ex:music-room]{\textbf{Final Exercise (Epilogue, page~\pageref*{ex:music-room}).}} Work with an AI agent to prove the music room rules in Lean. Check that the proof covers the case where nobody votes.
+\end{itemize}
+
+\clearpage
+\section*{Icons Used in This Book}
+
+Keep an eye on the left margin for four trusty signposts:
+
+\begin{dummiestip}[Try This Move]
+Practical mental experiments and quick operational tests---like holding a neural message still while flipping the receiver's question.
+\end{dummiestip}
+
+\begin{dummiesremember}[Keep This in Your Pocket]
+Core structural invariants that govern both symbolic rule graphs and continuous neural channels.
+\end{dummiesremember}
+
+\begin{dummieswarning}[Don't Step on This Rake!]
+Classic traps where unit tests lie, missing speaker votes get multiplied by zero, or correlated channels turn out to be completely ignored.
+\end{dummieswarning}
+
+\begin{dummiestech}[Under the Hood]
+Exact grammar conventions, real-arithmetic derivations, and subtle distinctions between action tests, belief inference, and formal verification.
+\end{dummiestech}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+% ==============================================================================
+% MAIN MATTER
+% ==============================================================================
+\mainmatter
+
+% ==============================================================================
+% PART I
+% ==============================================================================
+\part{Planting the Seed: Rules, Exceptions, and Graphs That Explain Themselves}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 1 (Section 01)
+% ------------------------------------------------------------------------------
+\chapter{Starting with a Rule (and Its Exception)}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Wrapping a familiar formula inside \texttt{@ (current formula) \&}
+  \item Tracing the five founding pages that motivate open, inspectable reasoning
+  \item Stepping into Mara's music room where switching the plug changes the law
+\end{itemize}
+\end{inthischapter}
+
+The \href{https://finaltheory.wordpress.com/}{\emph{Theory of Everything} blog} opens with a deceptively simple observation about rules: \textbf{every rule has an exception, and that claim supplies its own exception}. Rather than throwing old formulas out whenever a boundary case shows up, the author wraps a familiar expression between two marks---keeping the working formula intact while recording the wider universe on the left and its known exceptions on the right:
+
+\begin{upsnbox}[The Origin Seed]
+\begin{verbatim}
+@ (current formula) &
+\end{verbatim}
+\end{upsnbox}
+
+Here is how to read those two wrapper symbols:
+\begin{itemize}[leftmargin=1.5em]
+  \item Read \textbf{\texttt{@}} as \emph{the rest of the universe beyond the expression}, including contextual influences we haven't even identified yet.
+  \item Read \textbf{\texttt{\&}} as \emph{the exceptions we can explicitly name}. An empty right-hand side simply records what we have discovered so far---tomorrow's experiment might fill it in.
+\end{itemize}
+
+That tiny wrapper is the origin seed for our entire walkthrough, and it raises a laser-sharp scaling question:
+
+\begin{dummiesremember}[The Core Scaling Question]
+\textbf{How much of a situation can one representation carry, and how can another mind or machine recover the part that matters right here?} We will follow that exact question from a handwritten rule to a network of learned continuous messages, using the blog as our conceptual starting point and peer-reviewed AI research papers for the historical technical record.
+\end{dummiesremember}
+
+\section{Five Pages, One Starting Point}
+
+Five short pages on the source blog lay out both the technical seed and the human reason for keeping our machinery inspectable:
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} X@{}}
+\toprule
+\textbf{\sffamily Page} & \textbf{\sffamily What It Contributes} \\
+\midrule
+\href{https://finaltheory.wordpress.com/}{The Theory of Everything} &
+Proposes rules and exceptions as a unifying pattern. Its overarching rule makes itself the exception. The page illustrates its notation with the Einstein field equations and Planck scales. \\
+\addlinespace[4pt]
+\href{https://finaltheory.wordpress.com/about/}{About} &
+Envisions a shared, open encyclopedia. For each phenomenon, record the rule and the conditions under which it changes. \\
+\addlinespace[4pt]
+\href{https://finaltheory.wordpress.com/primary-rule-and-examples-of-fundamental-rules-of-subjectivity-in-format/}{Primary Rule and Examples of Fundamental Rules of Subjectivity in Format} &
+Gives rules and exceptions addresses. Individual and group perspectives can exchange precedence. A subject shapes the surrounding world and is shaped by it. \\
+\addlinespace[4pt]
+\href{https://finaltheory.wordpress.com/human-nature-and-the-roll-of-techonogly-in-our-survival/}{Human Nature and the Roll of Technology in our Survival} &
+Uses a shared fire to ask how a tool can spread reason through generosity. It argues for sharing knowledge openly and against imposing a viewpoint through force or deception. \\
+\addlinespace[4pt]
+\href{https://finaltheory.wordpress.com/166-2/}{Words to Live by} &
+Pairs knowledge, wisdom and strength with independent judgment, accountability for the past and resolve about the future. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The first three pages give us our structural notation. The last two tell us \emph{why} black-box mystery isn't good enough: \textbf{when the music suddenly changes, a listener ought to be able to ask why}.
+
+\section{A Rule You Can Actually Hear}
+
+Welcome to our teaching laboratory: a music room with two recordings, \textbf{piano} and \textbf{drums}.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Mara} (our individual listener) chooses \textbf{piano}.
+  \item \textbf{Three people} vote for the room track: \textbf{two vote for drums} and \textbf{one votes for piano}, so the group vote chooses \textbf{drums}.
+  \item The house policy is simple: \textbf{personal headphones follow the listener, while shared speakers follow the room vote}.
+\end{itemize}
+
+In seed notation, that house policy looks like this:
+
+\begin{upsnbox}[The Music Room Seed]
+\begin{verbatim}
+@ (play the listener's choice) & (use the vote on shared speakers)
+\end{verbatim}
+\end{upsnbox}
+
+In the blog's subjectivity example, the group can take precedence over the individual---but a working system still needs an explicit test telling it \emph{when} to switch. Here, the playback device supplies that exact switch. Notice that neither Mara's preference nor the room vote changes when you unplug headphones and plug in speakers, yet \textbf{changing the device alone flips the right answer}.
+
+\begin{dummiestip}[Try It in Your Head!]
+Suppose Mara chooses \textbf{piano} \emph{and} the group vote also chooses \textbf{piano}. Flipping from headphones to shared speakers still switches \emph{whose authority governs}, yet the exact same piano recording comes out of the wire! Observing the final track alone cannot tell you which rule fired---a subtlety that will matter big-time when we start translating learned vectors in Chapter~6.
+\end{dummiestip}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 2 (Section 02)
+% ------------------------------------------------------------------------------
+\chapter{Giving Every Exception a Street Address}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Giving rules and exceptions unambiguous clickable-style IDs
+  \item Separating \emph{calculation order} from \emph{decision authority}
+  \item Seeing why a slick one-line formula loses information when a ballot goes missing
+\end{itemize}
+\end{inthischapter}
+
+Pointing vaguely at ``some exception'' works until your system has ten rules---or an exception has an exception of its own. The source blog solves this with two address templates:
+
+\begin{upsnbox}[Rule \& Exception Identifier Templates]
+\begin{verbatim}
+@(P(Rt)nE)       rule
+@(EP(Rt)nE)      exception
+\end{verbatim}
+\end{upsnbox}
+
+Each piece of that tag has a job:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{P} (\texttt{PrimaryID}) names the rule family (such as \texttt{Music} or \texttt{Broadcast}).
+  \item \texttt{Rt} (\texttt{RuleType}) declares the structural role (\texttt{RP}, \texttt{DEF}, \texttt{GATE}, \texttt{PRERF}, \texttt{RF}, \texttt{STEP}, \texttt{REM}, or \texttt{AUDIT}).
+  \item \texttt{n} (\texttt{Priority}) is a two-digit execution/dependency order (\texttt{00}--\texttt{99}).
+  \item The trailing \texttt{E} (\texttt{ExceptionList}) is either bare \texttt{E} (no attached exception overrides) or \texttt{E} followed by one or more linked exception references. An initial \texttt{E} right after \texttt{@(} marks an exception record itself.
+\end{itemize}
+
+\section{Defining the Machine's Job}
+
+Let's assign three clean variables to our music room:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item $u$ = personal choice,
+  \item $v$ = group choice,
+  \item $q$ = playback device, where $q = 0$ means \textbf{headphones} and $q = 1$ means \textbf{shared speakers}.
+\end{itemize}
+
+Watch closely: we need \textbf{two completely different kinds of order}. \textbf{Calculation order} tells us when each piece of information becomes available (larger node numbers happen later). \textbf{Decision authority} tells us whose preference governs once the test runs.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X >{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+\textrm{\textbf{\sffamily Address}} & \textbf{\sffamily Job} & \textbf{\sffamily Result in Opening Scene} \\
+\midrule
+@(Music(RP)00E) & Set the goal and the allowed tracks. & Choose one track. \\
+@(Music(DEF)01E) & Read both choices and the device. & \texttt{u = piano, v = drums, q = 1} \\
+@(EMusic(GATE)02E) & Test whether the device is shared. & \texttt{True} \\
+@(Music(PRERF)03EMusicGATE02E) & Start with \texttt{u}. Follow the named exception when it fires. & Use \texttt{v}. \\
+@(Music(RF)04E) & Return the chosen track. & Drums \\
+@(Music(AUDIT)05E) & Check that the chosen value came from the authorized source. & Group vote confirmed. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Read that fourth address from left to right like a street sign:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \texttt{Music} is the family.
+  \item \texttt{PRERF} means a \emph{Pre-Exception Fundamental Rule}---a default that yields when its exception fires.
+  \item \texttt{03} places it after the device test at \texttt{02}.
+  \item The suffix \texttt{EMusicGATE02E} points straight to \texttt{@(EMusic(GATE)02E)}: the link names the test, and the test supplies the truth value.
+\end{enumerate}
+
+\begin{dummiestech}[Exception Suffix Grammar \& Standalone vs.\ Co-located Placement]
+Regularizing the spelling into an explicit BNF rule, every attached exception suffix obeys:
+\[
+  \texttt{ExceptionRef ::= PrimaryID RuleType Priority "E"}
+\]
+so \texttt{Music} + \texttt{GATE} + \texttt{02} + \texttt{E} forms \texttt{MusicGATE02E} after the leading separator \texttt{E}. An exception block \texttt{@(E...)} can be placed in either of two equivalent ways:
+\begin{itemize}[leftmargin=1.3em,nosep]
+  \item \textbf{Standalone exception node ($\mathrm{Pri}(E) < \mathrm{Pri}(\mathrm{PRERF})$):} Defined as its own earlier node (here \texttt{02}) feeding the \texttt{PRERF} node (\texttt{03}) via an exception link $\Rightarrow$.
+  \item \textbf{Co-located inline exception ($\mathrm{Pri}(E) = \mathrm{Pri}(\mathrm{PRERF})$):} Bundled inside the same graph node immediately below its \texttt{PRERF} rule (for example \texttt{@(Music(PRERF)03EMusicGATE03E)} paired inline with \texttt{@(EMusic(GATE)03E)}), establishing the default expression first and refining it inline before passing results downstream.
+\end{itemize}
+\end{dummiestech}
+
+\section{Making the Boundary Explicit}
+
+When both inputs are present on a complete ballot, you can compress the entire selector into one line of algebra:
+
+\begin{upsnbox}[The Exact Selector Formula]
+\begin{verbatim}
+choose(u, v, q) = u if q = 0, otherwise v if q = 1
+                = (1 - q)u + qv        for q in {0, 1}
+\end{verbatim}
+\end{upsnbox}
+
+\begin{dummieswarning}[Never Multiply Missing Data by Zero!]
+What if the group ballot is \textbf{missing}?
+\begin{itemize}[leftmargin=1.3em,nosep]
+  \item On \textbf{shared speakers} ($q = 1$), a missing vote changes the problem: the system must record \textbf{pending} and request the missing ballot.
+  \item On \textbf{personal headphones} ($q = 0$), Mara's personal choice $u$ is still completely valid and ready to play!
+\end{itemize}
+If a naive program blindly evaluates $(1 - q)u + qv$ before checking which branch $q$ selected, \texttt{0 * missing\_data} crashes (or propagates \texttt{NaN}) even on headphones! Always check the active gate \emph{before} touching unselected inputs.
+\end{dummieswarning}
+
+\textbf{What survived the compression?} The algebraic formula $(1-q)u + qv$ preserves the exact answer for complete numeric inputs, while the six addressed records preserve \emph{the reason, the authority scope, and the repair route when evidence is missing}. To explain a decision, you need both.
+
+% ------------------------------------------------------------------------------
+% CHAPTER 3 (Section 03)
+% ------------------------------------------------------------------------------
+\chapter{Reading a Rule Graph Like a Plain-English Sentence}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Wiring our six records into an acyclic node graph (\texttt{N00}--\texttt{N05})
+  \item Distinguishing the five arrow types ($\to$, $\Rightarrow$, $\mapsto$, $\dashv$, $\circlearrowleft$)
+  \item Packing metadata, sockets, closure statuses, and compact \texttt{SL-UPSN} punctuation (short for \emph{Seeds-of-Logic / Universal Proof Selection Network})
+\end{itemize}
+\end{inthischapter}
+
+Big rule systems reuse facts constantly. The cleanest discipline is simple: \textbf{give every fact one home, then point to that home wherever it is needed}. Using short local node labels \texttt{N00} through \texttt{N05} for our six music records (a multi-room graph can namespace each room's nodes so ballots never collide):
+
+\begin{enumerate}[leftmargin=2em,nosep]
+  \item \textbf{N00 $\cdot$ Set the rule} --- Choose one recording.
+  \item \textbf{N01 $\cdot$ Bind the facts} --- Personal piano, group drums.
+  \item \textbf{N02 $\cdot$ Check the device} --- Speakers activate the gate.
+  \item \textbf{N03 $\cdot$ Apply the exception} --- Use the group preference.
+  \item \textbf{N04 $\cdot$ Return the choice} --- Play drums.
+  \item \textbf{N05 $\cdot$ Audit the route} --- Compare with the ballot.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  rec/.style={block,text width=2.90cm,minimum height=1.12cm},
+  control/.style={rec,fill=DummiesYellow!42},
+  audit/.style={rec,fill=DummiesTechBg,draw=DummiesTechBlue},
+  repair/.style={dataflow,dashed,draw=DummiesTechBlue,rounded corners=4pt},
+  override/.style={-{Implies[length=2.7mm]},double,double distance=1.5pt,
+                    line width=.7pt,draw=DummiesWarnRed}
+]
+  \node[rec] (n00) at (0,0) {\textbf{N00 (RP)}\\Choose a track};
+  \node[rec] (n01) at (4,0) {\textbf{N01 (DEF)}\\Read $u,v,q$};
+  \node[control] (n02) at (8.45,0) {\textbf{N02 (GATE)}\\Is $q=1$?};
+  \node[control] (n03) at (8.45,-2.52) {\textbf{N03 (PRERF)}\\Select $u$ or $v$};
+  \node[rec] (n04) at (12.68,-2.52) {\textbf{N04 (RF)}\\Return the track};
+  \node[audit] (n05) at (12.68,0) {\textbf{N05 (AUDIT)}\\Check the source};
+  \draw[dataflow] (n00) -- (n01);
+  \draw[dataflow] (n01) -- node[edgeword,above] {$q$} (n02);
+  \draw[dataflow,rounded corners=4pt] (n01.north) -- (4,1.22)
+    -- node[edgeword,above] {Original inputs for the audit} (12.68,1.22) -- (n05.north);
+  \draw[dataflow,rounded corners=3pt] ([xshift=6mm]n01.south)
+    |- node[pos=.77,edgeword,above] {$u,v$} (n03.west);
+  \draw[override] (n02.south) -- node[edgeword,right=2pt,text=DummiesWarnRed] {Override if $q=1$} (n03.north);
+  \draw[dataflow] (n03) -- (n04);
+  \draw[dataflow] (n04) -- (n05);
+  \draw[repair] (n03.south) -- (8.45,-3.77)
+    -- node[edgeword,below,text=DummiesTechBlue] {Missing choice? Repair and restart.}
+    (3.4,-3.77) -- ([xshift=-6mm]n01.south);
+\end{tikzpicture}
+\caption{The six music records. Black arrows carry data. The red double arrow activates the group vote on speakers. The dashed blue path starts a fresh run if the selected input is missing.}
+\label{fig:tikz-music-dag}
+\end{figure}
+
+\section{Five Kinds of Arrows (Never Mix Them Up!)}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}c >{\raggedright\arraybackslash}p{0.34\textwidth} X@{}}
+\toprule
+\textbf{\sffamily Link} & \textbf{\sffamily How to Read It} & \textbf{\sffamily Music Example} \\
+\midrule
+$A \to B$ & $B$ consumes a result from $A$. & The device reading feeds the test. \\
+$A \Rightarrow B$ & $A$ supplies an exception condition for $B$. & Shared playback switches the source to the vote. \\
+$A \mapsto B$ & $A$ fills an input slot of a reusable rule $B$. & A particular vote tally supplies $v$ to an already defined selector. \\
+$A \dashv B$ & The two claims cannot hold together in this setting. & Speakers require drums, yet a proposed output says piano. \\
+$A \circlearrowleft B$ & A failed check points to the step to revisit. & A missing tally sends the reader back to the ballot. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In tonight's run (Figure~\ref{fig:tikz-music-dag}), $\texttt{N01} \to \texttt{N02}$ supplies the device, $\texttt{N01} \to \texttt{N03}$ supplies the two choices, and $\texttt{N02} \Rightarrow \texttt{N03}$ tells the selector when to override its default. The chosen track travels forward along $\texttt{N03} \to \texttt{N04} \to \texttt{N05}$, where \texttt{N05} cross-checks it against \texttt{N01}. Forward calculation never loops backward: a repair ($\circlearrowleft$) starts a \emph{fresh} run once missing inputs arrive, and a slot instantiation ($\mapsto$) can be filled downstream because the abstract rule was already defined for every valid value. Keeping these five arrows distinct ensures \textbf{a conclusion never supplies its own evidence}.
+
+\section{How Do You Pick the Next Tool?}
+
+Mara and the room both pick piano. Ask \emph{``What plays?''} and you can answer immediately. Ask \emph{``Did the room follow the rule?''} and hearing piano tells you very little. Even a machine that ignores the vote could pass that test.
+
+Keep the music room. Change the question. What would you check now?
+
+\clearpage
+The \textbf{Universal Proof Selection Network (UPSN)} starts with two questions. What kind of claim are you making? What are you working with? Together they guide your choice of tool. Each tool gives you something specific to establish, called an \textbf{obligation}.
+
+\begin{center}
+  \sffamily\bfseries\color{DummiesTechBlue}
+  \texttt{ClaimShape} $+$ \texttt{Material} $\longrightarrow$ \texttt{Tool}
+\end{center}
+
+At \texttt{N03} the device decides whose choice counts. At \texttt{N05} you check the choice against the original inputs. To catch a machine that always plays Mara's pick, let the room vote for drums and plug in the speakers. Now the two rules give different answers.
+
+\subsection*{The six-field record}
+
+\begin{upsnbox}[A Six-Field Node Vector]
+{\footnotesize\UPSNFields\par}
+\begin{verbatim}
+N03 = [Gate, Music, Select, 03, CONDITIONAL, {N01,N02} -> {N04}]
+\end{verbatim}
+\end{upsnbox}
+
+Read the first three fields together. A \texttt{Gate} in the \texttt{Music} room calls for \texttt{Select}. The remaining fields tell you when to run it, what it still depends on, and which nodes supply and receive its data. Here the selector needs the choices from \texttt{N01} and the switch from \texttt{N02} before it can pass a track to \texttt{N04}.
+
+\subsection*{Sockets and closure}
+Three marks tell you where the evidence comes from.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily}l X@{}}
+\toprule
+\textrm{\textbf{\sffamily Mark}} & \textbf{\sffamily Question to Ask} \\
+\midrule
+{[}[C:Select]] & What result was derived inside the system? Here it is the two-case selector identity. \\
+{[}[E:VotePolicy]] & What rule did we import? Here it is the room's published voting procedure. In a proof it could be a cited theorem. \\
+{<}{<}S:Ballot{>}{>} & What must a caller supply for this instance? Here it is tonight's actual authenticated ballot. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A \textbf{socket} is an input with an explicit contract: if the rule demands tonight's authenticated ballot, a tally from yesterday's jam session fails the contract even if it happens to name the same instrument! A node's \textbf{closure status} tells you which requirements still need attention.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l X@{}}
+\toprule
+\textrm{\textbf{\sffamily Status in Compact Record}} & \textbf{\sffamily What the Reader Actually Has} \\
+\midrule
+CLOSED\_INTERNAL & A derivation purely from definitions and earlier internal results (can be a proved implication). \\
+CLOSED\_MOD\_EXT & A derivation using named external published results; check their hypotheses at the point of use. \\
+CONDITIONAL & An implication whose application still depends on a stated caller/premise socket. \\
+EXTERNAL\_SOCKET & An imported fact or published theorem, with an explicit citation and conditions of use. \\
+USER\_PREMISE\_SOCKET & A premise the caller must supply or establish to trigger the intended conclusion. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+These status labels record the writer's assessment; to verify any label, follow the incoming links and check the argument yourself. Every supplied premise carries a scope, and every internal deduction inherits the dependencies it consumes---so preserve those upstream dependencies even when a later summary displays only the final headline.
+
+\section{Reading Your First Compact \texttt{SL-UPSN} Block}
+
+Putting the blog's address template together with explicit machine-parseable operators gives us a compact rule block:
+
+\begin{upsnbox}[Compact SL-UPSN Selector Block]
+\begin{verbatim}
+@(Music(PRERF)03EMusicGATE02E)
+  !!execT100 $. /q in {0,1}
+  =sub$. ls[u,v] from @@(N01)
+  If @@(N02) Then:
+      =subX$. chosen := v
+  Else:
+      chosen := u
+  If chosen_is_present Then:
+      @@(N04) := chosen
+  Else -> RouteRepair(N01)
+\end{verbatim}
+\end{upsnbox}
+
+Translate that straight into English: start in the active room (\texttt{\$.}) at local execution stage \texttt{T100}, enforce the domain guard $q \in \{0,1\}$, bring local choices \texttt{ls[u,v]} into scope from \texttt{@@(N01)}, branch to exception state \texttt{=subX\$.} ($v$) when \texttt{@@(N02)} fires or default to $u$, and either emit \texttt{@@(N04)} or invoke \texttt{Else -> RouteRepair(N01)} if the selected value is missing. \textbf{The punctuation has done its job:} we now know the exact behavior any learned neural system must reproduce.
+
+% ==============================================================================
+% PART II
+% ==============================================================================
+\part{Teaching Two Machines to Pass Secret Notes}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 4 (Section 04)
+% ------------------------------------------------------------------------------
+\chapter{How Much Meaning Has to Fit Under the Door?}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Splitting our music room across a brick wall between a \textbf{Sender} and a \textbf{Receiver}
+  \item Proving why fewer than four distinguishable messages \emph{must} fail
+  \item Seeing how changing who sees what---or testing only easy cases---reshapes a protocol
+\end{itemize}
+\end{inthischapter}
+
+Now let's cut the job in half across two separate agents (assuming both preferences $u$ and $v$ are present throughout our neural experiments):
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item The \textbf{Sender} sees both preferences $(u, v)$---Mara's pick and the room vote---but has \textbf{zero access to the playback device $q$}.
+  \item The \textbf{Receiver} holds the playback device switch $q$, but has \textbf{zero access to either preference}.
+  \item Before the Receiver chooses a track, the Sender gets to slide \textbf{one single message} through the wall.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_music_room_split.jpg}
+\caption{One message, shown on both sides of the wall. For Mara's piano choice ($u=-1$) and the room's vote for drums ($v=+1$), the Sender transmits $[+0.992,-0.719]$. Only the Receiver knows whether to use headphones ($q=0$, piano) or speakers ($q=1$, drums).}
+\label{fig:music-room-split}
+\end{figure}
+
+Look at the four situations the Sender might observe:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{\sffamily What the Sender Sees} & \textbf{\sffamily If Asked for Headphones ($q=0$)} & \textbf{\sffamily If Asked for Speakers ($q=1$)} \\
+\midrule
+Piano, piano & Piano & Piano \\
+Piano, drums & Piano & Drums \\
+Drums, piano & Drums & Piano \\
+Drums, drums & Drums & Drums \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cover the first column with your thumb: the pair of required answers in columns~2 and~3 still uniquely identifies the Sender's entire row! Now keep column~1 covered and hide \emph{either} column~2 or column~3: pairs of rows instantly collapse into twins.
+
+\begin{dummiesremember}[Two questions about the same four rows]
+\textbf{Can four messages work?} This is an existence claim. Build a code. Label the rows \texttt{00}, \texttt{01}, \texttt{10}, \texttt{11}. Let the Receiver read the first bit on headphones and the second on speakers, with $0$ for piano and $1$ for drums. All eight answers match.
+
+\textbf{Could three messages work?} Use the pigeonhole principle. Two rows must share a message. Pick a device on which those rows differ. The Receiver gets the same message and device twice, yet owes two different answers. A deterministic Receiver must get one wrong.
+\end{dummiesremember}
+
+The table stayed put. Changing the claim changed the tool, from constructing a code to finding a collision. That's the UPSN step from Chapter~3.
+
+So four distinguishable messages are necessary and sufficient. In a fixed-length binary code, four states require \textbf{two bits}. (In continuous math, a single real number with four well-separated levels could also carry four states if the decoder separates them; two floating-point numbers use far more raw storage than two bits, because our lower bound counts \emph{distinguishable alternatives}, not bytes of RAM.)
+
+\clearpage
+\section{Change Who Sees What (and Watch Protocols Cheat!)}
+
+Two quick thought experiments reveal \emph{why} protocols take the shapes they do:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Let the Sender peek at the device $q$ first.} Now the Sender can pick the winning instrument itself and transmit only ``Piano'' or ``Drums''---\textbf{two messages (one bit)} suddenly suffice!
+  \item \textbf{Keep the wall, but only test rounds where Mara and the room agree.} A lazy Receiver that completely ignores the group vote and always plays Mara's personal choice will score a glittering \textbf{100\% on your test suite}---and fail the moment a real disagreement happens!
+\end{enumerate}
+
+In our true setup, the Sender \emph{must} preserve both possible answers inside one message because the Receiver's question is still unknown when the message leaves.
+
+% ------------------------------------------------------------------------------
+% CHAPTER 5 (Section 05)
+% ------------------------------------------------------------------------------
+\chapter{Letting the Agents Invent Neuralese}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Building an 8-weight continuous communication channel with zero hardcoded symbols
+  \item Training Sender matrix $A$ and Receiver matrix $B$ end-to-end by gradient descent
+  \item Tracing Mara's exact opening scene to six decimal places
+\end{itemize}
+\end{inthischapter}
+
+In Chapters~2 and~3, a human writer gave every rule and exception a name. Now we throw away the codebook: we show our two agents examples of right decisions and let gradient descent invent whatever continuous numbers cross the wire. Following \href{https://aclanthology.org/P17-1022/}{Andreas, Dragan, and Klein (2017)}, we call those learned inter-agent vectors \textbf{Neuralese}.
+
+Code \textbf{$-1$ for piano} and \textbf{$+1$ for drums}, and stack the two preferences into a column vector $x = [u, v]^{\mathsf{T}}$ (where ${}^{\mathsf{T}}$ turns a row into a column). Give the Sender a $2\times 2$ weight matrix $A$ (four adjustable numbers) and the Receiver a $2\times 2$ weight matrix $B$ (four more adjustable numbers, counting Receiver rows starting at $0$), initialized with small pseudorandom values:
+
+\begin{upsnbox}[The Four Equations of Our Neuralese Channel]
+\begin{verbatim}
+m = tanh(A x)                sender produces two numbers in (-1, +1)
+z = B m                      receiver computes two device scores (row 0, row 1)
+p = 1 / (1 + exp(-z[q]))     model probability for drums on device q
+r = 2p - 1 = tanh(z[q]/2)    signed output in (-1, +1) for the next stage
+\end{verbatim}
+\end{upsnbox}
+
+Each row of $A$ mixes $u$ and $v$ into a weighted sum, and $\tanh$ squeezes that sum smoothly into $(-1, +1)$. At the other side of the wall, the Receiver multiplies by $B$ and looks up score $z[q]$: positive selects \textbf{drums}, negative selects \textbf{piano}, and exact zero records a \textbf{tie}. (Note that $p$ is simply the output of our logistic training objective---it carries no independent guarantee of real-world probability calibration!)
+
+\section{What We Designed vs.\ What Training Discovered}
+
+Let's be crystal clear about who did what:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item \textbf{Human design:} The $\pm 1$ track codes, the two input slots, the Receiver's $q \in \{0,1\}$ switch, the 2-number channel width, and the scoring rule. Whose preference \emph{ought} to govern is already baked into the task and the Receiver's switch.
+  \item \textbf{Learned by gradient descent:} The eight weights inside $A$ and $B$---and therefore \emph{how to pack two alternatives into one continuous message}. The training data never tell the Sender what numbers $m = [m_1, m_2]^{\mathsf{T}}$ should contain!
+\end{itemize}
+
+For each of the 4 preference rows and both device questions ($4 \times 2 = 8$ questions total), let $y \in \{-1, +1\}$ be the target instrument. The logistic loss on one question is $\log(1 + \exp(-y\, z[q]))$, which punishes confident wrong answers heavily. Differentiating the mean cost across all 8 questions pushes gradients backward through the Receiver and right across the communication channel into the Sender---the differentiable communication principle studied by \href{https://arxiv.org/abs/1605.06676}{Foerster et al.\ (2016)}.
+
+\section{One Complete Transmission (Seed 7, 400 Updates)}
+
+Run the exact training recipe from Chapter~12 for 400 full-batch updates starting from seed~7. Training settles onto these two $2 \times 2$ matrices (rounded to six decimals):
+\[
+  A \approx \begin{bmatrix} -0.891752 & 1.865894 \\ 1.844001 & 0.937774 \end{bmatrix},
+  \qquad
+  B \approx \begin{bmatrix} -1.556751 & 5.570846 \\ 5.376055 & 1.334489 \end{bmatrix}.
+\]
+
+Now feed in Mara's opening scene---Mara wants piano ($u = -1$) and the room votes drums ($v = +1$), so $x = [-1, +1]^{\mathsf{T}}$:
+
+\begin{upsnbox}[Mara's Scene Travelling Across the Wire]
+\begin{verbatim}
+A x      ~= [  2.757646, -0.906227 ]
+m        ~= [  0.991983, -0.719317 ]
+B m      ~= [ -5.551472,  4.373033 ]
+P(drums) ~= [  0.003867,  0.987544 ]
+\end{verbatim}
+\end{upsnbox}
+
+Look at that single pair of numbers sliding under the door: $m \approx [0.991983, -0.719317]$.
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item Plug in \textbf{headphones} ($q = 0$): score $-5.551472 < 0$ ($0.39\%$ drums) $\implies$ \textbf{plays Piano!}
+  \item Plug in \textbf{speakers} ($q = 1$): score $+4.373033 > 0$ ($98.75\%$ drums) $\implies$ \textbf{plays Drums!}
+\end{itemize}
+\textbf{The switch happens entirely at the Receiver.} The Sender never needed to know what was plugged in.
+
+\clearpage
+\section{Two Very Different Kinds of ``Vectors''}
+
+Compare \texttt{[Gate, Music, Select, 03, CONDITIONAL, ...]} from Chapter~3 with \texttt{[0.991983, -0.719317]}:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item The \textbf{symbolic six-field vector} records the route we chose. Its first three fields tell us that a \texttt{Gate} in the \texttt{Music} room calls for \texttt{Select}.
+  \item The \textbf{Neuralese vector} is the output of a fitted nonlinear function where \emph{both} Receiver rows mix \emph{both} coordinates, and retraining from another seed invents a completely different numeric code.
+\end{itemize}
+Where did our origin seed \texttt{@ (formula) \&} go? The setting \texttt{@} became observations split between two agents; the default rule became the Receiver's first question ($q=0$); the exception \texttt{\&} selected the Receiver's second question ($q=1$); the learned message carried both answers simultaneously; and the explicit \texttt{SL-UPSN} graph kept the human explanation of \emph{who has authority to choose}.
+
+% ------------------------------------------------------------------------------
+% CHAPTER 6 (Section 06)
+% ------------------------------------------------------------------------------
+\chapter{Translating Secret Numbers by Changing the Question}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Why intercepting one action misleads you about what a Neuralese vector means
+  \item Measuring candidate English translations by sum of squared differences
+  \item Testing causality with three interventions---and rotating the whole language $90^\circ$
+\end{itemize}
+\end{inthischapter}
+
+Suppose you wiretap the hallway and intercept \texttt{[0.991983, -0.719317]} while the shared speakers boom \textbf{drums}. Does \texttt{[0.991983, -0.719317]} translate to \emph{``Play drums!''}?
+
+Not so fast! Leave the intercepted message frozen and swap the Receiver's plug to headphones. The exact same Receiver reading the exact same message now plays \textbf{piano}. So the faithful English translation of \texttt{[0.991983, -0.719317]} is:
+\begin{center}
+  \sffamily\bfseries\large ``Personal choice, piano. Room choice, drums.''
+\end{center}
+
+\section{A Systematic Two-Question Translation Table}
+
+Send each of the four learned messages to the Receiver twice---holding the message fixed while toggling only $q \in \{0,1\}$---and record $P(\text{drums})$:
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{\sffamily Message, Rounded} & \textbf{\sffamily Headphones ($q=0$)} & \textbf{\sffamily Speakers ($q=1$)} & \textbf{\sffamily Shortest Row Description} \\
+\midrule
+\texttt{[-0.751, -0.992]} & 1.26\% & 0.47\% & Both choose piano. \\
+\texttt{[+0.992, -0.719]} & 0.39\% & 98.75\% & Personal piano, room drums. \\
+\texttt{[-0.992, +0.719]} & 99.61\% & 1.25\% & Personal drums, room piano. \\
+\texttt{[+0.751, +0.992]} & 98.74\% & 99.53\% & Both choose drums. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+To score any proposed English reading quantitatively, write its two predicted answers using $0$ for piano and $1$ for drums. Compare them with the probabilities $[0.003867,0.987544]$ from row~2.
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item ``Play drums everywhere'' predicts $[1,1]$. The squared error is
+    $(1-0.003867)^2+(1-0.987544)^2\approx\mathbf{0.9924}$.
+  \item ``Personal piano, room drums'' predicts $[0,1]$. The squared error is
+    $(0-0.003867)^2+(1-0.987544)^2\approx\mathbf{0.00017}$.
+\end{itemize}
+
+\begin{dummiestech}[Action Matching vs.\ Belief Matching in \emph{Translating Neuralese}]
+The 2017 \href{https://aclanthology.org/P17-1022.pdf}{\emph{Translating Neuralese}} paper goes one step deeper: it aligns messages across protocols by comparing the posterior \emph{belief distribution} a listener infers about the world. Our two-output test compares \emph{actions}. Because each of our four world rows produces a unique pair of actions, actions uniquely identify the world state here. In a richer room---say, 99 people voting---a Receiver could pick drums accurately while knowing nothing at all about the vote margin!
+\end{dummiestech}
+
+\section{Three Causal Interventions}
+
+Correlation alone is cheap. Run three controlled surgeries on the channel:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Change the device ($q$).} One fixed message drives two opposite actions, isolating the Receiver's local context.
+  \item \textbf{Swap the Sender's preferences ($[u,v] \mapsto [v,u]$).} The two disagreement rows flip to wrong answers while the two agreement rows survive: exactly \textbf{4 of 8} decisions remain right.
+  \item \textbf{Mute the message ($m \leftarrow [0,0]^{\mathsf{T}}$).} Our bias-free Receiver outputs $z = [0,0]^{\mathsf{T}}$, turning all \textbf{8 of 8} decisions into exact ties (4 right in expectation under a fair coin flip).
+\end{enumerate}
+
+\begin{dummieswarning}[The Ignored-Channel Pitfall]
+As \href{https://arxiv.org/abs/1903.05168}{Lowe et al.\ (2019)} showed in emergent-communication experiments, a Sender's message can correlate strongly with an action even when the Receiver completely ignores the wire! Always intervene on the channel while holding the Receiver's side information fixed to prove the message actually causes the behavior.
+\end{dummieswarning}
+
+\section{Rotate the Language \texorpdfstring{$90^\circ$}{90 Degrees}}
+
+Imagine rotating a city map by a quarter turn while rotating your street-grid overlay by the exact same quarter turn. Every coordinate printed on paper changes; every route through town stays identical! Any orthogonal rotation matrix $R$ ($R^{\mathsf{T}} R = I$) applied right at the channel boundary after $\tanh$ does the exact same thing:
+
+\begin{upsnbox}[Invariance Under Orthogonal Channel Rotation]
+\begin{verbatim}
+m' = R m                 rotate the transmitted message coordinates
+B' = B R^T               rotate the receiver's reading grid to match
+B' m' = B R^T R m = B m  every score stays identical (since R^T R = I)
+\end{verbatim}
+\end{upsnbox}
+
+At $90^\circ$ ($R = \begin{bsmallmatrix}0 & -1\\ 1 & 0\end{bsmallmatrix}$), Mara's message $[0.991983, -0.719317]$ turns into $[0.719317, 0.991983]$. Pair it with the updated Receiver $B'$ and all \textbf{8 of 8} scores stay identical up to rounding. Feed it to the old un-rotated Receiver $B$ and accuracy crashes to \textbf{4 of 8}!
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt,anchor=north west] (art) at (0,0)
+    {\includegraphics[width=\linewidth]{figures/fig2_rotate_language.jpg}};
+  \begin{scope}[x={(art.north east)},y={(art.south west)}]
+    \fill[white] (.019,.222) -- (.118,.222) -- (.118,.304) -- (.019,.365) -- cycle;
+    \fill[white] (.525,.222) -- (.616,.222) -- (.616,.374) -- (.525,.294) -- cycle;
+    \node[font=\sffamily\bfseries\small,fill=DummiesYellow!72,rounded corners=2pt,inner sep=3pt] at (.069,.259) {$+90^\circ$};
+    \node[font=\sffamily\bfseries\small,fill=DummiesYellow!72,rounded corners=2pt,inner sep=3pt] at (.568,.259) {$-90^\circ$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The Sender rotates each message a quarter turn counterclockwise. The updated Receiver uses $B'=BR^{\mathsf T}$, so it undoes the turn before applying $B$. It gets all eight answers right. The original Receiver gets four right and four wrong.}
+\label{fig:rotate-language}
+\end{figure}
+
+\clearpage
+\begin{figure}[!htbp]
+\centering
+% The left panel uses the same scale for both coordinates. The two close
+% points are plotted at their actual positions and magnified below.
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  marklabel/.style={font=\sffamily\bfseries\small,inner sep=1pt},
+  coordtext/.style={anchor=west,font=\ttfamily\footnotesize,inner sep=0pt},
+  mzero/.style={draw=DummiesTechBlue,line width=1.1pt},
+  mone/.style={draw=DummiesWarnRed,line width=1.1pt,dash pattern=on 4pt off 2pt},
+  turned/.style={draw=DummiesRemGreen,line width=1.15pt}]
+  \node[rowlabel] at (0,0) {The four messages and a quarter turn};
+  \begin{scope}[shift={(4.36,-4.51)},x=3.48cm,y=3.48cm]
+    \fill[DummiesCream!72] (-1,-1) rectangle (1,1);
+    \draw[gray!32,step=1.74cm] (-1,-1) grid (1,1);
+    \draw[gray!68] (-1,-1) rectangle (1,1);
+    \draw[-{Latex},line width=.65pt] (-1.09,0) -- (1.09,0);
+    \draw[-{Latex},line width=.65pt] (0,-1.09) -- (0,1.09);
+    \node at (1.065,-.092) {$m_1$};
+    \node at (.104,1.096) {$m_2$};
+    \node[below] at (-1,0) {$-1$};
+    \node[below left] at (.99,0) {$1$};
+    \node[above left] at (0,1) {$1$};
+    \node[below left] at (0,-1) {$-1$};
+    \draw[mzero] (-1,-.27944606) -- (1,.27944606);
+    \draw[mone] (.24822835,-1) -- (-.24822835,1);
+    \draw[turned,-{Latex[length=2.3mm,width=1.6mm]},shorten <=3pt,shorten >=4pt]
+      (.991983,-.719317) arc[start angle=-35.947,delta angle=90,radius=1.225335];
+    \fill[DummiesBlack] (-.750519,-.992359) circle[radius=1.65pt];
+    \fill[DummiesBlack] (.991983,-.719317) circle[radius=1.65pt];
+    \fill[DummiesBlack] (-.991983,.719317) circle[radius=1.65pt];
+    \fill[DummiesBlack] (.750519,.992359) circle[radius=1.24pt];
+    \fill[DummiesRemGreen] (.719317,.991983) circle[radius=1.24pt];
+    \node[marklabel] at (-.75,-.868) {PP};
+    \node[marklabel] at (.825,-.72) {PD};
+    \node[marklabel] at (-.82,.72) {DP};
+    \node[marklabel] at (.805,.734) {DD};
+    \node[marklabel,text=DummiesRemGreen] at (.54,.878) {PD$'$};
+  \end{scope}
+  \begin{scope}[shift={(9.43,0)}]
+    \node[rowlabel] at (0,0) {Message key};
+    \foreach \y/\name/\desc/\xx/\yy in {
+       -.63/PP/{Piano, piano}/-0.751/-0.992,
+       -1.79/PD/{Piano, drums}/+0.992/-0.719,
+       -2.95/DP/{Drums, piano}/-0.992/+0.719,
+       -4.11/DD/{Drums, drums}/+0.751/+0.992}{
+      \node[rowlabel] at (0,\y) {\name};
+      \node[anchor=west,inner sep=0pt] at (.98,\y) {\desc};
+      \node[coordtext] at (.98,\y-.43) {[\xx, \yy]};
+    }
+    \node[rowlabel,text=DummiesRemGreen] at (0,-5.27) {PD$'$};
+    \node[anchor=west,inner sep=0pt,text=DummiesRemGreen] at (.98,-5.27) {PD after rotation};
+    \node[coordtext] at (.98,-5.7) {[+0.719, +0.992]};
+    \node[rowlabel] at (0,-6.69) {Original decision boundaries};
+    \draw[mzero] (0,-7.31) -- (.7,-7.31);
+    \node[anchor=west] at (.79,-7.31) {Headphones, $z_0=0$};
+    \draw[mone] (0,-7.98) -- (.7,-7.98);
+    \node[anchor=west] at (.79,-7.98) {Speakers, $z_1=0$};
+  \end{scope}
+  \draw[gray!65] (0,-9.05) -- (15.65,-9.05);
+  \node[rowlabel] at (0,-9.6) {A closer look at PD$'$ and DD};
+  \node[anchor=west,inner sep=0pt] at (0,-10.14) {Both round to $m_2=0.992$. The axes below use different magnifications.};
+  \begin{scope}[shift={(2.22,-13.18)},x=2.86cm,y=.778cm]
+    % x is (m1 - .70) / .02 and y is (m2 - .9918) / .0002.
+    \fill[DummiesTechBg] (0,0) rectangle (4,3);
+    \foreach \i/\xval in {0/0.70,1/0.72,2/0.74,3/0.76,4/0.78}{
+       \draw[gray!38] (\i,3) -- (\i,0) node[below=2pt,text=black] {\xval};
+    }
+    \foreach \i/\yval in {0/0.9918,1/0.9920,2/0.9922,3/0.9924}{
+       \draw[gray!38] (4,\i) -- (0,\i) node[left=3pt,text=black] {\yval};
+    }
+    \draw (0,3) -- (0,0) -- (4,0);
+    \node at (4.25,0) {$m_1$};
+    \node at (-.61,1.5) {$m_2$};
+    \fill[DummiesRemGreen] (.965829,.913846) circle[radius=2.4pt]
+      node[above right=3pt,fill=DummiesTechBg,inner sep=1.5pt,text=DummiesRemGreen] {\textbf{PD$'$} $(0.719317,0.991983)$};
+    \fill[DummiesBlack] (2.525942,2.795119) circle[radius=2.4pt]
+      node[below right=3pt,fill=DummiesTechBg,inner sep=1.5pt] {\textbf{DD} $(0.750519,0.992359)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The first letter gives the headphone answer and the second gives the speaker answer. P means piano and D means drums. The green arc carries PD to PD$'$ through a $90^\circ$ turn about the origin. The dashed and solid lines show where each original score changes sign.}
+\label{fig:tikz-message-space}
+\end{figure}
+
+\noindent\textbf{Why does the old Receiver get fooled?} In Figure~\ref{fig:tikz-message-space}, the rotated message PD$'$ sits close to DD. The old Receiver gives PD$'$ two positive scores, $+4.406$ and $+5.191$, so it plays drums for both questions. The updated Receiver recovers $-5.551$ and $+4.373$, restoring piano for headphones and drums for speakers.
+
+% ==============================================================================
+% PART III
+% ==============================================================================
+\part{Chaining Relays and Proving They Work at Every Finite Depth}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 7 (Section 07)
+% ------------------------------------------------------------------------------
+\chapter{Chaining Agents Together (and Watching Unit Tests Lie)}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Feeding two rooms' continuous signed outputs $[r_{\mathrm{left}}, r_{\mathrm{right}}]$ into a Producer stage
+  \item Catching the 29-step model failing a 2-level relay after acing $8/8$ unit tests
+  \item Counting all $2^{2^{d+1}-1}$ tree configurations and seeing why pure testing hits a wall
+\end{itemize}
+\end{inthischapter}
+
+Let's scale our music studio up! Imagine \textbf{two rooms} (Left Room and Right Room), each with its own personal choice, group vote, and headphone/speaker switch. Sitting above both booths is a \textbf{Broadcast Producer}, who flips a master switch choosing either the Left Room or the Right Room for the live broadcast.
+
+Notice the magic: \textbf{the Producer has inherited the exact same selection problem with different nouns!} Instead of rounding each room's decision back to a discrete word (``Piano'' or ``Drums''), each room passes its continuous signed output $r = 2p - 1 = \tanh(z[q]/2) \in (-1, +1)$ straight upward as $[r_{\mathrm{left}}, r_{\mathrm{right}}]^{\mathsf{T}}$ into the Producer's Sender matrix $A$---reusing the \textbf{exact same eight learned weights $(A, B)$} at every node and decoding the sign only at the very top!
+
+\section{A Smooth Relay at 400 Updates}
+
+With our 400-step weights, watch the continuous signals glide through a two-level broadcast:
+
+\begin{center}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+\textbf{\sffamily Selector Stage} & \textbf{\sffamily Input Pair} & \textbf{\sffamily Switch} & \textbf{\sffamily Signed Result $r$} \\
+\midrule
+Left room & Piano ($-1$), drums ($+1$) & Speakers ($q=1$) & $+0.975088$ \\
+Right room & Drums ($+1$), piano ($-1$) & Speakers ($q=1$) & $-0.975088$ \\
+Producer & $+0.975088$, $-0.975088$ & Left ($q=0$) & $\mathbf{+0.991762}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The top Sender transmits $[-0.990807, +0.708244]$---almost identical to the pure discrete $(D, P)$ row $[-0.992, +0.719]$, shifted slightly because its inputs were $\pm 0.975088$ instead of $\pm 1$---and the broadcast cleanly plays \textbf{Drums} ($+0.991762 > 0$).
+
+\section{A Relay That Crashes Even Though Every Single Unit Test Passed!}
+
+Now rewind training and pause at \textbf{update 29}. Test that 29-step model on all 8 original single-room questions: \textbf{it scores a gleaming 8 out of 8 (100\%)!} Ship it to production, right?
+
+Watch what happens when the Left Room has \textbf{(Drums, Drums) on Speakers}, the Right Room has \textbf{(Drums, Piano) on Headphones}, and the Producer selects \textbf{Left}:
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{\sffamily Stage} & \textbf{\sffamily What Should Happen} & \textbf{\sffamily Actual Signed Output $r$} \\
+\midrule
+Left room & Drums & $+0.006036$ \\
+Right room & Drums & $+0.883889$ \\
+Producer (selects Left!) & Drums & $\mathbf{-0.242854}$ \textbf{(Piano?!)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{figures/fig3_step29_relay_fail.jpg}
+\caption{At step 29 both rooms signal drums. The Producer selects the left room ($q=0$) and receives $(+0.006,+0.884)$. This pair lies inside the training square, away from its four corners. The Producer returns $-0.243$, so the broadcast plays piano.}
+\label{fig:step29-fail}
+\end{figure}
+
+\clearpage
+\textbf{Both rooms are right, and the Producer is dead wrong!} Why? Because the Left Room barely squeaked past zero ($+0.006036$). Pairing a whisper ($+0.006$) with a shout ($+0.884$) creates a continuous vector the single-stage training set $\{\pm 1\}^2$ never showed the Producer. Rounding intermediate outputs to $\pm 1$ would hide the bug; keeping the channel continuous exposes the exact compositional hazard we have to conquer.
+
+\section{Counting Every Possible Tree Configuration}
+
+At binary tree depth $d$, there are $2^d$ binary track leaves and $2^d - 1$ independent binary switches, giving $2^{2^{d+1}-1}$ total configurations. Enumerating \emph{every single configuration} across depths $1$, $2$, and $3$ (trained only on the 8 depth-1 decisions!) reveals a sobering curve:
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{\sffamily Training Updates} & \textbf{\sffamily One Selector / 8} & \textbf{\sffamily Two Levels / 128} & \textbf{\sffamily Three Levels / 32,768} \\
+\midrule
+0 & 4 & 64 & 16,260 \\
+29 & 8 & 108 & 24,956 \\
+50 & 8 & 128 & 32,752 \\
+400 & 8 & 128 & 32,768 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{dummieswarning}[Where the tests stop]
+At \textbf{50 updates}, the relay gets $8/8$ and $128/128$ right, then misses \textbf{16 of 32,768} at depth~3. Replay case~27182 in Chapter~12. At \textbf{400 updates}, all three columns are perfect. What tells us the next level will work?
+
+Try two checks from Chapter~11. \textbf{\#10 (evidence)} limits the count to the depths tested. \textbf{\#6 (induction)} asks how a result at one level carries over to the next. The table alone leaves that question open.
+\end{dummieswarning}
+
+\begin{dummiestech}[The UPSN route from testing to proof]
+\textbf{Claim.} The eight-weight relay at update~400 selects the right track at every finite depth $d$.
+
+\textbf{Shape and material.} ``Every'' gives a universal claim. Each selector reads two earlier signals. This recursion forms a finite directed acyclic graph (DAG). Use \textbf{induction with a safe-lane invariant}.
+
+\textbf{What must survive?} A correct sign can be as weak as $+0.006$. Give piano the lane $[-1,-0.9]$ and drums $[0.9,1]$. Chapter~8 has three jobs. Show that leaves start in the right lane, each selector preserves the chosen lane, and the root therefore plays the right track.
+\end{dummiestech}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 8 (Section 08)
+% ------------------------------------------------------------------------------
+\chapter{Proving Your Relay Works at Any Finite Depth}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Defining the safe signal lanes $[-1, -0.9]$ (Piano) and $[0.9, 1]$ (Drums)
+  \item Proving by hand that the 400-step selector maps safe lanes strictly back into safe lanes
+  \item Establishing a guaranteed $\pm 0.10$ channel noise tolerance at every single node
+\end{itemize}
+\end{inthischapter}
+
+What does the next selector need from us? A sign tells it which track won. A lower bound on signal strength lets it pass the answer on. The promise we keep at every node is called an \textbf{invariant}. For the 400-update weights we can prove it in real arithmetic.
+
+\begin{dummiesremember}[The Any-Depth Safe-Lane Theorem]
+\textbf{If both incoming signals represent their tracks with magnitude between $0.9$ and $1$---that is, inside $[-1, -0.9]$ for Piano or $[0.9, 1]$ for Drums---then for either binary switch $q \in \{0,1\}$, the selected output $r = \tanh(z[q]/2)$ carries the exact right sign \emph{and} lands back inside $[-1, -0.9] \cup [0.9, 1]$.}
+\end{dummiesremember}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt,anchor=north west] (art) at (0,0)
+    {\includegraphics[width=\linewidth]{figures/fig4_safe_lane_highway.jpg}};
+  % The two thresholds have different units. Set them as separate inequalities.
+  \begin{scope}[x={(art.north east)},y={(art.south west)}]
+    \node[rotate=-14,align=center,inner sep=0pt,rounded corners=2pt,
+          draw=DummiesBlack,line width=.9pt,fill=DummiesCream,
+          minimum width=2.31cm,minimum height=1.13cm,
+          font=\sffamily\footnotesize] at (.897,.529)
+          {$|z[q]|>\ln 19$\\[2pt]$|r|>0.9$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Piano stays in $[-1,-0.9]$ and drums in $[0.9,1]$. The sign gives the track. The magnitude keeps the signal in its lane. The allowed noise of $\pm0.10$ applies to each message coordinate between the Sender and Receiver at every gate.}
+\label{fig:safe-lanes}
+\end{figure}
+
+\section{Working Through the Four Worst-Case Bounds by Hand}
+
+Call the two incoming numbers $a$ and $b$, with $|a|, |b| \in [0.9, 1]$. Below are the printed 6-decimal weights; our inequalities deliberately use slightly looser conservative numbers so they simultaneously cover both the printed decimals and the full double-precision trained weights:
+
+\begin{upsnbox}[The 400-Step Selector Equations]
+\begin{verbatim}
+m_1 = tanh(-0.891752 a + 1.865894 b)
+m_2 = tanh( 1.844001 a + 0.937774 b)
+z_0 = -1.556751 m_1 + 5.570846 m_2
+z_1 =  5.376055 m_1 + 1.334489 m_2
+\end{verbatim}
+\end{upsnbox}
+
+Check the two message coordinates first:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Sign and floor of $m_1$ and $m_2$:} Even if $a$ pulls maximally against $b$ ($|a|=1$, $|b|=0.9$), $1.865 \times 0.9 - 0.893 = 0.7855 > 0.70$, so $\operatorname{sign}(m_1) = \operatorname{sign}(b)$. Likewise, $1.843 \times 0.9 - 0.939 = 0.7197 > 0.70$, so $\operatorname{sign}(m_2) = \operatorname{sign}(a)$. Both coordinates therefore always satisfy $|m_1|, |m_2| > \tanh(0.70) > \mathbf{0.60}$.
+  \item \textbf{Reinforcement when inputs agree ($\operatorname{sign}(a) = \operatorname{sign}(b)$):} The two terms inside $m_2$ pull together, giving $|m_2| > \tanh(0.9 \times (1.843 + 0.937)) = \tanh(2.502) > \mathbf{0.98}$.
+  \item \textbf{Reinforcement when inputs disagree ($\operatorname{sign}(a) = -\operatorname{sign}(b)$):} The two terms inside $m_1$ pull together, giving $|m_1| > \tanh(0.9 \times (0.891 + 1.865)) = \tanh(2.4804) > \mathbf{0.98}$.
+\end{itemize}
+
+Now multiply the selected Receiver score $z[q]$ by the target sign it \emph{ought} to have (so positive means right, and we subtract at full magnitude $|m_i| \le 1$ whenever a term opposes us):
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{\sffamily Input Signs} & \textbf{\sffamily Selected Side} & \textbf{\sffamily Conservative Lower Bound on Correctly Signed Score} \\
+\midrule
+Same ($\operatorname{sign} a = \operatorname{sign} b$) & First ($q=0$, $z_0$) & $5.570 \times 0.98 - 1.558 = 3.9006 > \mathbf{3.90}$ \\
+Same ($\operatorname{sign} a = \operatorname{sign} b$) & Second ($q=1$, $z_1$) & $5.375 \times 0.60 + 1.334 \times 0.98 = 4.53232 \approx 4.5323 > \mathbf{4.53}$ \\
+Opposite ($\operatorname{sign} a \neq \operatorname{sign} b$) & First ($q=0$, $z_0$) & $1.556 \times 0.98 + 5.570 \times 0.60 = 4.86688 \approx 4.8669 > \mathbf{4.86}$ \\
+Opposite ($\operatorname{sign} a \neq \operatorname{sign} b$) & Second ($q=1$, $z_1$) & $5.375 \times 0.98 - 1.335 = 3.9325 > \mathbf{3.93}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Let $s\in\{-1,+1\}$ be the track chosen by the exact rule at this node. The four rows give the same guarantee, even in the weakest case:
+\[
+   s\,z[q] > 3.90 > \ln 19, \qquad
+   s\,r = \tanh(s\,z[q]/2) > \tanh(\ln(19)/2) = 0.9.
+\]
+Now we can check off the three obligations from Chapter~7.
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Start at the leaves.} Every leaf is $-1$ or $+1$, already in its correct lane in $[-1,-0.9]\cup[0.9,1]$.
+  \item \textbf{Preserve the invariant.} Assume both children are in their correct lanes. The bound above puts the parent in the lane of the selected child, since $|r|\leq 1$. This works for either switch.
+  \item \textbf{Read the root.} Induct on height, the longest path up from a leaf. Both inputs have smaller height, even when several selectors reuse a signal. Every node in a finite DAG has finite height. At the root the lane's sign gives the exact track for every finite depth $d$.
+\end{enumerate}
+
+\section{A Guaranteed Channel Noise Tolerance}
+
+Suppose gremlins perturb \emph{each} transmitted coordinate $m_1, m_2$ by at most $0.10$ in absolute value after encoding and before decoding at \emph{every single node in the tree}. The larger sum of absolute entries in a row of $B$ is $1.556751 + 5.570846 = 7.127597 < \mathbf{7.14}$, so the selected score $z[q]$ can shift by at most $7.14 \times 0.10 = \mathbf{0.714}$. Even our weakest lower bound still clears the $\log(19)$ threshold comfortably:
+\[
+  3.90 - 0.714 = \mathbf{3.186} > \log(19) \approx 2.94444.
+\]
+Thus $\pm 0.10$ per message coordinate is a \textbf{guaranteed noise tolerance} under which the entire any-depth induction continues to hold! Note that $\pm 0.10$ is a provably safe allowance rather than the tightest ceiling---establishing the exact maximum disturbance tolerance would require further nonlinear boundary analysis. (And as always, respect the stated boundary: a wrong switch $q$, a missing ballot, or a retrained decoder changes the premise and calls for a new check.)
+
+% ------------------------------------------------------------------------------
+% CHAPTER 9 (Section 09)
+% ------------------------------------------------------------------------------
+\chapter{Compiling Any Binary Rulebook Out of Eight Numbers}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Reusing one question across each level to implement \emph{any} Boolean truth table
+  \item Compiling a 3-question room fallback policy (\texttt{01010111}) and testing all 256 rulebooks
+  \item Extending the engine to multi-bit outputs, \texttt{pending} flags, and unrolled state machines
+\end{itemize}
+\end{inthischapter}
+
+In Chapters~7 and~8, every selector node had its own independent switch. Watch what happens when we \textbf{share one question across all nodes at the same tree level}: our exact same eight weights $(A, B)$ suddenly become a universal compiler for \textbf{any yes-or-no rulebook over any finite set of binary inputs}!
+
+Take three binary questions for a fuller room policy---where a valid group vote in this exercise always requests \textbf{Drums}, and the room has explicitly adopted a \textbf{fallback} that uses the personal preference whenever the group vote is unavailable (replacing our earlier \texttt{pending} policy):
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item $q_1$: Is playback \textbf{shared}? ($0$ = no, $1$ = yes)
+  \item $q_2$: Is the \textbf{group vote available}? ($0$ = no, $1$ = yes)
+  \item $q_3$: Does the \textbf{listener want drums}? ($0$ = piano, $1$ = drums)
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{\sffamily Shared ($q_1$)} & \textbf{\sffamily Vote Available ($q_2$)} & \textbf{\sffamily Listener Wants Drums ($q_3$)} & \textbf{\sffamily Output} \\
+\midrule
+0 & 0 & 0 & Piano ($0 \leftrightarrow -1$) \\
+0 & 0 & 1 & Drums ($1 \leftrightarrow +1$) \\
+0 & 1 & 0 & Piano ($0 \leftrightarrow -1$) \\
+0 & 1 & 1 & Drums ($1 \leftrightarrow +1$) \\
+1 & 0 & 0 & Piano ($0 \leftrightarrow -1$) \\
+1 & 0 & 1 & Drums ($1 \leftrightarrow +1$) \\
+1 & 1 & 0 & Drums ($1 \leftrightarrow +1$) \\
+1 & 1 & 1 & Drums ($1 \leftrightarrow +1$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Reading downward in binary order \texttt{000} through \texttt{111}, the output column is \texttt{01010111}. Code those eight truth-table leaves as $-1$ and $+1$, pair adjacent neighbors using $q_3$ at the bottom level, pair the four survivors using $q_2$ in the middle, and let $q_1$ choose at the root (Figure~\ref{fig:tikz-rulebook-tree}). Follow input \texttt{110} (shared speakers, vote available, listener wants piano): $q_3=0$ picks leaf~\texttt{110} (index~6, Drums), $q_2=1$ picks that right branch, and $q_1=1$ picks that right half---playing \textbf{Drums}!
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  leaf/.style={block,fill=DummiesGray,minimum width=1.63cm,minimum height=1.04cm,
+               inner sep=1.5pt,font=\sffamily\footnotesize},
+  sel/.style={block,fill=DummiesYellow!43,minimum height=.93cm,minimum width=2.56cm},
+  hi/.style={draw=DummiesWarnRed,line width=1.35pt,fill=DummiesWarnBg},
+  branch/.style={-{Latex[length=1.85mm]},draw=black!57,line width=.75pt},
+  chosen/.style={-{Latex[length=2.25mm]},draw=DummiesWarnRed,line width=1.45pt}]
+  % Binary addresses are printed above the track signs. There is one arrow
+  % per child, ending at its own port on the parent.
+  \foreach \i/\bits/\track/\sign in {
+    0/000/P/-1,1/001/D/+1,2/010/P/-1,3/011/D/+1,
+    4/100/P/-1,5/101/D/+1,6/110/D/+1,7/111/D/+1}{
+    \ifnum\i=6
+      \node[leaf,hi] (L\i) at (2*\i,0) {\texttt{\textbf{\bits}}\\\track\ $\sign$};
+    \else
+      \node[leaf] (L\i) at (2*\i,0) {\texttt{\bits}\\\track\ $\sign$};
+    \fi}
+  \foreach \j in {0,1,2} {
+    \node[sel] (A\j) at (1+4*\j,1.95) {$q_3=0$};
+  }
+  \node[sel,hi] (A3) at (13,1.95) {$q_3=0$};
+  \node[sel] (B0) at (3,3.95) {$q_2=1$};
+  \node[sel,hi] (B1) at (11,3.95) {$q_2=1$};
+  \node[sel,hi,minimum width=5.2cm] (root) at (7,5.95)
+      {$q_1=1$\quad\textbf{Drums}\quad $r\approx +0.975$};
+  \foreach \j/\l/\r in {0/0/1,1/2/3,2/4/5,3/6/7}{
+    \ifnum\j=3
+      \draw[chosen] (L\l.north) -- ([xshift=-5mm]A\j.south);
+    \else
+      \draw[branch] (L\l.north) -- ([xshift=-5mm]A\j.south);
+    \fi
+    \draw[branch] (L\r.north) -- ([xshift=5mm]A\j.south);
+  }
+  \draw[branch] (A0.north) -- ([xshift=-6mm]B0.south);
+  \draw[branch] (A1.north) -- ([xshift=6mm]B0.south);
+  \draw[branch] (A2.north) -- ([xshift=-6mm]B1.south);
+  \draw[chosen] (A3.north) -- ([xshift=6mm]B1.south);
+  \draw[branch] (B0.north) -- ([xshift=-13mm]root.south);
+  \draw[chosen] (B1.north) -- ([xshift=13mm]root.south);
+\end{tikzpicture}
+\caption{Read the tree from the bottom up. Each of the seven selectors uses the same weights $(A,B)$. At every level, 0 selects the left input and 1 the right. The red path traces the choice for \texttt{110} in the rulebook \texttt{01010111}. The root's positive signal decodes to drums.}
+\label{fig:tikz-rulebook-tree}
+\end{figure}
+
+\clearpage
+\section{Why This Scales to Every Finite Binary Rulebook}
+
+Any Boolean function $f(q_1, \dots, q_k)$ splits recursively by holding its first bit at $0$ ($f_0$) vs.\ $1$ ($f_1$):
+\[
+  f(q_1, \dots, q_k) = \operatorname{choose}\!\big(f_0(q_2, \dots, q_k),\; f_1(q_2, \dots, q_k),\; q_1\big).
+\]
+At $k = 0$ questions, a rule is a constant $\pm 1$ leaf. Because Chapter~8 proved that replacing every exact $\operatorname{choose}$ with our 400-step continuous Neuralese channel preserves signs across every finite tree, \textbf{the table stores the policy while the 8 shared weights implement the universal selection operation}!
+
+\begin{dummiestip}[Why Did the 50-Step Model Pass All 2,048 Rulebook Tests?]
+Three questions admit $2^{2^3} = 256$ distinct binary rulebooks, or $256 \times 8 = \mathbf{2,048}$ total input-table decisions. Our 400-step model gets \textbf{2,048 / 2,048} right---and surprisingly, the \textbf{50-step model also gets 2,048 / 2,048 right}, even though it failed 16 depth-3 cases in Chapter~7! Why? Because sharing switches across a level restricts which combinations of asymmetric intermediate signal strengths are \emph{reachable}!
+\end{dummiestip}
+
+\section{Complexity, Multi-Bit Alphabets, and State Machines}
+
+There is no ``largest'' finite rule graph: an explicit table over $k$ questions uses $2^k$ leaves, $2^k - 1$ selectors, and $k$ parallel stages (at $k = 20$ questions, that's already $1,048,576$ leaves---eight shared weights don't make the truth table vanish, though identical subtrees can share nodes and compact symbolic rules let us skip building flat tables!).
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item \textbf{Multi-bit outputs \& \texttt{pending}:} Parallel output trees represent any finite alphabet, including a dedicated validity bit carrying \textbf{pending} alongside the track bit.
+  \item \textbf{Finite-state machines (FSMs):} Feed \texttt{(current\_state\_bits, observation\_bits)} in at tick $t$, emit \texttt{(output\_bits, next\_state\_bits)}, and explicitly \textbf{decode valid signs back to binary bits} before using \texttt{next\_state\_bits} as discrete switches $q$ on tick $t+1$. Unrolling any fixed number of ticks gives a finite DAG; proving that an open-ended loop \emph{eventually halts} always requires its own separate termination proof.
+\end{itemize}
+
+% ==============================================================================
+% PART IV
+% ==============================================================================
+\part{Scaling Up to Modern AI, Mastering SL-UPSN, and the Part of Twelve Checks}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 10 (Section 10)
+% ------------------------------------------------------------------------------
+\chapter[From Rule Graphs to GNNs, Transformers, and Latent Reasoning]{From Rule Graphs to GNNs,\\Transformers, and Latent Reasoning}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Turning six-field \texttt{SL-UPSN} records into learnable graph node states $h_i^0$
+  \item Comparing message passing and attention, then separating tool ranking from proof checking
+  \item Locating latent vector boundaries across Transformers, Coconut, and LatentMAS
+\end{itemize}
+\end{inthischapter}
+
+Our 8-weight selector gave us an exact case where symbolic rules and continuous messages agree provably. Larger modern AI models go further: they learn \emph{which} neighbors to combine, \emph{how} to update hidden states, and \emph{what} to transmit on round $t+1$---changing what we have to test and prove!
+
+\section{Turning a Six-Field Record into a Neural State}
+
+Take the record from Chapter~3. Give each of the first three fields an integer ID and look up a learned vector for it. Combine those vectors with the available facts. The last field tells us which neighbors can exchange messages.
+
+\begin{upsnbox}[Embedding an SL-UPSN Node Record]
+{\footnotesize\UPSNFields\par}
+\begin{verbatim}
+features_i = concat(embed(ClaimShape_i), embed(Material_i),
+                    embed(Tool_i), Priority_i,
+                    flags(ClosureStatus_i), observations_i)
+h_i^0      = tanh(W features_i + b)
+\end{verbatim}
+\end{upsnbox}
+
+\begin{dummieswarning}[Hide the verdict from the input features]
+Hide the field you want the network to predict. Mask \texttt{Tool} when ranking tools and \texttt{ClosureStatus} when predicting closure. Remove downstream verdicts and links that give the answer away. Keep the original rule and its evidence available to the deterministic checker.
+\end{dummieswarning}
+
+\section{Message Passing on Graphs vs.\ Scaled Dot-Product Attention}
+
+Each edge $e_{ji}$ carries information from node $j$ to node $i$. A \textbf{Message-Passing Neural Network} (\href{https://arxiv.org/abs/1704.01212}{Gilmer et al., 2017}) updates states synchronously each round $t$ as follows. In our broadcast, first return \texttt{pending} if a required vote is missing.
+
+\begin{upsnbox}[Graph Message Passing (MPNN)]
+\begin{verbatim}
+m_{j->i}^t = M(h_j^t, h_i^t, e_{ji})    form each permitted edge message
+a_i^t      = sum_j m_{j->i}^t           aggregate arriving messages at node i
+h_i^{t+1}  = U(h_i^t, a_i^t)            update receiver state
+output     = Readout(final states)      answer the task
+\end{verbatim}
+\end{upsnbox}
+
+\textbf{Attention} (\href{https://arxiv.org/pdf/1706.03762}{Vaswani et al., 2017}) instead lets the receiver broadcast a numerical \texttt{query} against candidate \texttt{key} vectors (applying an eligibility mask first to exclude expired ballots!):
+
+\begin{upsnbox}[Single-Head Scaled Dot-Product Attention]
+\begin{verbatim}
+score_j  = (query . key_j) / sqrt(d_k)
+weight_j = exp(score_j) / sum_{eligible k} exp(score_k)
+answer   = sum_{eligible j} weight_j * value_j
+\end{verbatim}
+\end{upsnbox}
+
+Watch the boundary math! Suppose two candidates have scores $0$ and $\log(3)$, giving softmax weights $\frac{1}{1+3} = \frac{1}{4}$ (on Piano, $-1$) and $\frac{3}{1+3} = \frac{3}{4}$ (on Drums, $+1$). Their blended answer is:
+\[
+  \tfrac{1}{4}(-1) + \tfrac{3}{4}(+1) = \mathbf{+0.5}.
+\]
+Our hard switch would have output $+1$. The soft attention blend has the right sign ($+0.5 > 0$), \textbf{but $+0.5$ falls outside Chapter~8's $[0.9, 1]$ safe lane}! Different operators require different compositional guarantees---and because an attention weight only measures how much a value enters a sum, testing whether a ballot \emph{caused} the final decision requires removing or replacing it and rerunning downstream steps.
+
+\begin{dummiestip}[Choosing which tool to try first]
+Imagine a separate model trained to rank candidate tools $T_i$ using the claim shape $S$, material $M$ and available context $C$. Its output is a distribution
+\[
+     P(T_i\mid S,M,C).
+\]
+For the relay, it might rank induction ahead of enumeration. Try induction first. Can you prove the parent stays in the selected lane? The $+0.5$ blend above fails that check, however highly the model ranks induction.
+
+\textbf{The model ranks the tools. The deterministic Closure Audit gates acceptance.} A probability never discharges an obligation. The checker needs evidence for each one, including the bound that carries the signal to the next level.
+\end{dummiestip}
+
+\section{Following the Latent Vector Boundary in Modern LLMs}
+
+Whenever someone talks about ``latent reasoning'' or ``Neuralese'' in modern language models (including \href{https://cdn.openai.com/pdf/d57827c6-10bc-47fe-91aa-0fde55bd3901/monitoring-monitorability.pdf#page=8}{discussions of chain-of-thought monitorability}), always ask one sharp question first: \textbf{who produced this vector, and what reads it next?}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} X@{}}
+\toprule
+\textbf{\sffamily Where the Numerical State Goes} & \textbf{\sffamily What It Does} & \textbf{\sffamily Concrete Research Example} \\
+\midrule
+To a different agent & Carries information another policy can act on. & Sender/Receiver in Chapter~5, or \href{https://aclanthology.org/P17-1022/}{\emph{Translating Neuralese}} (Andreas et al., 2017). \\
+\addlinespace[4pt]
+To the next layer of one model & Updates how a token position represents its context. & Attention and feed-forward blocks inside a \href{https://arxiv.org/abs/1706.03762}{Transformer} (Vaswani et al., 2017). \\
+\addlinespace[4pt]
+Back into the same model as its next input & Allows extra continuous computation steps before emitting a word. & \href{https://arxiv.org/abs/2412.06769}{Coconut} (Hao et al., 2024) feeds the final hidden state back as an input embedding during latent steps. \\
+\addlinespace[4pt]
+To a shared working memory for several agents & Lets downstream agents reuse intermediate numerical representations. & \href{https://arxiv.org/abs/2511.20639}{LatentMAS} (Zou et al., 2025) studies latent multi-agent collaboration. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Remember Chapter~6's $90^\circ$ rotation lesson: two independently trained models can share the exact same vector width ($d = 4096$, or $d = 2$!) and disagree completely on what every coordinate means unless their reference frames are aligned.
+
+% ------------------------------------------------------------------------------
+% CHAPTER 11 (Section 11)
+% ------------------------------------------------------------------------------
+\chapter{Reading SL-UPSN Both Ways (and the Twelve-Point Audit!)}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Tracing a complete two-room broadcast miniature backward and forward
+  \item Mastering the full \texttt{SL-UPSN} Reader's Key in one reference table
+  \item Using the twelve checks to find the first step that needs repair
+\end{itemize}
+\end{inthischapter}
+
+Here is the pro move for reading any compact rule graph: \textbf{start at the bottom and read backward} to list every obligation the conclusion owes; \textbf{then start at the top and run forward} to verify which obligations were actually paid!
+
+\section{A Complete Two-Room Broadcast Miniature}
+
+Our venue accepts a live broadcast only when the continuous Neuralese relay from Chapter~7 agrees with the authorized room policy:
+
+\begin{upsnbox}[Complete SL-UPSN Broadcast System]
+\begin{verbatim}
+@(Broadcast(RP)00E)
+  $.PK @@(1)nn =sub$. rooms := [left, right]
+  [[E:VotePolicy]]  <<S:Ballots>>  <<S:Devices>>  <<S:Producer>>
+
+@(Broadcast(DEF)01E)
+  !!execT100 $.
+  If all_required_inputs_present Then:
+      ls[choices, votes, devices, producer] := bind(rooms, supplied facts)
+  Else -> RouteRepair(missing_input)
+
+@(EBroadcast(GATE)02E)
+  !!execT100 $. laoo* ls[devices] from @@(N01)
+  If shared Then: =subX$. source := group
+  Else: source := personal
+
+@(Broadcast(PRERF)03EBroadcastGATE02E)
+  !!execT200 $. /both_choices_available
+  laoo** ms[room_signals] := encode_and_read_each(@@(N01), @@(N02))
+  =subX2$. combined := encode_and_read(room_signals, producer)
+
+@(Broadcast(RF)04E)
+  !!execT300 $. ns{eligible_sessions}
+  expected := exact_select(choices, votes, devices, producer)
+  If sign(combined) = expected Then: [[C:AgreementForThisRun]]
+  Else -> RouteRepair(N03)
+
+@(Broadcast(AUDIT)05E)
+  Check evidence, active gates, result, unresolved inputs
+\end{verbatim}
+\end{upsnbox}
+
+The block describes how to run the broadcast. The priority numbers tell you where to start, the labels identify each step, and the execution marks show when to check the result.
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Read backward:} \texttt{[[C:AgreementForThisRun]]} at \texttt{04} demands \emph{both} \texttt{combined} and an independent \texttt{expected} reference. \texttt{combined} at \texttt{03} requires two room messages plus \texttt{producer}, and each room encoder needs a device plus \emph{both} complete choices---so a missing ballot leaves this run pending even though a headphones-only symbolic shortcut could answer a narrower question.
+  \item \textbf{Run forward (Chapter~7 inputs):} Left Room $(P, D)$ on speakers $\to +0.975088$; Right Room $(D, P)$ on speakers $\to -0.975088$; Producer selects Left $\to \texttt{combined} = +0.991762$ ($> 0$, Drums), matching $\texttt{expected} = \text{Drums}$!
+  \item \textbf{Remove the left ballot:} Even though the device says shared speakers, validation stops immediately at \texttt{01} (\texttt{RouteRepair(missing\_input)}). The conditional statement about what \emph{would} follow from a supplied ballot remains valid, while \textbf{a high model score is never allowed to supply missing evidence}.
+\end{itemize}
+
+\section{The Complete Reader's Key}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\ttfamily\footnotesize}p{0.34\textwidth} X@{}}
+\toprule
+\textrm{\textbf{\sffamily Written Mark}} & \textbf{\sffamily Read It As} \\
+\midrule
+\$. \;\textperiodcentered\; \$.PK & Begin in the active setting, or at its summary interface. \\
+@@(N03) \;\textperiodcentered\; @@(1)nn & Follow a node address, or reserve a numbered interface slot. A pointer names something you can look up. \\
+=sub\$. & Bind local facts inside this setting. \\
+\{\} \$. proj(){-}{-} \;\textperiodcentered\; subX\$. \;\textperiodcentered\; =subX\$. & Isolate a branch and name its exceptional state. Check what remains in the ordinary branch. \\
+=subX2\$. & Recombine several branches or collections into one result. \\
+ls[...] \;\textperiodcentered\; ms[...] \;\textperiodcentered\; ns\{...\} & Look for the local items, the merged calculation, and the domain of the conclusion. \\
+laoo* \;\textperiodcentered\; laoo** \;\textperiodcentered\; laoo*** & Read a local pass (\texttt{*}), a grouped or nested operation (\texttt{**}), and a global or limiting argument (\texttt{***}). Each needs its own definition of what varies. \\
+!!execT100 \;\textperiodcentered\; !!execT200 \;\textperiodcentered\; !!execT300 & Locate the local calculation (\texttt{T100}), the analysis or aggregation (\texttt{T200}), and the final decision or closure (\texttt{T300}). \\
+/guard \;\textperiodcentered\; If ... Then & Check what must already hold, then test what activates the branch. \\
+Else -> RouteRepair(...) & Name the earliest fact or operation to revisit if the check fails. \\
+RP, DEF, PRERF, RF & Root, definition, overridable default, and fundamental rule. \\
+STEP, REM, GATE, AUDIT & Intermediate calculation, remark or constraint, decision test, and final check. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Try the repair pointer.} A missing ballot sends you to \texttt{N01}. If both ballots are present and the broadcast disagrees with the exact choice, start with \texttt{N03}. A new ballot won't tell you how a good signal became a bad one.
+
+\clearpage
+\section{Twelve Questions Before Accepting an Output}
+
+Start with a claim you can check. Try ``the relay works at every finite depth.'' Which questions can you answer from Chapter~7's table? Which ones need Chapter~8's proof?
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\sffamily}p{0.26\textwidth} X@{}}
+\toprule
+\textbf{\sffamily Check} & \textbf{\sffamily Ask} \\
+\midrule
+01 $\cdot$ Claim & Is the output about one session, the test set, or every allowed network? \\
+02 $\cdot$ Assumptions & Which facts are derived, cited or supplied? Did we assume anything extra? \\
+03 $\cdot$ Quantifiers & Which choices are fixed, which may vary, and in what order? \\
+04 $\cdot$ Domain & Are the input codes, ranges, and missing values handled? \\
+05 $\cdot$ Cases & Do the branches cover agreement, disagreement, and every eligible switch? \\
+06 $\cdot$ Induction & Do the base cases cover the leaves? Does the step use smaller cases and preserve the invariant? \\
+07 $\cdot$ Contradiction & Which two statements cannot hold together for this same case? \\
+08 $\cdot$ Equivalence & If two descriptions are called equivalent, can we recover each from the other under the stated conditions? \\
+09 $\cdot$ Existence & Can we exhibit the required object, input, or decision path? \\
+10 $\cdot$ Evidence & Which conclusion comes from a run, which from enumeration, and which from a proof? \\
+11 $\cdot$ Independence & Did the proposed answer enter its own reference check? \\
+12 $\cdot$ Boundaries & What happens at a tie, a missing vote, a gate switch, or the weakest allowed signal? \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Check the claim against case 27182.} At update~50 the relay returns $+0.02582$ (drums) when the exact rule says piano. One counterexample settles the claim for those weights. At update~400 the same case returns $-0.990385$ (piano). Check~10 lets you report that success. For check~6, you still need Chapter~8's argument that every parent stays in the right lane.
+
+\begin{dummiesremember}[What the Seed Becomes]
+At the start, \texttt{@} held the context and \texttt{\&} named an exception. Now you can ask exactly what a message has to preserve. In Chapter~7 a weak signal kept the right sign once. Chapter~8 strengthened the promise so the next selector could keep it too. Try the same two tests on a new message. \textbf{Hold the message still and change the question. Then hold the question still and change the message.}
+\end{dummiesremember}
+
+\clearpage
+\section{Which Step Needs Repair?}
+\label{sec:repair}
+
+The Producer played the wrong track. Should you collect another ballot, change a selector or rewrite the claim? Follow \texttt{RouteRepair} to the \textbf{earliest step that needs to change}. Run forward from there and repeat the audit.
+
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={block,text width=5.3cm,minimum height=.76cm},
+  fix/.style={dataflow,draw=DummiesTechBlue},
+  kind/.style={edgeword,above=1pt,text=DummiesTechBlue,font=\sffamily\footnotesize},
+  decision/.style={stage,fill=DummiesYellow!38}
+]
+  \node[stage] (claim) at (0,0) {\textbf{Claim intake}\\Identify shape and material};
+  \node[stage] (tool) at (0,-1.33) {\textbf{Tool activation}};
+  \node[stage] (build) at (0,-2.56) {\textbf{Obligations and construction}};
+  \node[decision] (audit) at (0,-3.79) {\textbf{Closure Audit}};
+  \node[stage,fill=DummiesRemBg,draw=DummiesRemGreen] (result) at (0,-5.09) {\textbf{Accept the checked claim}};
+  \node[stage,fill=DummiesTechBg,draw=DummiesTechBlue,text width=3.2cm] (repair) at (10.1,-3.79) {\textbf{Targeted repair}\\Classify the failure};
+  \draw[dataflow] (claim) -- (tool);
+  \draw[dataflow] (tool) -- (build);
+  \draw[dataflow] (build) -- (audit);
+  \draw[dataflow] (audit) -- node[right,edgeword]{Pass} (result);
+  \draw[fix] (audit) -- node[kind]{Failed check} (repair);
+  \draw[draw=DummiesTechBlue,line width=.95pt] (repair.north) -- (10.1,0);
+  \draw[fix] (10.1,0) -- node[kind]{False universal or hidden assumption} (claim.east);
+  \draw[fix] (10.1,-1.33) -- node[kind]{Induction failure} (tool.east);
+  \draw[fix] (10.1,-2.56) -- node[kind]{Missing case or unsupported step} (build.east);
+  \foreach \y in {-1.33,-2.56} \fill[DummiesTechBlue] (10.1,\y) circle (1.55pt);
+  \node[edgeword,align=left,anchor=west,text width=7.55cm] at (3.57,-5.09)
+    {Follow the blue arrow for the failure you found.\\Then check every step that used the repaired result.};
+\end{tikzpicture}
+\end{center}
+
+{\sffamily\bfseries\large\color{DummiesTechBlue}Failure class and repair action}\hfill{\sffamily\small UPSN, Section 8}\par
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash\bfseries}p{.25\textwidth} >{\raggedright\arraybackslash}p{.18\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+{\sffamily Failure class} & \textbf{\sffamily Return to} & \textbf{\sffamily Repair action} \\
+\midrule
+Hidden assumption & Claim intake & Check the premise. Prove it, remove it or state it explicitly in a revised claim. \\
+False universal & Claim intake & Give a counterexample. State any corrected claim separately. \\
+Quantifier error & Claim intake & Rewrite who chooses what and in which order. \\
+Empirical overclaim & Claim intake & Report the tested cases. Keep the general claim open until proved. \\
+Induction failure & Tool activation & Strengthen the invariant or change the induction measure. \\
+No termination proof & Tool activation & Find a decreasing rank or another valid termination argument. \\
+Wrong direction & Tool activation & Prove the required direction directly or by its contrapositive. \\
+Missing case & Obligations & List every case and cover the omitted one. \\
+Unsupported step & Construction & Supply a definition, a justified theorem or a proved lemma. \\
+Circular reasoning & Construction & Replace the use of the conclusion with independent evidence. \\
+Too abstract & Construction & Work a small example to expose the structure. \\
+Too example-driven & Construction & Return to the definitions and prove the general step. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+% ------------------------------------------------------------------------------
+% CHAPTER 12 (Section 12)
+% ------------------------------------------------------------------------------
+\chapter{Do Try This at Home: Exact Recipe \& Research Trail}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Reproducing every weight and loss figure to 6 decimal places in 25 lines of code
+  \item Unpacking numbered test cases (\texttt{23}, \texttt{54}, and the step-50 failure \texttt{27182})
+  \item Following the seven landmark research papers behind differentiable and latent communication
+\end{itemize}
+\end{inthischapter}
+
+Use IEEE-754 double precision to reproduce the training run and the relay counts. The Chapter~1 blog supplied the seed and address templates. The \emph{Universal Proof Selection Network} protocol supplies tool selection and obligations (Sections~2--5), the audit (Section~7) and repairs (Section~8). Chapters~7--8 pair universal claims and process correctness (Sections~2A and 2H) with recursion and dynamics (Section~3). The music room, training run and interval proof apply them here. Chapter~10's proposed tool ranker is separate from the trained eight-weight relay.
+
+\section{The Exact Bit-Reproducible Training Recipe}
+
+Use two row-major $2 \times 2$ matrices $A$ and $B$ with \textbf{no biases}. Initialize an unsigned 32-bit integer \texttt{state = 7}. Advance \texttt{state} eight times to fill $A_{00}, A_{01}, A_{10}, A_{11}$ and then $B_{00}, B_{01}, B_{10}, B_{11}$, and run full-batch gradient descent (where $\odot$ is elementwise multiplication and ${}^{\mathsf{T}}$ is matrix transpose):
+
+\begin{upsnbox}[Exact Seed-7 Initialization \& Full-Batch Gradient Descent]
+\begin{verbatim}
+state  <- (1664525 * state + 1013904223) mod 2^32
+weight <- state / 2^32 - 0.5
+
+Repeat for each full-batch update:
+    Set dA and dB to zero
+    For x in [(-1,-1), (-1,+1), (+1,-1), (+1,+1)]:
+        m   <- tanh(A x)
+        z   <- B m
+        g_i <- -x_i / (1 + exp(x_i * z_i))   for i in {0, 1}
+        dB  <- dB + g * m^T
+        h   <- (B^T * g) (*) (1 - m (*) m)   [(*) = elementwise product]
+        dA  <- dA + h * x^T
+    A <- A - (0.8 / 8) * dA
+    B <- B - (0.8 / 8) * dB
+\end{verbatim}
+\end{upsnbox}
+
+All eight question gradients accumulate before either matrix updates. Check your runner against two exact checkpoints (counting exact zero ties separately from right predictions):
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item \textbf{Step 0 mean loss:} $\approx \mathbf{0.721958}$
+  \item \textbf{Step 400 mean loss:} $\approx \mathbf{0.008450}$
+\end{itemize}
+
+\section{How to Replay Any Numbered Tree Case}
+
+For binary tree depth $d$, let $n = 2^d$:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item Read the \textbf{lowest $n$ bits} of the nonnegative integer case number from least significant bit upward: they set the $n$ leaf tracks from left to right ($0 \mapsto -1$ Piano, $1 \mapsto +1$ Drums).
+  \item Read the \textbf{next $n - 1$ bits} upward: they set the switches $q \in \{0,1\}$ from the bottom selector level upward, and left to right within each level ($0$ takes the left/first input; $1$ takes the right/second input).
+\end{enumerate}
+
+Test your bit-unpacker on three milestone cases:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item \textbf{Depth 2, Case 23:} Leaves \texttt{[1, 1, 1, 0]} and switches \texttt{[1, 0, 0]}.
+  \item \textbf{Depth 2, Case 54:} Leaves \texttt{[0, 1, 1, 0]} and switches \texttt{[1, 1, 0]}.
+  \item \textbf{Depth 3, Case 27182:} Exposes one of the 16 three-level failures at \textbf{50 updates} (outputs $+0.02582$ Drums when the true answer is $-1$ Piano!), before vanishing completely by 400 updates.
+  \item \emph{(For Chapter~9's rule-table experiment, use one shared switch per level and read printed 3-bit row labels like \texttt{110} in conventional most-significant-bit-first order.)}
+\end{itemize}
+
+\section{The Seven-Paper Research Trail}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item \href{https://arxiv.org/abs/1605.06676}{\textbf{Foerster et al.\ $\cdot$ Learning to Communicate with Deep Multi-Agent Reinforcement Learning}} (2016). Shows how gradient signals pass end-to-end across a differentiable inter-agent communication channel.
+  \item \href{https://aclanthology.org/P17-1022/}{\textbf{Andreas, Dragan \& Klein $\cdot$ Translating Neuralese}} (ACL 2017). Introduces the term \emph{Neuralese} for learned continuous agent messages and translates them by matching listener belief distributions.
+  \item \href{https://arxiv.org/abs/1704.01212}{\textbf{Gilmer et al.\ $\cdot$ Neural Message Passing for Quantum Chemistry}} (2017). Unifies graph message formation, aggregation, node update, and readout (MPNNs).
+  \item \href{https://arxiv.org/pdf/1706.03762}{\textbf{Vaswani et al.\ $\cdot$ Attention Is All You Need}} (2017). Section~3.2 defines scaled dot-product attention and multi-head query--key--value routing.
+  \item \href{https://arxiv.org/abs/1903.05168}{\textbf{Lowe et al.\ $\cdot$ On the Pitfalls of Measuring Emergent Communication}} (2019). Demonstrates why statistical correlation on a message channel can coexist with a receiver that ignores the channel completely.
+  \item \href{https://arxiv.org/abs/2412.06769}{\textbf{Hao et al.\ $\cdot$ Training Large Language Models to Reason in a Continuous Latent Space}} (2024). Introduces Coconut, feeding hidden states directly back as continuous input embeddings before token decoding.
+  \item \href{https://arxiv.org/abs/2511.20639}{\textbf{Zou et al.\ $\cdot$ Latent Collaboration in Multi-Agent Systems}} (2025). Studies multi-agent latent steps and shared continuous working memory in LatentMAS.
+\end{enumerate}
+
+% ==============================================================================
+% EPILOGUE
+% ==============================================================================
+\backmatter
+\chapter*{Epilogue\\Teaching an AI to Prove Something}
+\addcontentsline{toc}{chapter}{Epilogue --- Teaching an AI to Prove Something}
+\phantomsection\label{ex:music-room}
+\addcontentsline{toc}{section}{Final Exercise --- Prove the Music Room Rules in Lean}
+\markboth{Teaching an AI to Prove Something}{Epilogue}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Giving an AI agent a rule precise enough to formalize in Lean
+  \item Spotting a missing case in a theorem Lean accepts
+  \item Finding the condition that makes a mathematical shortcut work
+\end{itemize}
+\end{inthischapter}
+
+Mara puts on her headphones and picks piano. Nobody has voted yet. She presses Play.
+
+\textbf{What should she hear?}
+
+If you said piano, you've just designed a test. Keep it to yourself for a moment. You're going to give an AI agent the job of turning the music-room rule into a theorem. You'll use Mara's empty ballot box to check its work.
+
+\section*{What exactly are we asking it to prove?}
+
+Use the single-room rule from Chapter~2. Mara has made her choice. The group vote may still be missing. The broadcast system in Chapter~11 needs both choices to build a message, but Mara is listening in her own room.
+
+\textbf{Lean} is a language for writing mathematical statements and proofs. To \emph{formalize} a rule, you give its terms precise meanings and express the claim in that language. Lean checks whether the proof establishes the statement you wrote. You get to check whether the statement says what you meant.
+
+\begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,boxrule=1pt,arc=3pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt]
+{\sffamily\bfseries\color{DummiesTechBlue}Your first message to the agent}\par
+Use Lean~4 to model a room with two tracks, piano and drums. The listener always picks a track. The group vote may be missing. Headphones play the listener's choice. Speakers play the group result, or wait if it's missing.
+
+Before writing any proof, tell me in plain English what you'll prove for each device. List every assumption. Then show me the Lean statements so I can check them.
+\end{tcolorbox}
+
+\textbf{Try it.} Underline every place the agent says \emph{if}, \emph{given}, or \emph{provided that}. Which of those conditions did you actually ask for?
+
+\clearpage
+\section*{A proof that passes while the piano stays silent}
+
+Suppose the agent proposes this rule. \emph{If the group has voted, headphones play the listener's choice.} It sounds reasonable. It even has a short proof. Let's see what that little \emph{if} cost Mara.
+
+In Lean, \texttt{Track} is a choice of piano or drums. An \texttt{Option Track} has room for one more possibility. A vote for drums is \texttt{some .drums}. A missing vote is \texttt{none}. On the output side, \texttt{none} means the room is still waiting.
+
+\begin{upsnbox}[First draft \quad|\quad Start a new Lean 4 file with this block]
+\begin{verbatim}
+inductive Track where
+  | piano | drums
+
+inductive Device where
+  | headphones | speakers
+
+def draft (u : Track) (vote : Option Track)
+    (device : Device) : Option Track :=
+  match vote, device with
+  | none, _ => none
+  | some _, .headphones => some u
+  | some v, .speakers => some v
+
+theorem withVote (u v : Track) :
+    draft u (some v) .headphones = some u := by
+  rfl
+\end{verbatim}
+\end{upsnbox}
+
+Read \texttt{match} from the top down. The first matching line wins. An underscore means that any value fits. So \texttt{none, \_} makes both devices wait whenever the vote is missing. The program checks the ballot before it even looks at the plug.
+
+Now read the theorem. The letters \texttt{u} and \texttt{v} stand for any two tracks. Writing \texttt{some v} guarantees there's a vote. With headphones plugged in, the definition then returns \texttt{some u}. The proof \texttt{rfl} (short for \emph{reflexivity}) works because both sides reduce to the same expression.
+
+\begin{dummieswarning}[Spot the extra assumption]
+Can you put \texttt{none} in place of \texttt{v}? Try it. Lean expects a \texttt{Track} there. The theorem covers piano votes and drum votes. Mara's empty ballot box is outside the claim.
+\end{dummieswarning}
+
+\textbf{Give the agent your test.} Ask it to evaluate the draft with Mara's piano choice, no vote, and headphones. Append these lines to confirm the surprising result.
+
+\begin{upsnbox}[What the draft actually does]
+\begin{verbatim}
+example : draft .piano none .headphones = none := by
+  rfl
+\end{verbatim}
+\end{upsnbox}
+
+\clearpage
+\section*{Fix the promise, then check the proof}
+
+\begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,boxrule=1pt,arc=3pt,
+  left=9pt,right=9pt,top=6pt,bottom=6pt]
+{\sffamily\bfseries\color{DummiesTechBlue}Send the agent a correction}\par
+Keep the draft so we can compare. Write a new selector called \texttt{choose}. Check the device first. Prove both rules for every listener choice and every optional vote. Keep the missing vote in scope. Use no placeholders or new axioms. Run Lean and show me its output.
+\end{tcolorbox}
+
+Append this below the draft. Which input does \texttt{choose} check first?
+
+\begin{upsnbox}[The revised selector and its two promises]
+\begin{verbatim}
+def choose (u : Track) (vote : Option Track)
+    (device : Device) : Option Track :=
+  match device with
+  | .headphones => some u
+  | .speakers => vote
+
+theorem headphones (u : Track) (vote : Option Track) :
+    choose u vote .headphones = some u := by
+  rfl
+
+theorem speakers (u : Track) (vote : Option Track) :
+    choose u vote .speakers = vote := by
+  rfl
+\end{verbatim}
+\end{upsnbox}
+
+Both theorems take \texttt{vote : Option Track}, so \texttt{none} fits. On speakers, returning \texttt{vote} covers piano, drums and waiting.
+
+\begin{upsnbox}[Use both theorems on Mara's case, then inspect their dependencies]
+\begin{verbatim}
+example : choose .piano none .headphones = some .piano :=
+  headphones .piano none
+
+example : choose .piano none .speakers = none :=
+  speakers .piano none
+
+#print axioms headphones
+#print axioms speakers
+\end{verbatim}
+\end{upsnbox}
+
+Save the four blocks as \texttt{MusicRoom.lean}. Run \texttt{lean MusicRoom.lean}. Lean reports that neither new theorem depends on any axioms.
+
+\begin{dummiesremember}[Audit \#2 and \#12 $\longrightarrow$ repair \texttt{draft} into \texttt{choose}]
+\textbf{\#2} flags the extra vote assumption. \textbf{\#12} exposes it with \texttt{none}. Return to \textbf{claim intake} (Section~\ref{sec:repair}). Restore every optional vote, check the device first and rerun both proofs. All three proofs still use \texttt{rfl}.
+\end{dummiesremember}
+
+\clearpage
+\section*{From a missing ballot to a mathematical bound}
+
+The Riemann Hypothesis says that every nontrivial zero $\rho$ of the Riemann zeta function lies on the line $\operatorname{Re}\rho=1/2$. Imagine working with an AI agent on a proposed route to that conclusion. Where would you start?
+
+Try one step you can check yourself. In the proof graph, record \texttt{N15} gives an upper bound on a quantity called $G(x)$. It also gives a simpler bound once a particular test passes. Your job is to keep track of which bound you can use and when.
+
+\begin{upsnbox}[N15 \quad|\quad A six-field record from the proof graph]
+{\footnotesize\UPSNFields\par}
+\begin{verbatim}
+[Implication, RealAlg, Direct, 15, CLOSED_INTERNAL,
+ {N13} (<=|-> N28) -> {N16}]
+\end{verbatim}
+\end{upsnbox}
+
+Read the first three fields together. An \texttt{Implication} about real algebra (\texttt{RealAlg}) takes a \texttt{Direct} proof here. Its priority is~15. The earlier record \texttt{N13} supplies an estimate. The link $\texttt{N28}\mapsto\texttt{N15}$ fills a slot with an identity for $G(x)$. The result goes to \texttt{N16} for review.
+
+\subsection*{What does the gate buy you?}
+
+Take $x\ge 1$ and $\varepsilon>0$. Under the hypotheses of \texttt{N15}, the work leading up to the gate has already given us
+\[
+  G(x)\le (C_{\mathrm{cmp}}+83)\,x^a,
+  \qquad a=\tfrac12+(e_D+e_L+\tfrac{83}{16})\varepsilon.
+\]
+The letters $e_D$ and $e_L$ stand for fixed exponents, and $C_{\mathrm{cmp}}$ is a nonnegative comparison constant. Treat them as given. Here's the test that lets us simplify the bound.
+\[
+  \boxed{\ C_{\mathrm{cmp}}+83\ \le\ x^{29\varepsilon/16}\ }.
+\]
+Multiply both sides of the boxed inequality by $x^a$. Since $x^a$ is positive, the inequality keeps pointing the same way. Now use the first bound and add the exponents.
+\[
+  G(x)\le x^{29\varepsilon/16}x^a
+       = x^{\,1/2+(e_D+e_L+7)\varepsilon},
+  \qquad \frac{83+29}{16}=7.
+\]
+
+\begin{dummiestip}[One last question for the agent]
+Ask it to state the bound it can still justify if you take away the boxed condition. Cover the next paragraph while you read its answer.
+\end{dummiestip}
+
+You still have the first bound, with $C_{\mathrm{cmp}}+83$ out front. The label \texttt{CLOSED\_INTERNAL} tells you the graph records a proof of the implication. To use the shorter bound at a particular $x$, you still have to check the gate.
+
+\textbf{Which conditions does the rule actually need?} The algebra gave you a reason to keep the gate. The music room gave you a reason to drop one.
+
+Mara presses Play. The ballot box is still empty. This time, the piano starts.
+\end{document}

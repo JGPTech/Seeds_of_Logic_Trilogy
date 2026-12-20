@@ -1,0 +1,2285 @@
+% A Seeds-of-Logic Walkthrough, Book II. Compile three times with pdfLaTeX.
+% Begin BookStyle.tex
+% ==============================================================================
+% The Riemann Hypothesis For Dummies
+% Author: Jon Poplett
+% Compile with pdfLaTeX. Repeat until the contents and references settle.
+% ==============================================================================
+\documentclass[11pt,oneside,openany]{book}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{fancyvrb,accsupp,stringenc}
+\usepackage{microtype,needspace}
+\usepackage{array}
+\usepackage{bm}
+\usepackage[letterpaper,margin=1in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,shapes.geometric,calc,backgrounds,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DummiesBlack,
+  urlcolor=DummiesLink,
+  citecolor=DummiesBlack,
+  pdftitle={The Riemann Hypothesis For Dummies},
+  pdfauthor={Jon Poplett}
+]{hyperref}
+
+% ------------------------------------------------------------------------------
+% Signature "For Dummies" Color Palette
+% ------------------------------------------------------------------------------
+\definecolor{DummiesYellow}{RGB}{255,210,0}
+\definecolor{DummiesGold}{RGB}{225,175,0}
+\definecolor{DummiesBlack}{RGB}{20,20,20}
+\definecolor{DummiesChalk}{RGB}{34,37,42}
+\definecolor{DummiesCream}{RGB}{255,251,232}
+\definecolor{DummiesWarnRed}{RGB}{196,40,28}
+\definecolor{DummiesWarnBg}{RGB}{255,244,242}
+\definecolor{DummiesTechBlue}{RGB}{27,79,114}
+\definecolor{DummiesTechBg}{RGB}{242,247,252}
+\definecolor{DummiesRemGreen}{RGB}{26,115,64}
+\definecolor{DummiesRemBg}{RGB}{242,251,245}
+\definecolor{DummiesGray}{RGB}{245,245,245}
+\definecolor{DummiesLink}{RGB}{11,83,148}
+
+% ------------------------------------------------------------------------------
+% Typography & Page Headers
+% ------------------------------------------------------------------------------
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.28}
+\pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{THE RIEMANN HYPOTHESIS}}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\bfseries\small\colorbox{DummiesYellow}{\strut\;\thepage\;}}
+\renewcommand{\headrulewidth}{1.2pt}
+
+% Part & Chapter Styling in Classic Yellow-and-Black Chalkboard Aesthetic
+\titleformat{\part}[display]
+  {\centering\sffamily\bfseries}
+  {\colorbox{DummiesBlack}{\textcolor{DummiesYellow}{\strut\quad PART \thepart \quad}}}
+  {14pt}
+  {\Huge\textcolor{DummiesBlack}}
+
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries}
+  {\begin{tcolorbox}[
+      colback=DummiesBlack,
+      colframe=DummiesYellow,
+      boxrule=2.5pt,
+      arc=4pt,
+      left=10pt,right=10pt,top=6pt,bottom=6pt,
+      width=0.42\textwidth
+    ]
+    \large\textcolor{DummiesYellow}{CHAPTER \thechapter}
+   \end{tcolorbox}}
+  {-4pt}
+  {\Huge\textcolor{DummiesBlack}}
+  [\vspace{4pt}{\color{DummiesYellow}\titlerule[3pt]}\vspace{-2pt}{\color{DummiesBlack}\titlerule[1pt]}]
+
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{DummiesBlack}}
+  {\colorbox{DummiesYellow}{\strut\,\thesection\,}}
+  {0.6em}
+  {}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{DummiesTechBlue}}
+  {\thesubsection}
+  {0.5em}
+  {}
+
+% ------------------------------------------------------------------------------
+% Custom Pure-Vector TikZ "For Dummies" Margin Badges (Zero External Font Deps)
+% ------------------------------------------------------------------------------
+\newcommand{\BadgeTip}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Lightbulb
+    \fill[DummiesYellow] (0,0.22) circle (0.42);
+    \fill[DummiesYellow] (-0.20,-0.25) rectangle (0.20,0.05);
+    \draw[DummiesBlack,line width=1pt] (-0.12,-0.10) -- (0,0.18) -- (0.12,-0.10);
+    \fill[white] (-0.14,0.34) circle (0.09);
+    \fill[gray!60] (-0.18,-0.42) rectangle (0.18,-0.25);
+    % Rays
+    \foreach \ang in {35,90,145} {
+      \draw[DummiesYellow,line width=1.2pt] (\ang:0.52) -- (\ang:0.74);
+    }
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {TIP};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeRemember}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesRemGreen!40!DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Tied ribbon bow
+    \draw[DummiesYellow,line width=2.4pt,rounded corners=2pt]
+      (-0.48,0.22) .. controls (-0.15,0.52) and (-0.05,0.12) .. (0,0.08)
+      .. controls (0.05,0.12) and (0.15,0.52) .. (0.48,0.22)
+      .. controls (0.35,-0.08) and (0.08,0.02) .. (0,0.08)
+      .. controls (-0.08,0.02) and (-0.35,-0.08) .. (-0.48,0.22);
+    \draw[DummiesYellow,line width=2.2pt] (-0.08,0.05) -- (-0.28,-0.46);
+    \draw[DummiesYellow,line width=2.2pt] (0.08,0.05) -- (0.28,-0.46);
+    \fill[white] (0,0.08) circle (0.11);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {REMEMBER};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeWarning}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesWarnRed] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Cartoon bomb
+    \fill[DummiesBlack] (-0.06,-0.12) circle (0.44);
+    \fill[DummiesBlack] (0.10,0.20) rectangle (0.28,0.36);
+    \fill[white,opacity=0.8] (-0.22,0.04) circle (0.10);
+    \draw[DummiesYellow,line width=1.5pt] (0.22,0.34) .. controls (0.38,0.52) and (0.48,0.44) .. (0.52,0.56);
+    % Spark
+    \foreach \a in {0,60,120,180,240,300} {
+      \draw[DummiesYellow,line width=1.1pt] ($(0.52,0.56)+(\a:0.05)$) -- ($(0.52,0.56)+(\a:0.20)$);
+    }
+    \node[fill=DummiesBlack,text=DummiesYellow,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {WARNING!};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeTech}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesTechBlue] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    % Thick-rimmed nerd glasses
+    \fill[white] (-0.36,0.06) circle (0.28);
+    \fill[white] (0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (-0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (0.36,0.06) circle (0.28);
+    \draw[DummiesYellow,line width=2pt] (-0.08,0.10) -- (0.08,0.10);
+    \fill[DummiesBlack] (-0.32,0.06) circle (0.08);
+    \fill[DummiesBlack] (0.40,0.06) circle (0.08);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.6pt,rounded corners=1.5pt] at (0,-0.92) {TECH STUFF};
+  \end{tikzpicture}%
+}
+
+% ------------------------------------------------------------------------------
+% "In This Chapter" & Four Classic Callout Environments
+% ------------------------------------------------------------------------------
+\newtcolorbox{inthischapter}{
+  colback=DummiesCream,
+  colframe=DummiesBlack,
+  boxrule=1.5pt,
+  leftrule=8pt,
+  arc=3pt,
+  title={\sffamily\bfseries\textcolor{DummiesYellow}{IN THIS CHAPTER}},
+  colbacktitle=DummiesBlack,
+  toptitle=4pt,bottomtitle=4pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt
+}
+
+\newenvironment{dummiestip}[1][Tip]{%
+  \begin{tcolorbox}[colback=DummiesCream,colframe=DummiesGold,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTip\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesBlack}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiesremember}[1][Remember]{%
+  \begin{tcolorbox}[colback=DummiesRemBg,colframe=DummiesRemGreen,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeRemember\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesRemGreen!80!black}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummieswarning}[1][Heads Up!]{%
+  \begin{tcolorbox}[colback=DummiesWarnBg,colframe=DummiesWarnRed,boxrule=1.3pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeWarning\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesWarnRed}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiestech}[1][Technical Stuff]{%
+  \begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTech\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesTechBlue}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+% Keep the six printed field names identical to Book One and the v1.1 encoding.
+\newcommand{\UPSNFields}{\texttt{[ClaimShape, Material, Tool, Priority, ClosureStatus, InEdges -> OutEdges]}}
+\newcommand{\fieldkey}{\par\smallskip\noindent{\footnotesize\color{DummiesTechBlue}\UPSNFields}\par\smallskip}
+% Chalkboard Code / SL-UPSN Box
+\newtcolorbox{upsnbox}[1][SL-UPSN / Equation Block]{
+  colback=DummiesChalk,
+  colframe=DummiesYellow,
+  coltext=white,
+  fontupper=\small,
+  boxrule=1.6pt,
+  arc=3pt,
+  title={\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{#1}},
+  colbacktitle=DummiesYellow,
+  left=10pt,right=10pt,top=4pt,bottom=4pt
+}
+
+% Keep the typeset math, and give copy/paste a linear UTF-8 equivalent.
+% The call site supplies a literal string and a TeX formula.
+\newcommand{\MathText}[2]{\mbox{%
+  \edef\copysource{\detokenize{#1}}%
+  \StringEncodingConvert{\copyutf}{\copysource}{utf8}{utf16be}%
+  \BeginAccSupp{method=hex,unicode,ActualText={\pdfescapehex{\copyutf}}}%
+  $#2$\EndAccSupp{}%
+}}
+\newtcolorbox{literalbox}[1]{
+  colback=DummiesCream,colframe=DummiesChalk,coltext=DummiesBlack,
+  colbacktitle=DummiesChalk,coltitle=DummiesYellow,
+  title={#1},fonttitle=\sffamily\bfseries\small,
+  boxrule=1.2pt,arc=3pt,left=10pt,right=10pt,top=4pt,bottom=4pt,
+  toptitle=4pt,bottomtitle=4pt}
+% FancyVerb supplies one unbreakable horizontal box per production.
+\newcommand{\LiteralRow}[1]{%
+  \BeginAccSupp{method=hex,ActualText={\pdfescapehex{\detokenize{#1}}}}%
+  #1\EndAccSupp{}}
+% The printed example and its clipboard text share a single ASCII source.
+\newcommand{\LeanListing}[1]{%
+  \begingroup
+  \edef\listingbytes{\pdffiledump offset 0 length \pdffilesize{#1} {#1}}%
+  \BeginAccSupp{method=hex,ActualText={\listingbytes}}%
+  \VerbatimInput[fontsize=\normalsize,fontfamily=pcr,fontseries=b]{#1}%
+  \EndAccSupp{}%
+  \endgroup}
+
+% ==============================================================================
+% Use a shared visual key for connections throughout the book.
+\tikzset{
+  dataflow/.style={-{Latex[length=2.25mm,width=1.65mm]},line width=.95pt,draw=DummiesBlack},
+  block/.style={draw=DummiesBlack,line width=.95pt,rounded corners=3pt,fill=DummiesCream,
+    align=center,inner sep=3pt,font=\sffamily\footnotesize},
+  edgeword/.style={font=\sffamily\footnotesize,inner sep=2pt,align=center},
+  rowlabel/.style={font=\sffamily\bfseries\footnotesize,inner sep=0pt,anchor=west}
+}
+
+\newcommand{\nn}[1]{\hyperref[node:#1]{\texttt{N#1}}}
+\newcommand{\rec}[2]{\csname card#1\endcsname{#2}}
+\newcommand{\entry}[6]{%
+ \par\Needspace{8\baselineskip}\phantomsection\label{node:#1}%
+ \begin{tcolorbox}[colback=black!3,colframe=DummiesChalk,colbacktitle=DummiesChalk,
+  boxrule=0.75pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt,toptitle=4pt,bottomtitle=4pt,
+  title={\sffamily\bfseries\small\textcolor{DummiesYellow}{N#1}\quad #2\hfill{\normalfont\ttfamily\footnotesize #3}}]
+ \raggedright\ttfamily\fontsize{9}{11}\selectfont
+ [#4,\par #5]\if\relax\detokenize{#6}\relax\else\hfill{\color{DummiesTechBlue}#6}\fi
+ \end{tcolorbox}}
+% Begin Records.tex
+\expandafter\def\csname card00\endcsname#1{\entry{00}{#1}{@(AWC(RP)00E)}{Root, Meta, Direct, 00, CLOSED\_INTERNAL}{\{\} $\to$ \{\nn{01}, \nn{02}, \nn{10}, \nn{20}, \nn{24}, \nn{40}, \nn{50}\}}{}}
+\expandafter\def\csname card01\endcsname#1{\entry{01}{#1}{@(AWC(DEF)01E)}{Def, RealAlg, Direct, 01, CLOSED\_INTERNAL}{\{\nn{00}\} $\to$ \{\nn{10}\}}{}}
+\expandafter\def\csname card02\endcsname#1{\entry{02}{#1}{@(AWC(DEF)02E)}{Def, MellinLaplace, Direct, 02, CLOSED\_INTERNAL}{\{\nn{00}\} $\to$ \{\nn{40}, \nn{43}, \nn{50}, \nn{61}, \nn{69}\}}{}}
+\expandafter\def\csname card10\endcsname#1{\entry{10}{#1}{@(ScaleRed(DEF)10E)}{Def, RealAlg, Direct, 10, CLOSED\_INTERNAL}{\{\nn{00}, \nn{01}\} $\to$ \{\nn{11}, \nn{12}\}}{}}
+\expandafter\def\csname card11\endcsname#1{\entry{11}{#1}{@(ScaleRed(RF)11E)}{Biconditional, RealAlg, TermwiseAlg, 11, CLOSED\_INTERNAL}{\{\nn{10}\} $\to$ \{\nn{12}, \nn{13}, \nn{16}\}}{!!execT100}}
+\expandafter\def\csname card12\endcsname#1{\entry{12}{#1}{@(ScaleRed(RF)12E)}{Bound, RealAlg, Rounding, 12, CLOSED\_INTERNAL}{\{\nn{10}, \nn{11}\} $\to$ \{\nn{13}, \nn{16}\}}{!!execT100}}
+\expandafter\def\csname card13\endcsname#1{\entry{13}{#1}{@(ScaleRed(RF)13E)}{Bound, RealAlg, TermwiseAlg, 13, CLOSED\_INTERNAL}{\{\nn{11}, \nn{12}\} $\to$ \{\nn{14}, \nn{15}, \nn{16}\}}{!!execT100}}
+\expandafter\def\csname card14\endcsname#1{\entry{14}{#1}{@(ScaleRed(PRERF)14EScaleRedGATE14E)}{Implication, RealAlg, Direct, 14, CLOSED\_INTERNAL}{\{\nn{13}\} $\to$ \{\nn{16}\}}{!!execT100  @(EScaleRed(GATE)14E)}}
+\expandafter\def\csname card15\endcsname#1{\entry{15}{#1}{@(ScaleRed(PRERF)15EScaleRedGATE15E)}{Implication, RealAlg, Direct, 15, CLOSED\_INTERNAL}{\{\nn{13}\} ($\Leftarrow\mapsto$ \nn{28}) $\to$ \{\nn{16}\}}{!!execT100  @(EScaleRed(GATE)15E)}}
+\expandafter\def\csname card16\endcsname#1{\entry{16}{#1}{@(ScaleRed(RF)16E)}{Audit, RealAlg, ClosureCheck, 16, CLOSED\_INTERNAL}{\{\nn{11}, \nn{12}, \nn{13}, \nn{14}, \nn{15}\} $\to$ \{\nn{27}, \nn{99}\}}{}}
+\expandafter\def\csname card20\endcsname#1{\entry{20}{#1}{@(HostField(DEF)20E)}{Def, NumberTheory, Direct, 20, CLOSED\_INTERNAL}{\{\nn{00}\} $\to$ \{\nn{21}, \nn{22}, \nn{23}, \nn{34}\}}{}}
+\expandafter\def\csname card21\endcsname#1{\entry{21}{#1}{@(HostField(RF)21E)}{Existential, AnalyticNT, CRT\_PNT, 21, CLOSED\_MOD\_EXT(EXT1,EXT2,EXT3)}{\{\nn{20}, EXT1, EXT2, EXT3\} $\to$ \{\nn{22}, \nn{23}, \nn{34}, \nn{39}\}}{!!execT200}}
+\expandafter\def\csname card22\endcsname#1{\entry{22}{#1}{@(HostField(RF)22E)}{Equality, GaloisAlg, QuadRecip, 22, CLOSED\_INTERNAL}{\{\nn{20}, \nn{21}\} $\to$ \{\nn{28}, \nn{33}, \nn{39}\}}{!!execT100}}
+\expandafter\def\csname card23\endcsname#1{\entry{23}{#1}{@(HostField(RF)23E)}{Universal, NumberTheory, QuadRecip, 23, CLOSED\_INTERNAL}{\{\nn{20}, \nn{21}\} $\to$ \{\nn{39}, \nn{99}\}}{!!execT100}}
+\expandafter\def\csname card24\endcsname#1{\entry{24}{#1}{@(HostField(DEF)24E)}{Def, AnalyticNT, Direct, 24, CLOSED\_INTERNAL}{\{\nn{00}\} $\to$ \{\nn{25}, \nn{28}, \nn{29}, \nn{36}\}}{}}
+\expandafter\def\csname card25\endcsname#1{\entry{25}{#1}{@(HostField(RF)25E)}{Bound, AnalyticNT, DiffLipschitz, 25, CLOSED\_INTERNAL}{\{\nn{24}\} $\to$ \{\nn{27}, \nn{30}, \nn{36}, \nn{39}\}}{!!execT100}}
+\expandafter\def\csname card27\endcsname#1{\entry{27}{#1}{@(HostField(PRERF)27EHostFieldGATE27E)}{Implication, RealAlg, DiffLipschitz, 27, CLOSED\_INTERNAL}{\{\nn{16}, \nn{25}\} $\to$ \{\nn{39}, \nn{99}\}}{!!execT100  @(EHostField(GATE)27E)}}
+\expandafter\def\csname card28\endcsname#1{\entry{28}{#1}{@(HostField(RF)28E)}{Equality, GaloisAlg, Orthogonality, 28, CLOSED\_INTERNAL}{\{\nn{22}, \nn{24}\} $\to$ \{\nn{29}, \nn{39}\} ($\mapsto$ \nn{15})}{!!execT100}}
+\expandafter\def\csname card29\endcsname#1{\entry{29}{#1}{@(HostField(RF)29E)}{Equality, GaloisAlg, Orthogonality, 29, CLOSED\_INTERNAL}{\{\nn{24}, \nn{28}\} $\to$ \{\nn{31}, \nn{39}\}}{!!execT100}}
+\expandafter\def\csname card30\endcsname#1{\entry{30}{#1}{@(HostField(PRERF)30EHostFieldGATE30E)}{Bound, AnalyticNT, DiffLipschitz, 30, CLOSED\_INTERNAL}{\{\nn{25}\} $\to$ \{\nn{39}, \nn{99}\}}{!!execT100  @(EHostField(GATE)30E)}}
+\expandafter\def\csname card31\endcsname#1{\entry{31}{#1}{@(HostField(REM)31E)}{Bound, RealAlg, Direct, 31, CLOSED\_INTERNAL}{\{\nn{29}\} $\to$ \{\nn{37}, \nn{39}\}}{}}
+\expandafter\def\csname card33\endcsname#1{\entry{33}{#1}{@(HostField(DEF)33E)}{Def, GaloisAlg, Direct, 33, CLOSED\_INTERNAL}{\{\nn{22}\} $\to$ \{\nn{35}, \nn{36}, \nn{37}, \nn{38}\}}{}}
+\expandafter\def\csname card34\endcsname#1{\entry{34}{#1}{@(HostField(STEP)34E)}{Bound, AnalyticNT, Sieve, 34, CLOSED\_MOD\_EXT(EXT1,EXT3,EXT4,EXT5)}{\{\nn{20}, \nn{21}, EXT1, EXT3, EXT4, EXT5\} $\to$ \{\nn{35}, \nn{38}\}}{!!execT200}}
+\expandafter\def\csname card35\endcsname#1{\entry{35}{#1}{@(HostField(PRERF)35EHostFieldSTEP35E)}{Implication, AnalyticNT, ZeroDensity, 35, CLOSED\_MOD\_EXT(EXT6)}{\{\nn{33}, \nn{34}, EXT6\} $\Rightarrow$ \{\nn{36}, \nn{37}, \nn{38}\}}{!!execT200  @(EHostField(STEP)35E)}}
+\expandafter\def\csname card36\endcsname#1{\entry{36}{#1}{@(HostField(STEP)36E)}{Bound, ComplexAnalysis, ContourShift, 36, CLOSED\_MOD\_EXT(EXT7)}{\{\nn{24}, \nn{25}, \nn{33}, \nn{35}, EXT7\} $\to$ \{\nn{38}\}}{!!execT200}}
+\expandafter\def\csname card37\endcsname#1{\entry{37}{#1}{@(HostField(STEP)37E)}{Bound, ComplexAnalysis, ZeroFreeRegion, 37, CLOSED\_MOD\_EXT(EXT7,EXT8)}{\{\nn{31}, \nn{33}, \nn{35}, EXT7, EXT8\} $\to$ \{\nn{38}\}}{!!execT200}}
+\expandafter\def\csname card38\endcsname#1{\entry{38}{#1}{@(HostField(RF)38E)}{Existential, AnalyticNT, Direct, 38, CLOSED\_MOD\_EXT(EXT1,EXT3,EXT4,EXT5,EXT6,EXT7,EXT8)}{\{\nn{33}, \nn{34}, \nn{35}, \nn{36}, \nn{37}\} $\to$ \{\nn{39}\}}{!!execT300}}
+\expandafter\def\csname card39\endcsname#1{\entry{39}{#1}{@(HostField(RF)39E)}{Audit, AnalyticNT, ClosureCheck, 39, CLOSED\_MOD\_EXT(EXT1,EXT2,EXT3,EXT4,EXT5,EXT6,EXT7,EXT8)}{\{\nn{21}, \nn{22}, \nn{23}, \nn{25}, \nn{27}, \nn{28}, \nn{29}, \nn{30}, \nn{31}, \nn{38}\} $\to$ \{\nn{99}\}}{}}
+\expandafter\def\csname card40\endcsname#1{\entry{40}{#1}{@(MellinWit(DEF)40E)}{Def, MellinLaplace, Direct, 40, CLOSED\_INTERNAL}{\{\nn{00}, \nn{02}\} $\to$ \{\nn{41}\}}{}}
+\expandafter\def\csname card41\endcsname#1{\entry{41}{#1}{@(MellinWit(RF)41E)}{Equality, MellinLaplace, FubiniLaurent, 41, CLOSED\_MOD\_EXT(EXT0)}{\{\nn{40}, EXT0\} $\to$ \{\nn{47}, \nn{61}\}}{!!execT200}}
+\expandafter\def\csname card43\endcsname#1{\entry{43}{#1}{@(MellinWit(DEF)43E)}{Def, MellinLaplace, Direct, 43, CLOSED\_INTERNAL}{\{\nn{02}\} $\to$ \{\nn{44}, \nn{62}, \nn{69}\}}{}}
+\expandafter\def\csname card44\endcsname#1{\entry{44}{#1}{@(MellinWit(RF)44E)}{Equality, MellinLaplace, FubiniLaurent, 44, CLOSED\_MOD\_EXT(EXT0)}{\{\nn{43}, EXT0\} $\to$ \{\nn{47}, \nn{69}\}}{!!execT200}}
+\expandafter\def\csname card47\endcsname#1{\entry{47}{#1}{@(MellinWit(RF)47E)}{Audit, MellinLaplace, ClosureCheck, 47, CLOSED\_MOD\_EXT(EXT0)}{\{\nn{41}, \nn{44}\} $\to$ \{\nn{99}\}}{}}
+\expandafter\def\csname card50\endcsname#1{\entry{50}{#1}{@(PowerSum(DEF)50E)}{Bound, ComplexAnalysis, Direct, 50, CLOSED\_INTERNAL}{\{\nn{00}, \nn{02}\} $\to$ \{\nn{51}, \nn{52}, \nn{57}\}}{}}
+\expandafter\def\csname card51\endcsname#1{\entry{51}{#1}{@(PowerSum(DEF)51E)}{Def, MellinLaplace, Direct, 51, CLOSED\_INTERNAL}{\{\nn{50}\} $\to$ \{\nn{52}, \nn{53}\}}{}}
+\expandafter\def\csname card52\endcsname#1{\entry{52}{#1}{@(PowerSum(STEP)52E)}{Bound, MellinLaplace, Direct, 52, CLOSED\_INTERNAL}{\{\nn{50}, \nn{51}\} $\to$ \{\nn{56}\}}{!!execT200}}
+\expandafter\def\csname card53\endcsname#1{\entry{53}{#1}{@(PowerSum(STEP)53E)}{Equality, ComplexAnalysis, ContourShift, 53, CLOSED\_INTERNAL}{\{\nn{51}\} $\to$ \{\nn{54}\}}{!!execT200}}
+\expandafter\def\csname card54\endcsname#1{\entry{54}{#1}{@(PowerSum(STEP)54E)}{Existential, HarmonicPowerSum, PositivePowerSum, 54, CLOSED\_INTERNAL}{\{\nn{53}\} $\to$ \{\nn{56}\}}{!!execT200}}
+\expandafter\def\csname card56\endcsname#1{\entry{56}{#1}{@(PowerSum(RF)56E)}{Nonexistence, ComplexAnalysis, Contradiction, 56, CLOSED\_INTERNAL}{\{\nn{52}, \nn{54}\} $\to$ \{\nn{57}, \nn{61}, \nn{69}\}}{!!execT300}}
+\expandafter\def\csname card57\endcsname#1{\entry{57}{#1}{@(PowerSum(RF)57E)}{Audit, ComplexAnalysis, ClosureCheck, 57, CLOSED\_INTERNAL}{\{\nn{50}, \nn{56}\} $\to$ \{\nn{99}\}}{}}
+\expandafter\def\csname card61\endcsname#1{\entry{61}{#1}{@(RHCriteria(RF)61E)}{Implication, ComplexAnalysis, Contradiction, 61, CONDITIONAL($\langle\!\langle$S:Cofinal\_G$\rangle\!\rangle$, EXT0)}{\{\nn{02}, \nn{41}, \nn{56}, EXT0, $\langle\!\langle$S:Cofinal\_G$\rangle\!\rangle$\} $\to$ \{\nn{99}\}}{!!execT300}}
+\expandafter\def\csname card62\endcsname#1{\entry{62}{#1}{@(RHCriteria(RF)62E)}{Bound, AnalyticNT, CauchySchwarz, 62, CLOSED\_MOD\_EXT(EXT9)}{\{\nn{43}, EXT9\} $\to$ \{\nn{63}, \nn{64}\}}{!!execT200}}
+\expandafter\def\csname card63\endcsname#1{\entry{63}{#1}{@(RHCriteria(STEP)63E)}{Bound, AnalyticNT, CauchySchwarz, 63, CLOSED\_MOD\_EXT(EXT0,EXT1,EXT9)}{\{\nn{62}, EXT0, EXT1\} $\to$ \{\nn{64}\}}{!!execT200}}
+\expandafter\def\csname card64\endcsname#1{\entry{64}{#1}{@(RHCriteria(RF)64E)}{Existential, AnalyticNT, ApproximateFE, 64, CLOSED\_MOD\_EXT(EXT0,EXT1,EXT9,EXT10)}{\{\nn{62}, \nn{63}, EXT0, EXT1, EXT10\} $\to$ \{\nn{69}\}}{!!execT200}}
+\expandafter\def\csname card69\endcsname#1{\entry{69}{#1}{@(RHCriteria(RF)69E)}{Implication, AnalyticNT, Contradiction, 69, CONDITIONAL($\langle\!\langle$S:Cofinal\_Rd$\rangle\!\rangle$, EXT0, EXT1, EXT9, EXT10)}{\{\nn{02}, \nn{43}, \nn{44}, \nn{56}, \nn{64}, EXT0, $\langle\!\langle$S:Cofinal\_Rd$\rangle\!\rangle$\} $\to$ \{\nn{99}\}}{!!execT300}}
+\expandafter\def\csname card99\endcsname#1{\entry{99}{#1}{@(AWC(AUDIT)99E)}{Audit, Meta, ClosureCheck, 99, CLOSED\_MOD\_EXT(EXT0,EXT1,EXT2,EXT3,EXT4,EXT5,EXT6,EXT7,EXT8,EXT9,EXT10)}{\{\nn{16}, \nn{23}, \nn{27}, \nn{30}, \nn{39}, \nn{47}, \nn{57}, \nn{61}, \nn{69}\} $\to$ \{\}}{}}
+% End Records.tex
+\newcommand{\ep}{\varepsilon}
+\newcommand{\E}{\mathcal E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\err}{E_{\rm err}}
+\newcommand{\cmp}{C_{\rm cmp}}
+\newcommand{\ct}{c_{\rm tail}}
+\newcommand{\tailExp}{\MathText{exp(c_tail)}{\exp(\ct)}}
+\newcommand{\LeanToken}[1]{\mbox{\fontfamily{pcr}\fontseries{b}\selectfont#1}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\bg}{\beta_0}
+\newcommand{\D}{\Delta_0}
+\newcommand{\dpole}{d_{\rm pole}}
+\newcommand{\rs}{\mathfrak r}
+\newcommand{\cm}{\chi}
+\newcommand{\X}{X'}
+\newcommand{\mov}{\mathrm{MovingReal}}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calQ}{\mathcal Q}
+\newcommand{\avg}{\operatorname{avg}}
+\newcommand{\LiD}{\frac{L'}{L}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\hbold}[1]{\par\smallskip{\bfseries #1}\enspace}
+\newcommand{\op}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\ext}[1]{\hyperref[ext:#1]{\textsf{EXT#1}}}
+\newcommand{\CofG}{\texttt{Cofinal\_G}}
+\newcommand{\CofR}{\texttt{Cofinal\_Rd}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\chap}[4]{\chapter{#1}
+\begin{inthischapter}\begin{itemize}[leftmargin=1.4em,nosep]\item #2\item #3\item #4\end{itemize}\end{inthischapter}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\more}[1]{\clearpage\subsection*{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\take}[2]{\begin{dummiesremember}[#1]#2\end{dummiesremember}}
+\newcommand{\tip}[2]{\begin{dummiestip}[#1]#2\end{dummiestip}}
+\newcommand{\warn}[2]{\begin{dummieswarning}[#1]#2\end{dummieswarning}}
+\newcommand{\tech}[2]{\begin{dummiestech}[#1]#2\end{dummiestech}}
+\newcommand{\paper}[2]{\par\medskip\noindent{\sffamily\bfseries\color{DummiesTechBlue}Pencil test}\enspace #1\par\smallskip{\sffamily\bfseries Answer}\enspace #2\par}
+\newcommand{\figline}[1]{\par\smallskip{\small\noindent\textbf{\sffamily\color{DummiesTechBlue}Read the figure}\enspace #1\par}\medskip}
+\newcommand{\headrow}{\rowcolor{DummiesYellow!65}}
+\newcommand{\unit}[5]{\clearpage\refstepcounter{part}\label{part:\thepart}\addcontentsline{toc}{part}{\thepart\texorpdfstring{\quad}{ }#1}\thispagestyle{empty}
+\vspace*{0.09\textheight}
+{\colorbox{DummiesBlack}{\strut\ \sffamily\bfseries\Large\color{DummiesYellow}PART \thepart\ }\par}
+\vspace{10pt}{\Huge\sffamily\bfseries #1\par}
+\textcolor{DummiesGold}{\rule{\linewidth}{3pt}}\par
+\vspace{10pt}{\Large\itshape #2\par}\vspace{18pt}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \k/\t/\s in {1/{#3}/{},2/{#4}/{},3/{#5}/{}}{
+\pgfmathtruncatemacro{\num}{\value{chapter}+\k}
+\node[draw=DummiesBlack,fill=DummiesCream,rounded corners=3pt,minimum height=1.42cm,minimum width=14.5cm,anchor=west] at (0,-\k*1.95) {};
+\node[circle,fill=DummiesBlack,text=DummiesYellow,minimum size=0.88cm,font=\sffamily\bfseries\large] at (.84,-\k*1.95) {\num};
+\node[anchor=west,font=\sffamily\bfseries\large] at (1.58,-\k*1.95) {\t};}
+\end{tikzpicture}\end{center}\vfill\clearpage}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\titlespacing*{\chapter}{0pt}{-12pt}{13pt}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\raggedbottom
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\sffamily\bfseries\footnotesize THE RIEMANN HYPOTHESIS}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\newcommand{\run}[1]{\textsf{\bfseries #1}}
+\newcommand{\trace}[1]{\begin{upsnbox}[Read the rule]\ttfamily\raggedright #1\end{upsnbox}}
+\newenvironment{tbl}[1]{\par\smallskip\begingroup\renewcommand{\arraystretch}{1.24}\small\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}}{\end{tabular*}\par\endgroup\smallskip}
+% End BookStyle.tex
+\begin{document}
+% Begin Cover.tex
+\pagenumbering{Alph}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\begin{scope}[shift={(current page.south west)},x=1bp,y=1bp]
+\clip (0,0) rectangle (612,792);
+\fill[DummiesYellow] (0,0) rectangle (612,792);
+\begin{scope}[shift={(306,553)},rotate=3.5,transform shape]
+ \fill[DummiesChalk] (-360,-157) rectangle (360,157);
+ \node[font=\sffamily\bfseries\fontsize{61}{62}\selectfont,text=white] at (0,94) {The Riemann};
+ \node[font=\sffamily\bfseries\fontsize{82}{83}\selectfont,text=white] at (0,12) {Hypothesis};
+ \node[font=\sffamily\bfseries\fontsize{47}{50}\selectfont,text=DummiesYellow] at (0,-78) {FOR DUMMIES};
+ \node[font=\sffamily\bfseries\fontsize{14}{16}\selectfont,text=white] at (0,-130) {Arithmetic Witnesses and Windowed Mellin Zero Exclusion};
+\end{scope}
+\node[anchor=west,font=\sffamily\bfseries\fontsize{15}{16}\selectfont] at (19,758) {A SEEDS-OF-LOGIC WALKTHROUGH};
+\begin{scope}[shift={(538,746)},rotate=-31,transform shape]
+ \fill[orange!80!red] (-153,-22) rectangle (146,22);
+ \node[text=white,font=\sffamily\bfseries\fontsize{20}{22}\selectfont] at (1,0) {BOOK TWO};
+\end{scope}
+\draw[fill=DummiesCream,rounded corners=7pt,line width=2pt] (21,211) rectangle (341,356);
+\node[anchor=west,font=\sffamily\bfseries\fontsize{21}{23}\selectfont] at (36,331) {Inside the book};
+\foreach \y/\t in {302/{Build a witness from prime powers},277/{Follow all 46 records by hand},252/{Rule out poles with one-sided bounds},227/{Formalize the argument in Lean}}{
+ \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{13.2}{15}\selectfont]
+   at (35,\y) {\makebox[16bp][l]{\raisebox{-.6pt}{\normalfont\fontsize{20}{20}\selectfont\textbullet}}\t};}
+% A vector illustration of a reader inspecting a conjugate pair.
+\begin{scope}[line cap=round,line join=round]
+\fill[black!12!DummiesYellow] (460,79) ellipse (127bp and 11bp);
+\draw[black,line width=8pt] (454,171)--(421,126)--(416,88) (474,173)--(507,126)--(523,88);
+\fill (400,87) ellipse (26bp and 8bp); \fill (536,87) ellipse (26bp and 8bp);
+\draw[black,fill=white,line width=3pt] (427,239) .. controls (410,209) and (426,182) .. (438,156) -- (496,161) .. controls (497,199) and (484,227) .. (467,243)--cycle;
+\draw[line width=6pt] (475,229) -- (529,198)-- (493,179);
+\draw[fill=white,line width=2.7pt] (448,295) ellipse (67bp and 62bp);
+\draw[line width=3.6pt] (393,329) .. controls (427,355) and (443,325) .. (474,344) (419,352) .. controls (457,386) and (475,350) .. (499,373);
+\draw[line width=3pt,fill=white] (414,299) circle (27bp) (470,299) circle (27bp);
+\draw[line width=3pt] (441,303)--(443,303) (497,309)--(511,313);
+\foreach \x in {404,460}{\fill (\x,294) ellipse (6bp and 9bp); \fill[white] (\x,298) circle (1.8bp);}
+\draw[line width=2.5pt] (427,262) .. controls (438,248) and (456,253) .. (459,266);
+\draw[line width=6pt] (426,225)--(393,190)--(369,190);
+\draw[line width=14pt,DummiesChalk] (321,146)--(383,204);
+\draw[line width=3pt,gray] (324,149)--(383,204);
+\draw[fill=white,line width=2pt] (370,192) circle (10bp);
+\fill[DummiesCream] (274,122) circle (54bp);
+\draw[line width=7pt,DummiesChalk] (274,122) circle (54bp);
+\draw[line width=1.4pt,dashed] (274,71)--(274,173);
+\draw[line width=1.3pt] (222,122)--(326,122);
+\foreach \y in {96,148}{\fill[DummiesWarnRed] (274,\y) circle (5bp);}
+\node[anchor=west] at (283,148) {\Large$\rho$};
+\node[anchor=west] at (283,96) {\Large$\bar\rho$};
+\node[anchor=east] at (267,109) {\large$\frac12$};
+\draw[->,line width=1.6pt] (35,92)--(197,92);
+\foreach \x/\y/\p in {47/31/2,69/46/3,91/31/4,113/64/5,157/77/7,179/31/8}{
+ \draw[line width=3pt,DummiesChalk] (\x,92)--++(0,\y);
+ \fill[white,draw=black,line width=1pt] (\x,92+\y) circle (3.3bp);
+ \node[below=3pt,font=\sffamily\bfseries] at (\x,92){\p};}
+\node[font=\bfseries\large] at (113,185) {Prime powers};
+\end{scope}
+\fill[DummiesBlack] (0,0) rectangle (612,55);
+\node[font=\sffamily\bfseries\fontsize{29}{32}\selectfont,text=white] at (306,28) {Jon \textcolor{DummiesYellow}{Poplett}};
+\end{scope}\end{tikzpicture}\null
+\end{titlepage}
+% End Cover.tex
+\frontmatter
+% Begin Opening.tex
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.15\textheight}
+{\color{DummiesYellow}\rule{0.18\linewidth}{5pt}\par}
+{\sffamily\bfseries\large BOOK TWO \quad / \quad SEEDS OF LOGIC\par}
+\vspace{15pt}
+{\sffamily\bfseries\fontsize{32}{37}\selectfont The Riemann Hypothesis\\For Dummies\par}
+\vspace{11pt}
+{\sffamily\Large\bfseries\color{DummiesTechBlue}Arithmetic Witness Construction, Scale Reduction,\\and Windowed Mellin Zero Exclusion\par}
+\vspace{19pt}
+{\sffamily\LARGE Jon Poplett\par}
+\vspace{38pt}
+\begin{minipage}{.81\linewidth}\centering\Large\itshape
+If a single zero strays to the right of the line, what must happen on every sufficiently distant stretch of the number line?
+\end{minipage}
+\vfill
+{\sffamily SL-UPSN v1.1 \quad$\bullet$\quad A walkthrough in 46 records}
+\end{center}\clearpage
+\chapter*{Introduction\\How Far Can You See Through a Window?}
+\addcontentsline{toc}{chapter}{Introduction}
+\markboth{Introduction}{Introduction}
+Draw a line from 100 to 1,000. Pick any point you like. I get to draw a curve above or below it. You win if the whole curve stays below a ceiling that we've agreed on. How many points do you need to check?
+
+Checking the endpoints leaves me plenty of room for a spike in the middle. Checking all 901 integers still leaves me room between them. Give me one more rule, though, say a speed limit on how fast the curve can climb, and suddenly you have a strategy. You can pay a little extra at each integer and cover the gaps.
+
+That game turns up here twice. In Chapter~5 the curve is a sum over prime powers, and you'll calculate the speed limit. In Chapter~9 a pole of a complex function tries to hide its effect between the moments you inspect. This time you catch it by testing a long block of consecutive integers.
+
+\section*{The question on the other side of the glass}
+For $\Re z>1$, the Riemann zeta function is $\zeta(z)=\sum_{n\ge1}n^{-z}$. Its continuation reaches a strip $0<\Re z<1$. The Riemann Hypothesis (RH) says every zero in that strip lies on $\Re z=1/2$. We'll work backward from a hypothetical zero to a consequence you can express entirely in terms of ordinary real numbers.
+
+You'll construct two functions, $G$ and $G_d$. Each gives a different sufficient condition for RH. In each condition you need upper bounds on whole intervals $[Y,Y^{3/2}]$ that you can find as far out as you please. The arithmetic chapters explain exactly which estimates help build those bounds. The last two arguments state the remaining window assumptions explicitly.
+
+\take{What has to survive the trip}{In \emph{Neuralese For Dummies}, the Sender had to send one message before knowing which question the Receiver would ask. Here you have to pass an estimate to someone who hasn't picked an index yet. Would it help to say ``I checked one''? In Chapters~8 and~9 you'll see why the next reader needs the whole block.}
+
+\clearpage
+\section*{Your Reading Path}
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt]
+\item \hyperref[part:I]{\textbf{Part I (Chapters 1--3, page~\pageref*{part:I}).}} Read a six-field record. Use the question to choose a tool. Find the two estimates at \nn{15} and the gate that lets you use the shorter one.
+\item \hyperref[part:II]{\textbf{Part II (Chapters 4--6, page~\pageref*{part:II}).}} Build a field and center the sums. Follow all four steps of Theorem~3.5 to see how one pair of primes can work for every point in a window.
+\item \hyperref[part:III]{\textbf{Part III (Chapters 7--9, page~\pageref*{part:III}).}} Transform two witnesses. Pass a one-sided bound from Chapter~8 to Chapter~9 and use it at the one index that a pole would force.
+\item \hyperref[part:IV]{\textbf{Part IV (Chapters 10--12, page~\pageref*{part:IV}).}} Follow both conditional routes to RH. Find a prime that protects a pole. Use the twelve checks to locate a failed step and repair it.
+\item \hyperref[project]{\textbf{Final project (page~\pageref*{project}).}} Translate the argument into Lean with an AI agent. Check its choice of tool against the exact claim. Until then, all you need is a pencil.
+\end{itemize}
+\section*{What to keep beside you}
+Bring some calculus, complex numbers, series, and modular arithmetic. We'll unpack the specialist tools as they enter. Keep three columns on a sheet of paper. In the first, put the claim. In the second, put the things you can choose. In the third, put the things your choices must work for. Leave room to change your mind about the last two.
+
+\begin{dummiestip}[Try a small case]A calculation you can do before turning the page. Cover the answer first.\end{dummiestip}
+\take{Keep the result}{A fact you'll spend later, usually with a condition attached.}
+\warn{Watch the boundary}{An easy way to make the statement stronger than the calculation supports.}
+\tech{Under the hood}{A detail behind a theorem, a change of scale, or a proof that needs extra care.}
+
+\clearpage
+\section*{A Key to the Notation}
+You can read the next two tables now or come back when you hit a symbol. One letter has several jobs in this book. Look at the argument of the function and its chapter before deciding which job you have in front of you.
+
+\begin{tbl}{p{.22\linewidth}p{.71\linewidth}}
+\headrow \textbf{Mark}&\textbf{How to say it out loud}\\
+$[a]_+$, $(a)_+$ & Keep $a$ if it's positive and use zero otherwise. Thus $[-7]_+=0$.\\
+\MathText{⌊a⌋, ⌈a⌉}{\big\lfloor a\big\rfloor,\ \big\lceil a\big\rceil} & Floor rounds down. Ceiling rounds up. For example, $\lfloor2.3\rfloor=2$ and $\lceil2.3\rceil=3$. All logs are natural.\\
+$A\ll_\ep B$ & $|A|\le C(\ep)B$ for a constant independent of the varying parameters. $A=O_\ep(B)$ says the same thing.\\
+$A\gg B,\ A\asymp B$ & Reverse the comparison, or bound in both directions up to positive constants, for nonnegative quantities.\\
+$o_\ep(1)$ & A quantity tending to zero with $\ep$ held fixed. For example, $(\log X)^2/X^\ep\to0$.\\
+$p^j,\ \Lambda(n)$ & $p$ is prime, $j\ge1$. The von Mangoldt weight is $\log p$ at $p^j$, zero everywhere else, including $1$.\\
+$\varphi(M),\ \mu(n)$ & Euler counts the invertible residues modulo $M$. M\"obius gives $(-1)^k$ for a product of $k$ distinct primes, zero for a multiple of a prime square.\\
+$\chi,\ \bar\chi,\ \chi^*$ & A Dirichlet character multiplies on units and vanishes on nonunits. A bar conjugates its values. A star selects the primitive character that induces it.\\
+$\widehat\Gamma,\ I_p$ & The character group of $\Gamma$ and the inertia subgroup at $p$. Averaging over $I_p$ deals with ramification.\\
+\end{tbl}
+\sub{Three changes of viewpoint}
+\begin{tbl}{p{.22\linewidth}p{.71\linewidth}}
+\headrow\textbf{Where}&\textbf{What changes}\\
+Arithmetic& $x$ is a point, $Y$ starts a window. $d$ can depend on $Y$ in Chapter~6. It stays fixed through the windows of Chapter~12.\\
+Analysis& $y=e^s$ turns multiplication into addition. $z=\sigma+it$ is a complex transform variable. $D(a,r)$ is an open disk.\\
+Counting& $X$ sizes a family of primes. In Lemma~6.3, $Y=X$ is a smoothing parameter. The window variable returns afterward.\\
+\end{tbl}
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+% End Opening.tex
+\mainmatter
+% Begin PartI.tex
+\unit{Making the Error Fit}{Why does a bound for a sum of four terms end up costing exactly $83/16$ in the exponent?}{Read the records and their conditions}{Divide, round, and collect the powers}{Spend the remaining exponent}
+\chap{Reading a Proof in Both Directions}{Read a rule address and all six fields of its vector}{Follow a deduction, an exception, and a repair}{Separate the arithmetic problem from the two window criteria}
+\rec{00}{Three jobs for one argument}
+If I give you a bound on a function at a single point, can you tell me where the zeros of the Riemann zeta function \MathText{ζ(s)}{\zeta(s)} are? Watch what happens when we replace \emph{at a point} with \emph{on a whole window}. The arithmetic job gets harder. The analytic job gets a very useful stretch of information.
+
+The root \op{$.root0} gives us three groups of records. \textbf{P1} (\nn{10}--\nn{16}) turns a collection of sizes into one exponent. \textbf{P2} (\nn{20}--\nn{39}) builds actual sums that can go into the resulting inequalities. \textbf{P3} (\nn{40}--\nn{69}) asks what windows of small values would imply about zeros. The gaps in the numbering are intentional. Keep the printed addresses as you move between groups.
+\sub{What does the next reader need?}
+\fieldkey
+Cover the third field on a card. What are you trying to show, and what are you working with? Book One used the \textbf{Universal Proof Selection Network (UPSN)} to choose a tool.
+\begin{center}
+{\sffamily\bfseries\color{DummiesTechBlue}\op{ClaimShape} $+$ \op{Material} $\longrightarrow$ \op{Tool}}
+\end{center}
+Uncover the tool. What must you establish to use it here? That's the \textbf{proof obligation}.
+
+At \nn{00} the braces on the left are empty. The root needs no earlier record. On other cards the last three fields tell you when a result can be used, what it depends on and where it goes. The first line gives its address.
+\paper{Start at \nn{15} and read backward. You'll find both \nn{13} and \nn{28}. Which one can you use to prove the abstract inequality at priority 15?}{Only \nn{13}. The other address tells you where to get an example of the identity the inequality assumes. We'll do the substitution in Chapter~5.}
+
+\pg{Decoding an address by hand}
+\begin{upsnbox}[A rule with a refinement attached]
+\begin{verbatim}
+@(ScaleRed(PRERF)15EScaleRedGATE15E)
+@(EScaleRed(GATE)15E)
+\end{verbatim}
+\end{upsnbox}
+Start at the first opening parenthesis. \op{ScaleRed} selects a family. \op{PRERF} tells you there's a base rule to read first. Its priority is 15. The next \op{E} opens a list of refinements. The letters after it name a gate at priority~15. Read the second line only after you have the base inequality.
+\sub{The complete grammar}
+\begin{literalbox}{Read each line as one production}
+\let\FancyVerbFormatLine\LiteralRow
+\begin{Verbatim}[fontsize=\fontsize{10.4}{13.6}\selectfont,fontfamily=pcr,fontseries=b]
+RuleID      ::= "@(" PrimaryID "(" RuleType ")" Priority List ")"
+ExceptionID ::= "@(E" PrimaryID "(" RuleType ")" Priority List ")"
+Priority    ::= [0-9][0-9]
+List        ::= "E" | "E" Ref+
+Ref         ::= PrimaryID RuleType Priority "E"
+\end{Verbatim}
+\end{literalbox}
+Copy the characters inside each pair of quotes and join the pieces in order. The first rule starts with \op{@(} and the second starts with \op{@(E}. Here \op{List} and \op{Ref} abbreviate \op{ExceptionList} and \op{ExceptionRef}. The plus sign means one or more references. A lone \op{E} finishes the address.
+\begin{tbl}{p{.26\linewidth}p{.68\linewidth}}
+\headrow\textbf{Primary ID}&\textbf{Where you are}\\
+\op{AWC}, \op{ScaleRed}&The root and audit, or normalized scale reduction.\\
+\op{HostField}&The arithmetic construction, centering, and twists.\\
+\op{MellinWit}, \op{PowerSum}&The transforms, or the argument about their poles.\\
+\op{RHCriteria}, \op{ExtLit}&The two criteria, or the register of published results.\\
+\end{tbl}
+\textbf{Eight rule types.} \op{RP} opens the document. \op{DEF} binds quantities. \op{RF} states a core result. \op{PRERF} gives the base result before a refinement. \op{STEP} does part of a calculation. \op{REM} records a constraint. \op{GATE} tests a threshold. \op{AUDIT} checks the whole argument.
+\tip{Find the five inline refinements}{Circle \nn{14}, \nn{15}, \nn{27}, \nn{30}, and \nn{35}. The first four have a \op{GATE}. The last has a \op{STEP} that removes exceptional pairs. A separate earlier exception can instead feed a later rule through $\Rightarrow$.}
+
+\more{Reading the small marks between the big formulas}
+Imagine tracing a finger along the following instruction. It tells you how to divide the error term. The derivation itself starts in Chapter~2.
+\begin{upsnbox}[The working line of N11]
+\begin{verbatim}
+!!execT100 $. ls[eta_L, eta_D, eta_H, eta_M, eta_K]
+$. @@(eq:scale-inequalities) laoo* $. /all_denominators_pos
+\end{verbatim}
+\end{upsnbox}
+Start the local calculation. Bring the five ratios into view. Point at the scale inequalities. Work through the entries once. Before multiplying across any inequality, make sure its denominator is positive.
+\begin{tbl}{p{.355\linewidth}p{.58\linewidth}}
+\headrow\textbf{Operator}&\textbf{Pencil-and-paper action}\\
+\op{$.}, \op{$.PK}&Use the active parameters, or open the summary interface.\\
+\op{@@(addr)}, \op{nn}&Follow a pointer to a node, tier or equation. The suffix \op{nn} marks a numbered interface.\\
+\op{=sub$.}&Bind the local variables you are about to use.\\
+\op{=subX$.}, \op{subX$.}&Open a case, a bad set, or a contradiction hypothesis.\\
+\op{{} $. proj()--}&Project onto exceptional cases before excluding them.\\
+\op{=subX2$.}&Combine several pieces into a common expression.\\
+\op{!!execT100}, \op{T200}, \op{T300}&Perform a local step, an analytic calculation, or a global conclusion, respectively.\\
+\op{ls[...]}, \op{ms[...]}, \op{ns{...}}&Work with a local list, a merged quantity, or the final set on which a conclusion holds.\\
+\op{laoo*}, \op{laoo**}, \op{laoo***}&Read term by term, combine sums or contours, or take an asymptotic limit.\\
+\op{/guard}, \op{If ... Then}&Check the domain, then apply the indicated test.\\
+\op{Else -> RouteRepair(...)}&Mark the first unsupported step and return there.\\
+\end{tbl}
+\sub{Five kinds of arrow}
+\begingroup
+\renewcommand{\arraystretch}{1.38}
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash\large}p{.16\linewidth} >{\bfseries}p{.215\linewidth} X}
+\headrow {\normalsize\bfseries Mark}&Meaning&\textbf{What you do}\\
+\MathText{A → B}{A\to B}&Deduction&Use the fact proved at $A$ in the proof of $B$.\\
+\MathText{A ⇒ B}{A\Rightarrow B}&Exclusion&Remove the cases ruled out at $A$ before entering $B$.\\
+\MathText{A ⊣ B}{A\dashv B}&Contradiction&Show that the two conclusions cannot both hold.\\
+\MathText{A ↦ B}{A\mapsto B}&Substitution&Fill a slot in $B$ with a value supplied by $A$.\\
+\MathText{A ⟲ B}{A\mathrel{\circlearrowleft}B}&Repair&Return to $B$ and try the step again.\\
+\end{tabularx}
+\endgroup
+
+Only deduction and exclusion order the proof. Between distinct records both must lead to a strictly higher priority.
+
+\pg{Finding your destination before you leave}
+\rec{01}{The scale interface}
+On one sheet write $x\ge1$, $\ep>0$, positive $N_H,h,h_2,m,k,b$, and $a_E\ge0$. Leave room for two rows and the total $\E$.
+\begin{center}
+\begin{tabular}{@{}l@{\qquad}l@{}}
+\textbf{Scales and normalization}&\MathText{t, u, s_x, δ, B}{t,\quad u,\quad s_x,\quad \delta,\quad B}\\[3pt]
+\textbf{Five ratios}&\MathText{η_L, η_D, η_H, η_M, η_K}{\eta_L,\quad\eta_D,\quad\eta_H,\quad\eta_M,\quad\eta_K}
+\end{tabular}
+\end{center}
+The interface \op{$.PK @@(1.1)nn} points to their definitions in \nn{10}. Read \nn{11}--\nn{16} in order. The two applications of \nn{13} are siblings.
+\rec{02}{The window interface}
+The second sheet carries two pairs,
+\[
+ G(y)\longleftrightarrow F(z)=\mathcal M[G](z),
+ \qquad G_d(y)\longleftrightarrow F_d(z)=\mathcal M[G_d](z).
+\]
+Set $y=e^s$. A window $Y\le y\le Y^{3/2}$ becomes $U\le s\le3U/2$ with $U=\log Y$. The quantity that matters is
+\[
+ I_\theta(f;U)=\int_U^{3U/2}[e^{-\theta s}f(s)]_+\,\dd s.
+\]
+If this is at most one on arbitrarily distant windows, Theorem~5.1 will exclude poles in $D(\sigma,\sigma-\theta)$ for $\sigma>2+(2-\theta)/(\tailExp-1)$ under the stated analytic hypotheses. The two ways of getting those windows have names, \CofG\ at \nn{61} and \CofR\ at \nn{69}.
+\sub{What the status field promises}
+\op{[[C:id]]} marks an internal result. \op{[[E:id]]} points at published mathematics. \texttt{<{}<S:id>{}>} names a premise somebody applying the theorem must supply. Their labels are \op{CLOSED_INTERNAL}, \op{EXTERNAL_SOCKET}, and \op{USER_PREMISE_SOCKET}. A result drawing on published inputs is marked \op{CLOSED_MOD_EXT}. A result requiring a window premise is \op{CONDITIONAL}.
+\take{Read locally, then trace backward}{The cards preserve the recorded statuses. A local algebraic step may take an admissible pair as given. Asking where the pair comes from takes you to a separate existence proof. Carry the dependencies of that proof with you.}
+
+\chap{Where the Number 80 Comes From}{Convert five ratios into ordinary size inequalities}{Divide the error term into four pieces}{Choose two even integers and keep the rounding costs}
+\rec{10}{Choose the unit of measurement}
+Try dividing a bill among twice as many people. Your share halves if the bill stays fixed. Here both the bill and the number you divide by depend on the same variables. The cancellations are the point of the exercise.
+
+With the domains in \nn{01}, put
+\[
+ t=x^\ep,\quad u=x^{\ep/8},\quad s_x=x^{1/2-\ep},\quad
+ \delta=\frac{h_2}{N_H},\quad B=\frac{hmb\delta}{2}.
+\]
+The bill is
+\[
+ \E=ha_E(1+m^2/k)+m\left(2N_Hmbt+\frac{h_2kbt^2}{N_H^2}\right).
+\]
+Here are the five ratios. Read each one as a comparison you can make without referring to the units of the original quantities.
+\[
+ \eta_L=\frac{a_E}{2xb},\quad \eta_D=\frac1{\delta t},\quad
+ \eta_H=\frac{N_H}{2hu},\quad \eta_M=\frac{s_x}{m},\quad
+ \eta_K=\frac{k}{N_H^2s_x}.
+\]
+\paper{Put $x=1$, $N_H=h_2=h=m=k=b=1$ and $a_E=2$. Before rounding anything, what do you get?}{$B=1/2$ and $\E=4+2+1=7$, so $\E/B=14$. The ratios, in order, are $1,1,1/2,1,1$. Keep 14 in the margin.}
+
+\pg{Proposition 2.1 in three passes}
+\rec{11}{First clear the denominators}
+Cover \op{TermwiseAlg}. The claim is a \op{Biconditional} about real inequalities. That gives you two jobs per row. Multiply to travel right and divide to come back. Every denominator is positive, so the direction of each inequality survives both trips.
+\begin{tbl}{p{.21\linewidth}p{.11\linewidth}p{.54\linewidth}}
+\headrow\textbf{Ratio}& &\textbf{Equivalent condition}\\
+$0\le\eta_L\le1$&$\iff$&$0\le a_E\le 2xb$\\
+$0<\eta_D\le1$&$\iff$&$\delta\ge x^{-\ep}$\\
+$0<\eta_H\le1$&$\iff$&$h\ge (N_H/2)x^{-\ep/8}$\\
+$0<\eta_M\le1$&$\iff$&$m\ge x^{1/2-\ep}$\\
+$0<\eta_K\le1$&$\iff$&$k\le N_H^2 x^{1/2-\ep}$\\
+\end{tbl}
+\sub{Second, divide all three charges by the same number}
+Start with $1/B=2/(hmb\delta)$. Write the two terms in the first parenthesis separately only after canceling $h$. This is why the final bracket has four entries.
+\begin{align*}
+ \frac{ha_E(1+m^2/k)}B&=\frac{2a_E}{mb\delta}(1+m^2/k)
+ =4t\eta_L\eta_D\left(\frac xm+\frac{xm}k\right),\\
+ \frac{2N_Hm^2bt}{B}&=\frac{4N_Hmt}{h\delta}=8ut^2\eta_H\eta_Dm,\\
+ \frac{mh_2kbt^2}{N_H^2B}&=\frac{2kt^2}{hN_H}=4ut^2\eta_H\frac{k}{N_H^2}.
+\end{align*}
+Adding these lines gives an exact identity. Try the numbers you saved. The three lines give $8+4+2=14$.
+\sub{Third, take the largest price}
+Assume only the upper bounds for $\eta_L,\eta_D,\eta_H$ here. Since $u,t\ge1$, we have $4t\le4ut^2\le8ut^2=8x^{17\ep/8}$. All four entries are nonnegative. Consequently
+\[
+ \boxed{\displaystyle \frac{\E}{B}\le8x^{17\ep/8}
+ \left(\frac xm+\frac{xm}k+m+\frac{k}{N_H^2}\right).}
+\]
+The small numerical example now gives an upper bound of 32. We gave up sharpness to make the four terms comparable.
+
+\pg{An even number will do}
+\rec{12}{Proposition 2.2, first step}
+Why park $m$ near $\sqrt{x}$? If $m$ is small, $x/m$ costs you. If $m$ is large, $m$ itself costs you. Their product stays at $x$. At least one is at least $\sqrt{x}$, and the two meet there.
+\begin{center}\begin{tikzpicture}[x=1.18cm,y=.49cm,font=\sffamily\small]
+\draw[->] (0,0)--(8.4,0) node[right] {$m$};
+\draw[->] (0,0)--(0,8.5);
+\draw[very thick,DummiesTechBlue,domain=2:8,samples=80] plot(\x,{16/\x});
+\draw[very thick,DummiesWarnRed] (0,0)--(8,8);
+\draw[densely dashed] (4,0)--(4,4)--(0,4);
+\fill (4,4) circle (2.2pt);
+\node[below] at (4,0) {$4$};\node[left] at (0,4) {$4$};
+\node[right,DummiesTechBlue] at (8,2) {$16/m$};\node[right,DummiesWarnRed] at (8,8) {$m$};
+\node[anchor=west] at (4.65,4) {equal cost};
+\end{tikzpicture}\end{center}
+\figline{For $x=16$, the falling cost meets the rising cost at four. Our actual choice moves a little to the left before rounding.}
+Fix $0<\ep<1/52$. Choose \MathText{e_D ≥ 0}{e_{\mathrm D}\ge0} and \MathText{e_L ≥ 0}{e_{\mathrm L}\ge0}. Set \MathText{A_0 = e_D + e_L + 3}{A_0=e_{\mathrm D}+e_{\mathrm L}+3}. Require $N_H\ge x^{2+8\ep}$, the first three ratios at most one, and $\err\le x^{A_0\ep}\E$.
+
+Round each power \textbf{up to an even integer}. Divide by two, take the ceiling, then double. An even integer stays unchanged.
+\[
+ \MathText{m = 2 ceil(x^(1/2 − ε/16) / 2)}{\displaystyle m=2\operatorname{ceil}\!\left(\frac{x^{1/2-\ep/16}}{2}\right)},\qquad
+ \MathText{k = 2 ceil(x^(9/2 + 10ε) / 2)}{\displaystyle k=2\operatorname{ceil}\!\left(\frac{x^{9/2+10\ep}}{2}\right)} .
+\]
+For example, $2\lceil 5/2\rceil=6$. For $v\ge1$, $v\le2\lceil v/2\rceil<v+2\le3v$. Both powers qualify. Thus $m\ge x^{1/2-\ep/16}\ge s_x$ and
+\[
+ \frac{k}{N_H^2}\le3x^{9/2+10\ep-4-16\ep}=3x^{1/2-6\ep}.
+\]
+We have $\eta_M\le1$. To get $\eta_K\le1$ from this estimate we need $x^{5\ep}\ge3$. At $x=1$ and $N_H=1$ the rounding gives $k=2$, so the last check really matters.
+
+\pg{Adding costs without adding exponents}
+\rec{13}{Proposition 2.2, second step}
+Write $W=x^{1/2+\ep/16}$ at the top of your page. Your goal is to put a numerical price in front of $W$ for each of the four entries. When a variable sits in the denominator, reach for its \emph{lower} bound.
+\begin{tbl}{p{.14\linewidth}p{.58\linewidth}p{.14\linewidth}}
+\headrow\textbf{Entry}&\textbf{Use the rounding bounds}&\textbf{At most}\\
+$x/m$&$x^{1-(1/2-\ep/16)}$&$W$\\
+$xm/k$&$3x^{1+1/2-\ep/16-9/2-10\ep}=3x^{-3-161\ep/16}$&$3W$\\
+$m$&$3x^{1/2-\ep/16}$&$3W$\\
+$k/N_H^2$&$3x^{1/2-6\ep}$&$3W$\\
+\end{tbl}
+Multiplication by the common factor now gives
+\begin{align*}
+\frac{\err}{B}
+ &\le8x^{(A_0+17/8)\ep}(1+3+3+3)W\\
+ &=80x^{1/2+(e_D+e_L+83/16)\ep}.
+\end{align*}
+The 80 comes from $8\cdot10$. The 83 has a completely different origin. Convert everything to sixteenths,
+\[
+ 3+\frac{17}8+\frac1{16}=\frac{48+34+1}{16}=\frac{83}{16}.
+\]
+\begin{center}\begin{tikzpicture}[x=.115cm,y=.8cm,font=\sffamily\bfseries\small]
+\foreach \a/\b/\c/\t in {0/48/DummiesTechBlue/48,48/82/DummiesGold/34,83/112/DummiesRemGreen!35/29}{
+ \fill[\c] (\a,0) rectangle (\b,1);}
+\fill[DummiesWarnRed] (82,0) rectangle (83,1);
+\node[white] at (24,.5) {48};\node at (65,.5){34};\node at (97.5,.5){29 left};
+\draw (82.5,1)--(82.5,1.4) node[above] {1};
+\node[below] at (0,0){0};\node[below] at (83,0){83};\node[below] at (112,0){112};
+\end{tikzpicture}\end{center}
+\figline{All lengths are in units of $\ep/16$. The target coefficient is seven, or $112/16$. The green segment is all you have left for the constants.}
+\paper{Did the calculation spend the condition $x^{5\ep}\ge3$?}{No. The last row used the factor three intact. The condition was needed for the separate statement about $\eta_K$.}
+
+\chap{Getting Past the Last Gate}{Use the same estimate in two different inequalities}{Identify the four inputs to the witness calculation}{Choose a threshold that works across a window}
+\rec{14}{Proposition 2.2, third step}
+Put $\bg=1/2+(e_D+e_L+83/16)\ep$ and $a=1/2+(e_D+e_L+7)\ep$. We have $a-\bg=29\ep/16$. Write $Q_{\rm vol}=hmb$, so $B=Q_{\rm vol}\delta/2$. Suppose $o\ge1$ and
+\begin{align*}
+ \mathcal D_{\rm out}(x)&\le4o\,x^{1/2+\ep},\\
+ B(\HH(x)-\mathcal D_{\rm out}(x)-4x^{1/2+\ep})&\le\err+2Q_{\rm vol}/x .
+\end{align*}
+Divide the second inequality by $B$. The funny-looking volume term turns into
+\[
+ \frac{2Q_{\rm vol}}{Bx}=\frac4{\delta x}\le4x^{\ep-1}\le4x^{1/2+\ep},
+\]
+because $\eta_D\le1$ and $x\ge1$. The exponent $\bg$ exceeds $1/2+\ep$. Combining the two hypotheses and \nn{13},
+\[
+ \HH(x)\le(80+4o+4+4)x^{\bg}=(4o+88)x^{\bg}.
+\]
+The inline gate asks if $x^{29\ep/16}\ge4o+88$. When it does, $\HH(x)\le x^a$.
+\tip{Try paying the charge in advance}{For $o=1$ the charge is 92. Taking logarithms shows $\log x\ge16\log(92)/(29\ep)$ suffices. Cutting $\ep$ in half doubles the required logarithm. It squares the threshold for $x$.}
+
+\pg{The witness from the music room epilogue}
+\rec{15}{Proposition 2.2, fourth step}
+\fieldkey
+Read the first three fields. This \op{Implication} in \op{RealAlg} uses a \op{Direct} estimate. Book One called the starting exponent $a$. Here we call it $\bg$ and reserve $a$ for the exponent after the gate. Set $\cmp\ge0$ and track four inputs.
+\begin{tbl}{p{.16\linewidth}p{.75\linewidth}}
+\headrow\textbf{Input}&\textbf{What you have to supply}\\
+Identity&$G=R-T_q+T_d+T_{qd}$ at the same $x$.\\
+Upper bound&$P\le\err$. This is one-sided.\\
+Comparison&$|P/B-R(x)|\le\cmp x^{1/2+2\ep}$.\\
+Twists&Each of $|T_q(x)|,|T_d(x)|,|T_{qd}(x)|$ is at most $x^{1/2+\ep}$.\\
+\end{tbl}
+Add and subtract $P/B$. You can make the right side bigger by replacing the four signed errors with their magnitudes. Keep $P/B$ itself signed.
+\begin{align*}
+ G(x)&\le P/B+|R(x)-P/B|+|T_q(x)|+|T_d(x)|+|T_{qd}(x)|\\
+ &\le \err/B+(\cmp+3)x^{1/2+2\ep}\\
+ &\le (\cmp+83)x^{\bg}.
+\end{align*}
+Here $e_D+e_L+83/16>2$. This 83 is $80+3$. The other 83, the one in $\bg$, came from $48+34+1$. Put the calculations side by side and you can see why changing a coefficient might change one 83 while leaving the other alone.
+\[
+ \boxed{\quad x^{29\ep/16}\ge\cmp+83\quad\Longrightarrow\quad G(x)\le x^a.\quad}
+\]
+\textbf{Cover the gate.} You can still pass $(\cmp+83)x^{\bg}$ to the next reader. To pass $x^a$ by this calculation, include the check on $x^{29\ep/16}$.
+
+\warn{The identity has a limited job}{At \nn{28} we'll obtain the first line exactly. At \nn{38} we'll have the three twist estimates for selected pairs. You still need the two lines involving $P$ to use this route.}
+\paper{If the identity alone forced a bound, what would stop you from setting $T_q=T_d=T_{qd}=0$ and $R=G=x^{a+1}$?}{Nothing in the identity. For $x>1$ this example exceeds $x^a$. It isolates the job of the estimates.}
+
+\pg{Taking stock before choosing primes}
+\rec{16}{The scale audit}
+Close your notebook and try to draw the argument with five boxes. Start with the bracket and the rounded scales. Bring them together at the normalized error. From that point draw two branches.
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\small]
+\node[block,minimum width=3.8cm] (a) at (0,0) {\textbf{N11}\\Bracket};
+\node[block,minimum width=3.8cm] (b) at (6,0) {\textbf{N12}\\Even scales};
+\node[block,minimum width=4.2cm] (c) at (3,-1.8) {\textbf{N13}\\$80x^{\beta_0}$};
+\node[block,minimum width=3.8cm] (d) at (0,-3.65) {\textbf{N14}\\$(4o+88)x^{\beta_0}$};
+\node[block,minimum width=3.8cm] (e) at (6,-3.65) {\textbf{N15}\\$(C_{\rm cmp}+83)x^{\beta_0}$};
+\draw[dataflow] (a)--(b);
+\foreach \i/\j in {a/c,b/c,c/d,c/e}{\draw[dataflow] (\i)--(\j);}
+\end{tikzpicture}\end{center}
+\figline{The two bottom boxes consume the same error estimate. They each require their own comparison. The order in which you read them creates no extra dependency.}
+\sub{How to turn a pointwise calculation into a plan}
+Pick a desired exponent $\alpha>1/2$. For fixed $e_D,e_L$, choose
+\[
+ 0<\ep<\min\left\{\frac1{52},\frac{\alpha-1/2}{e_D+e_L+7}\right\}.
+\]
+This makes $a<\alpha$. Now suppose the inputs to \nn{15} hold everywhere on $[Y,Y^{3/2}]$ with a common comparison constant. A single check $Y^{29\ep/16}\ge\cmp+83$ works for every $x$ there by monotonicity. For every lower cutoff $Y_0$, you would need to find such a $Y\ge Y_0$ to reach \CofG\ this way.
+\take{Keep the order of choices}{Choose $\alpha$, then $\ep$, then ask for windows arbitrarily far out. If the comparison constant changes with $Y$, check the gate again. A constant growing faster than $Y^{29\ep/16}$ can defeat the whole plan.}
+% End PartI.tex
+% Begin PartII.tex
+\unit{Building the Arithmetic Witness}{Can you choose a single pair of primes before you know which point in a window the reader will test?}{Choose two primes and a field}{Center a sum without losing a sign}{Control six moving characters at once}
+\chap{Two Primes with a Job to Do}{Make a group large enough for the scale calculation}{Use congruences to force a list of primes to split}{See what the field contributes to the witness}
+\rec{20}{The shopping list}
+Start with $11$ and $263$. Both are prime. The first leaves 3 on division by 8, the second leaves 7 on division by 16, and $263+1=24\cdot11$. Even before we build a field, we've arranged for both 3 and 11 to divide $d+1$. Now imagine extending that list to all odd primes up to a growing cutoff.
+\sub{Two scales, two choices}
+Fix $0<\ep<1/52$, $Y\ge2$, $x\ge1$. For the group, take the smallest integer $e_x\ge0$ with $2^{e_x}\ge x^{2+8\ep}$. Then
+\[
+ x^{2+8\ep}\le 2^{e_x}\le 2x^{2+8\ep},\qquad
+ H_{(e_x)}=(\ZZ/2^{e_x+2}\ZZ)^\times/\{\pm1\}.
+\]
+Half the residues modulo $2^{e_x+2}$ are odd. Pair each with its negative to get $N_H=2^{e_x}$. That is precisely the size we wanted at \nn{12}.
+
+For the primes write $A=A_Y=Y^{\ep/5}$, $Q=Q_{\rm aux}=e^A$ and $D=D_{\rm aux}=\exp(A\log^2Y)$. The set $\PP(Y)$ consists of all prime pairs meeting every line below.
+\begin{align*}
+ q&\equiv3\pmod8,& Q^{1/2}&<q\le Q,\\
+ d&\equiv7\pmod {16},& D^{1/2}&<d\le D,\\
+ q&\mid d+1,& p&\mid d+1\quad(2<p\le A,\ p\text{ prime}).
+\end{align*}
+The small example tests just the congruences. The sizes are a separate part of the job. Notice that $H_{(e_x)}$ may change as $x$ moves. The list of eligible pairs stays put throughout a window.
+
+\pg{Finding a pair in the right size ranges}
+\rec{21}{Proposition 3.1, existence}
+Take $Y$ sufficiently large. The prime number theorem in the fixed progression $3\bmod8$ (\ext{1}) gives a prime $q\in(\sqrt Q,Q]$. Because $e^{A/2}>A$, this $q$ falls outside our list of small primes. Form
+\[
+ M_{\rm aux}=16q\prod_{2<p\le A}p.
+\]
+The factors are pairwise coprime. The Chinese remainder theorem gives one residue class $a$ modulo $M_{\rm aux}$ satisfying both conditions
+\[
+ \MathText{a ≡ 7 (mod 16)}{a\equiv 7\pmod{16}},\qquad
+ \MathText{a ≡ −1 (mod p)}{a\equiv -1\pmod p}\quad \text{for every odd prime }p\mid M_{\rm aux}.
+\]
+The second residue is \textbf{minus one}. Each odd prime factor divides $a+1$, so none divides $a$. Since $a$ is odd too, the class is \emph{reduced}.
+\sub{Why a moving modulus needs extra care}
+With the short list $\{3,11\}$ the modulus is 528 and $263$ works. But the next value of $Y$ may give us a new modulus entirely. A theorem that allows the starting point to depend arbitrarily on the modulus would leave us with no control over the interval we need.
+
+The primorial estimate (\ext{2}) gives $\log M_{\rm aux}=O(A)$. Hence
+\[
+ \frac{\log D}{\log M_{\rm aux}}\gg(\log Y)^2\longrightarrow\infty.
+\]
+Use the Thorner--Zaman interval estimate (\ext{3}) at endpoint $D$ with length $D/2$ and modulus $M_{\rm aux}=D^{o(1)}$. The possible exceptional zero changes the main term by a positive factor $\lambda$. The lower bound for $\lambda$ in (1.7) together with the effective power bound for the zero gives $\lambda\ge D^{-o(1)}$ here. Thus the weighted main term has size $D^{1-o(1)}$, and the relative error tends to zero.
+
+Even in a count including higher prime powers, their total weight is $O(\sqrt D)$ by the Chebyshev estimate. A prime $d$ remains. Finally $\log(D/2)>\tfrac12\log D$ once $D>4$, so this shorter interval meets the required size condition.
+\paper{What would the Chinese remainder theorem alone have given you?}{Infinitely many integers $a+jM_{\rm aux}$. Primality in a particular interval is the part supplied by the analytic estimate.}
+
+\pg{Two independent signs}
+\rec{22}{Proposition 3.1, the field}
+Let $\zeta_m$ be a primitive $m$th root of unity. Take the maximal real subfield of a cyclotomic field, then adjoin two square roots,
+\[
+ K=\QQ(\zeta_{2^{e_x+2}})^+,\qquad E_0=K(\sqrt{-q},\sqrt{-d}).
+\]
+Complex conjugation identifies exponents differing by sign. The odd units modulo $2^{e_x+2}$ modulo $\{\pm1\}$ form a cyclic group of order $2^{e_x}$, generated by the class of 5 for $e_x\ge1$. Only 2 can ramify in $K$.
+
+In the biquadratic field the three quadratic subfields have discriminants $-q,-d,qd$. They are squarefree and $1\bmod4$, with residues $5,1,5\bmod8$. Each has an odd ramified prime. Any nontrivial intersection with $K$ would contain one of these subfields, an impossibility. Therefore
+\[
+ \operatorname{Gal}(E_0/\QQ)\cong H_{(e_x)}\times(\ZZ/2\ZZ)^2 .
+\]
+The associated primitive characters are $\chi_q(n)=(\frac{-q}{n})=(\frac nq)$, $\chi_d(n)=(\frac{-d}{n})=(\frac nd)$ and their product, of conductors $q,d,qd$. Use the Kronecker symbol for even denominators. The equalities follow from reciprocity, including the supplement at 2.
+\tech{Check the factors}{The two prime conductors are coprime to each other. Their product shares a factor with each. The intersection argument uses odd ramification in every quadratic subfield.}
+\rec{23}{Proposition 3.1, splitting}
+For $p=2$, $d\equiv7\bmod8$ gives $\chi_d(2)=1$. For each odd prime $p\mid d+1$, including $q$, we have \MathText{d ≡ −1 (mod p)}{d\equiv-1\pmod p}. Use that minus one in the last step below. Since $d\equiv3\bmod4$, reciprocity gives
+\[
+ \left(\frac pd\right)=(-1)^{(p-1)/2}\left(\frac dp\right)
+ =(-1)^{(p-1)/2}\left(\frac{-1}p\right)=1.
+\]
+Every listed prime splits in $\QQ(\sqrt{-d})$. With $p=3$ the two minus signs cancel. For $p\equiv1\bmod4$ each sign is already positive.
+
+\chap{Centering a Sum Without Losing a Sign}{Build a continuous ramp out of discrete prime powers}{Move a bound from the integers to every point of a window}{Follow a weighted row through character orthogonality}
+\rec{24}{Start with one ramp}
+Put a ruler on the horizontal axis up to $n$. At $n$ tilt it up with slope $1/n$. The height you read at $x$ is $(x/n-1)_+$. Weight that height by $\Lambda(n)\chi(n)$ and add the results,
+\[
+ S_\chi(x)=\sum_{n\ge1}\Lambda(n)\chi(n)(x/n-1)_+,\qquad
+ \Psi(x)=\sum_{n\le x}\Lambda(n).
+\]
+Only finitely many ramps contribute. At $x=5$ the untwisted sum is
+\[
+ S_1(5)=(3/2+1/4)\log2+(2/3)\log3.
+\]
+The $1/4$ comes from $4=2^2$. The ramp for 5 has just switched on at height zero.
+\begin{center}\begin{tikzpicture}[x=1.6cm,y=.95cm,font=\small]
+\draw[->] (0,0)--(7.4,0) node[right] {$x$};
+\draw[->] (0,0)--(0,2.9);
+\foreach \x in {1,2,3,4,5,6,7}{\draw (\x,.04)--(\x,-.05) node[below] {\x};}
+\foreach \n/\c in {2/DummiesTechBlue,3/DummiesWarnRed,4/DummiesRemGreen}{
+\draw[very thick,\c] (\n,0)--(7,{7/\n-1}) node[right] {$n=\n$};\fill[\c] (5,{5/\n-1}) circle(2pt);}
+\draw[densely dashed] (5,0)--(5,2.6);
+\end{tikzpicture}\end{center}
+\figline{These are the unweighted heights at $x=5$. Each new ramp changes a slope without introducing a jump.}
+For nonprincipal $\chi$ with $L(1,\chi)\ne0$, put $c_\chi=L'(1,\chi)/L(1,\chi)$. The centered sums are
+\[
+ g_\chi(x)=S_\chi(x)+xc_\chi,\qquad
+ g_1(x)=G(x)=S_1(x)-x\log x+(1+\gamma_E)x ,
+\]
+where $\gamma_E$ is Euler's constant. Chapter~7 will derive the reason for each correction.
+
+\pg{Putting a speed limit on the ramps}
+\rec{25}{Lemma 3.2, first three parts}
+For every $p^j\in(N,2N]$, $\lfloor2N/p^j\rfloor-2\lfloor N/p^j\rfloor=1$. All other contributions in Legendre's formula are nonnegative. Consequently
+\[
+ \Psi(2N)-\Psi(N)\le\log \binom{2N}{N}\le 2N\log2.
+\]
+Add over powers of two to get $\Psi(2^r)\le(2^{r+1}-2)\log2$. For $2^r\le x<2^{r+1}$ this gives $\Psi(x)\le4x\log2\le3x$. Below 1 the sum vanishes. Now write
+\[
+ \log(\lfloor x\rfloor!)=\sum_{n\le x}\Lambda(n)\lfloor x/n\rfloor
+ =x\sum_{n\le x}\frac{\Lambda(n)}n+O(\Psi(x)).
+\]
+The first equality counts each prime factor with multiplicity. Comparing $\sum_{j\le x}\log j$ with its integral and dividing by $x$ gives $\sum_{n\le x}\Lambda(n)/n=\log x+O(1)$ for $x\ge1$.
+\sub{Slide the weight instead of the endpoint}
+For $Y,w>0$ multiply $g_\chi(Y/w)$ by $w$. Each active ramp becomes $Y/n-w$. The correction is $Yc_\chi$ for a nonprincipal character and $-Y\log Y+Y\log w+(1+\gamma_E)Y$ for the principal case. Off breakpoints the derivative in $w$ is
+\[
+ \begin{cases}
+ -\sum_{n\le Y/w}\Lambda(n)\chi(n),&\chi\ne1,\\
+ Y/w-\Psi(Y/w),&\chi=1.
+ \end{cases}
+\]
+Both magnitudes are at most $3Y/w$. In the ordinary variable $v$ the derivatives are $G'(v)=\sum_{n\le v}\Lambda(n)/n-\log v+\gamma_E=O(1)$ and $g_\chi'(v)=\sum_{n\le v}\Lambda(n)\chi(n)/n+c_\chi$. Integrating on the smooth pieces gives, for $y,z\ge1$, an absolute $C_d\ge0$ with
+\begin{align*}
+ |G(y)-G(z)|&\le C_d|y-z|,\\
+ |g_\chi(y)-g_\chi(z)|&\le |y-z|(\log\max(y,z)+C_d+|c_\chi|).
+\end{align*}
+At a corner the two heights agree. Split the integral there and the shared endpoint cancels. The subscript in $C_d$ labels this derivative bound.
+
+\pg{Closing the gaps between integers}
+\rec{27}{Lemma 3.2, fourth part}
+Return to the game in the introduction. Suppose $Y\ge3$, $K_0\ge0$ and
+\[
+ G(n)\le K_0n^{\bg}\quad\text{for every integer }n\in[Y,Y^{3/2}].
+\]
+Use $\bg$ from \nn{14} with $0<\ep<1/52$ and $e_D,e_L\ge0$. If $x$ is near a noninteger endpoint you might round straight out of the window. Instead, try the floor first and take the ceiling if the floor is below $Y$.
+\begin{center}\begin{tikzpicture}[x=1.93cm,y=1cm,font=\small]
+\fill[DummiesYellow!24] (.28,-.33) rectangle (5.7,.32);
+\draw[->] (-.25,0)--(6.45,0);
+\foreach \j in {0,...,6}{\draw (\j,.11)--(\j,-.11);\fill (\j,0) circle (1.8pt);}
+\draw[DummiesTechBlue,thick] (.28,-.48)--(.28,.49) node[above] {$Y$};
+\draw[DummiesTechBlue,thick] (5.7,-.48)--(5.7,.49) node[above] {$Y^{3/2}$};
+\foreach \x/\n in {.45/1,5.51/5}{
+\fill[DummiesWarnRed] (\x,0) circle (2.9pt);
+\draw[->,DummiesWarnRed,thick] (\x,-.33) to[bend right=32] (\n,-.33);
+\node[below] at (\n,-.65) {inward};}
+\end{tikzpicture}\end{center}
+\figline{The red points are near the ends. Each arrow chooses an integer inside the shaded interval. The drawing shows the endpoint rule schematically.}
+The length $Y^{3/2}-Y\ge3(\sqrt3-1)>2$ leaves room to do this. For the selected $n$, $|x-n|\le1$, $n\le x+1\le2x$, and $x^{\bg}\ge1$. Therefore
+\[
+ G(x)\le G(n)+C_d\le K_0(x+1)^{\bg}+C_d
+ \le (2^{\bg}K_0+C_d)x^{\bg}.
+\]
+If $Y^{29\ep/16}\ge2^{\bg}K_0+C_d$, the whole real window satisfies $G(x)\le x^{1/2+(e_D+e_L+7)\ep}$.
+\paper{With $Y=3.2$ and $x=3.21$, which integer can you use? What about $x=5.7$?}{Take 4 at the left and 5 at the right. The upper endpoint is about 5.724. The nearest integer to each test point lies outside.}
+
+\tech{Same first two fields, different tool}{Compare \nn{15} and \nn{27}. Both begin with \op{Implication, RealAlg}. At \nn{15} all the inputs refer to one $x$, so you can combine bounds directly. Here you know a value at $n$ and need one at $x$. That distance explains the choice of \op{DiffLipschitz}. The new obligation is to pay for the move without leaving the window.}
+
+\pg{Filling the identity slot}
+\rec{28}{A four-sign calculation}
+Take the abelian quotient $\Gamma=\mathcal E_0\times H$ with $\mathcal E_0=(\ZZ/2\ZZ)^2$ and $|H|=N_H$. A character $\xi$ reads the Frobenius class at $p$. At ramified primes average over inertia so the answer is independent of the lift,
+\[
+ \xi_A(p^j)=\frac1{|I_p|}\sum_{\tau\in I_p}\xi(j\,{\rm Fr}_p+\tau)=\xi^*(p^j),\quad j\ge1.
+\]
+A nontrivial character on $I_p$ sums to zero. A trivial one leaves its Frobenius value. This accounts for the zero values of a primitive character at primes dividing its conductor.
+
+We want just the sign pair $(+1,-1)$. Write $a=\chi_q(g)$ and $b=\chi_d(g)$. Multiply the two elementary selectors.
+\[
+ F_{q,d}(g)=2\,\mathbf1_{a=1,b=-1}=\tfrac12(1+a-b-ab).
+\]
+\begin{tbl}{*{5}{>{\centering\arraybackslash}p{.178\linewidth}}}
+\headrow $a$&$b$&$1+a$&$1-b$&$2F_{q,d}$\\
+$+1$&$+1$&2&0&0\\
+$+1$&$-1$&2&2&4\\
+$-1$&$+1$&0&0&0\\
+$-1$&$-1$&0&2&0\\
+\end{tbl}
+Use the extra factor 2 from the last column in the nonnegative sum
+\[
+ S_F(x)=\sum_{p\ {\rm prime}}\sum_{j\ge1}\log p\,\frac{2}{|I_p|}\sum_{\tau\in I_p}
+ F_{q,d}(j\,{\rm Fr}_p+\tau)(x/p^j-1)_+ .
+\]
+This gives $S_F=S_1+S_{\chi_q}-S_{\chi_d}-S_{\chi_q\chi_d}$. Set
+\[
+ R=S_F-x\log x+(1+\gamma_E+c_{\chi_q}-c_{\chi_d}-c_{\chi_q\chi_d})x.
+\]
+Substitute $(T_q,T_d,T_{qd})=(g_{\chi_q},g_{\chi_d},g_{\chi_q\chi_d})$ and rearrange,
+\[
+ \boxed{G(x)=R(x)-T_q(x)+T_d(x)+T_{qd}(x).}
+\]
+That's the $\nn{28}\mapsto\nn{15}$ link. You can check every sign by expanding $R$ back out.
+
+\pg{Centering a whole row exactly}
+\rec{29}{Proposition 3.3, the finite sum}
+Choose an order-two character $\psi_{\rm ch}$ on $\mathcal E_0$, trivial on $H$, with $\psi_{\rm ch}(g_0)=-1$. Its kernel $\Phi$ and the other coset $\Sigma_{\rm row}$ each have $2N_H$ elements. Take $A>0$, positive weights $w$ on $\Phi$, and a bijection $\pi:\Sigma_{\rm row}\to\Phi$. Write $w_g=w(\pi(g))$. Here $A$ is a free ramp parameter.
+\begin{align*}
+ \mathcal A(N,A,w,\pi)&=\frac1{|\Phi|}\sum_{g\in\Sigma_{\rm row}}\sum_{\xi\in\widehat\Gamma}
+ \overline{\xi(g)}\sum_{n\le N}\Lambda(n)\xi^*(n)(A/n-w_g)_+,\\
+ \mathcal R(A,w,\pi)&=\frac1{|\Phi|}\sum_{g\in\Sigma_{\rm row}}\sum_{\xi\in\widehat\Gamma}
+ \overline{\xi(g)}\,w_g g_{\xi^*}(A/w_g).
+\end{align*}
+Take $N\ge\max_g A/w_g$. The omitted ramps all vanish. Factoring out $w_g$ leaves a ramp at $A/w_g$. To turn its centered value back into the original sum, add
+\[
+ \begin{cases}
+ A\log A-A\log w_g-(1+\gamma_E)A,&\xi=1,\\
+ -Ac_{\xi^*},&\xi\ne1 .
+ \end{cases}
+\]
+\sub{Where the plus sign comes from}
+A nonprincipal $\xi$ sums to zero over $\Gamma$. Its sum over the other coset equals minus its sum over $\Phi$. That second sum vanishes unless $\xi$ is trivial on $\Phi$. Only $\psi_{\rm ch}$ survives among the nonprincipal characters. Its coset sum is $-|\Phi|$, which multiplies $-Ac_{\psi_{\rm ch}^*}/|\Phi|$. The bijection merely permutes the logarithms. Thus
+\[
+ \mathcal M(A,w)=A\log A-(1+\gamma_E)A
+ -\frac A{|\Phi|}\sum_{\rho\in\Phi}\log w(\rho)+Ac_{\psi_{\rm ch}^*},
+\]
+and $\mathcal A-\mathcal M=\mathcal R$ exactly.
+\paper{Double all weights. Which part of $\mathcal M$ changes?}{The average of their logarithms increases by $\log2$, so the center moves down by $A\log2$.}
+
+\pg{A lower bound that survives averaging}
+\rec{30}{Proposition 3.3, the three cases}
+Let $H_0\le H$ have index $o$. Choose $\mathcal T\subseteq H$ of size $h\ge1$, $e_1(t)=g_0+(0,t)$, $x\ge3$, $\ep>0$ and $|y_t-x|\le1$. Characters trivial on $H_0$ are the characters of the quotient. Their number is $M_{\rm ann}=4o$. Write $\langle\cdot\rangle$ for the average over $t\in\mathcal T$.
+\sub{Make two piles}
+Retain the principal character with $w_1=1$. Every retained $\xi$ has $\xi(g_0)=1$, real $w_\xi$, and
+\[
+ |\langle\xi(e_1(t))\rangle-w_\xi|\le M_{\rm ann}x^{-1+\ep}.
+\]
+Assume $|c_{\xi^*}|\le K_0$ for retained nonprincipal characters and $|c_{\xi^*}|\le C_E\log x$ for those outside. Use nonnegative constants. Put $g=g_{\xi^*}$ for one character. Our target is a lower bound for $\langle\Re(\xi(e_1(t))g(y_t))\rangle$.
+
+\hbold{Case 1.} For $\xi=1$ this is at least $G(x)-C_d$ by \nn{25}.
+
+\hbold{Case 2.} For a retained nonprincipal character, first replace $g(y_t)$ by $g(x)$. The loss is at most $\log(x+1)+C_d+K_0$. Next replace the averaged character by $w_\xi$. Since $g(1)=c_{\xi^*}$,
+\[
+ |g(x)|\le(x-1)(\log x+C_d+K_0)+K_0\le x(\log x+C_d+K_0).
+\]
+So the second loss is at most $M_{\rm ann}x^\ep(\log x+C_d+K_0)$. The surviving term is $w_\xi\Re g(x)$.
+
+\hbold{Case 3.} Outside the retained set, $|\xi(e_1(t))|=1$. The average is at least $-|g(x)|-\log(x+1)-C_d-C_E\log x$.
+
+\take{One allowance covers all three}{Use $\log x\le4x^{1/4}$ and $\log(x+1)\le5x^{1/4}$. The common loss is at most $A_1x^{1/4+\ep}$ with $A_1=5+C_d+K_0+M_{\rm ann}(4+C_d+K_0)+4C_E$.}
+
+\more{Paying for every character and every thin place}
+Add the three cases over the annihilator. For each retained character the contribution before the allowance is $v_\xi(x)=w_\xi\Re g_{\xi^*}(x)$. For an outside character use $v_\xi(x)=-|g_{\xi^*}(x)|$. If $x^{1/4}\ge M_{\rm ann}A_1$, the total allowance is at most $x^{1/2+\ep}$. This proves
+\[
+ \left\langle\Re\sum_{\xi|_{H_0}=1}\xi(e_1(t))g_{\xi^*}(y_t)\right\rangle
+ \ge\sum_{\rm retained}w_\xi\Re g_{\xi^*}(x)
+ -\sum_{\rm outside}|g_{\xi^*}(x)|-x^{1/2+\ep}.
+\]
+Check that you counted each character once. A small allowance per character may become substantial when the index $o$ grows.
+\rec{31}{Remark 3.4, the cutoff}
+Suppose one weight in \nn{29} is very small. The ramp then stays positive for a very long time. How large must the common cutoff be? With $b,b'>0$, assume
+\[
+ |A/b-x|\le1,\quad 0<w\le2b',\qquad b'X'\le xb,\quad X'=\exp(x^{\ep/3}).
+\]
+The first inequality bounds $A$ from below. The other two bound $w$ from above. Combining them at $x\ge3$ gives
+\[
+ N\ge\frac Aw\ge\frac{(x-1)b}{2b'}\ge\frac{x-1}{2x}X'\ge\frac13e^{x^{\ep/3}}.
+\]
+\sub{How a tiny weight leads to Chapter 6}
+The exact identity in \nn{29} can demand evaluations of $g_{\xi^*}(v)$ at $v=A/w$ of at least this size. An estimate valid only when $v$ is comparable to $x$ cannot cover that job. The next chapter will prove two estimates, one on the ordinary window and another extending all the way out this far.
+\paper{If $x=5$, what fraction of $X'$ survives before rounding down to a third?}{$4/10$. The function $(x-1)/(2x)$ increases to $1/2$. Its smallest value on $[3,\infty)$ is $1/3$.}
+
+\chap{Choosing Six Twists at Once}{Count pairs with the right weights before throwing any away}{Remove two kinds of exceptional pair}{Move two contours and keep the ranges of the answers straight}
+\rec{33}{Who moves when the primes move?}
+Fix $0<\ep<1/52$ and take $Y$ large. Keep $x$ in $[Y,Y^{3/2}]$. Here $e_x\ge1$. The cyclic factor has exactly one nontrivial real character, $\chi_8$, of conductor eight. Either sign choice on each of the other two factors is available. The real characters are exactly
+\[
+ \{1,\chi_8\}\times\{1,\chi_q,\chi_d,\chi_q\chi_d\},
+\]
+where a pair denotes a product. Cross off the column headed \emph{Fixed}. The six remaining entries form $\mov(E_0)$.
+\begin{tbl}{*{5}{>{\centering\arraybackslash}p{.178\linewidth}}}
+\headrow &\textbf{Fixed}&\textbf{Moves with $q$}&\textbf{Moves with $d$}&\textbf{Both primes}\\
+$1$&$1$&$\chi_q$&$\chi_d$&$\chi_q\chi_d$\\
+$\chi_8$&$\chi_8$&$\chi_8\chi_q$&$\chi_8\chi_d$&$\chi_8\chi_q\chi_d$\\
+\end{tbl}
+All host characters fall into four disjoint groups. They are the principal character, $\chi_8$, the six moving real characters, and the nonreal characters. Every primitive conductor $f$ divides $2^{e_x+2}qd$.
+\sub{The quantifier that makes Theorem 3.5 useful}
+Imagine having to pick the pair in ink while the other person is still deciding which $x$ to test. Each of the six moving characters is determined by the pair without reference to $x$. We can exclude bad pairs first. We'll then prove estimates valid throughout the window and deal separately with the other characters on the thin scale.
+\tip{Distinguish the two counting problems}{One bad $\chi_q$ can spoil many pairs. One bad $\chi_q\chi_d$ of conductor $qd$ identifies both primes. Keep these two cases separate when you count the damage.}
+
+\pg{Step 1. Give each prime its proper weight}
+\rec{34}{The denominator of the bad fraction}
+Write $A=A_Y$, $Q=e^A$, $D=e^{A\log^2Y}$ as in \nn{20}. Put
+\[
+ P_0=16\prod_{2<p\le A}p\le Q^C,\qquad
+ \calQ=\{q\text{ prime}:q\equiv3\bmod8,\ \sqrt Q<q\le Q\}.
+\]
+Call the eligible partners of $q$ in $(\sqrt D,D]$ the set $\calD(q)$. The identity $|\PP(Y)|=\sum_{q\in\calQ}|\calD(q)|$ tells you which weight a discarded $q$ should carry.
+
+The prime number theorem and Mertens' estimate in progressions (\ext{1}) give $|\calQ|=Q^{1-o(1)}$ and
+\[
+ \sum_{q\in\calQ}\frac1{q-1}\longrightarrow \frac{\log2}{4}.
+\]
+The 4 is $\varphi(8)$. For the logarithm, subtract $\log\log\sqrt Q$ from $\log\log Q$. Replacing $1/q$ by $1/(q-1)$ adds a tail bounded by a constant times $\sum_{n>\sqrt Q}n^{-2}$.
+\sub{Count partners from below and above}
+Since $(q,P_0)=1$, $\varphi(qP_0)=(q-1)\varphi(P_0)$ and $qP_0\le Q^{C+1}$. On $(D/2,D]$, \ext{3} and Siegel's bound \ext{4} allow a loss $Q^{-\kappa_S}$ for any fixed $\kappa_S>0$. Choose the exponent in Siegel's estimate small relative to $\kappa_S/(C+1)$ and divide the weighted prime count by $\log D$. For the other direction apply Brun--Titchmarsh (\ext{5}) up to $D$. Since $\log(D/(qP_0))\sim\log D$,
+\[
+ Q^{-\kappa_S}\frac{D}{(q-1)\varphi(P_0)\log D}
+ \ll_{\kappa_S}|\calD(q)|\ll\frac{D}{(q-1)\varphi(P_0)\log D}.
+\]
+Summing the lower bound yields
+\[
+ \boxed{\displaystyle |\PP(Y)|\gg_{\kappa_S}
+ Q^{-\kappa_S}\frac D{\varphi(P_0)\log D}.}
+\]
+The lower estimate prices the entire population. We'll use the upper estimate for the part we remove.
+
+\pg{Step 2. Remove pairs with a zero in the rectangle}
+\rec{35}{The exception step of Theorem 3.5}
+Set $\sigma_0=1/2+\ep/2$, $T=T_{\rm HB}=Q^{\ep/10}$. We want no zero with $\Re s\ge\sigma_0$ and $|\Im s|\le T$ for any of the six moving characters. Heath-Brown's Theorem~3 (\ext{6}) bounds the total zero count, hence the number of bad real primitive characters with conductor $\le R$, by
+\[
+ \ll_\nu (RT)^\nu R^{1-\delta_{\rm HB}}T^{b_0},\qquad
+ \delta_{\rm HB}=\frac{2\ep}{3-\ep},\qquad
+ b_0=\frac{4-2\ep}{3-\ep}<\frac43.
+\]
+To see the substitution, the original powers are $3(1-\sigma_0)/(2-\sigma_0)$ and $(3-2\sigma_0)/(2-\sigma_0)$. The first is $1-\delta_{\rm HB}$.
+\sub{First branch. A character sees only q}
+Break $(\sqrt Q,Q]$ into dyadic pieces $(U/2,U]$, clipping the bottom piece. The conductors are $q$ and $8q$, so $R=8U$ works. Also $T\le U^{\ep/5}$. For $\nu=\ep/32$ the saving over the exponent one is at least
+\[
+ \delta_{\rm HB}-b_0\ep/5-\nu(1+\ep/5)
+ >\left(\frac23-\frac4{15}-\frac{261}{8320}\right)\ep>\frac\ep3.
+\]
+Each block loses $O_\ep(U^{1-\ep/3})$ primes, and each carries reciprocal weight $O(1/U)$. The total weight lost is $O_\ep(Q^{-\ep/6}\log Q)$. Use the two bounds from Step~1 with $\kappa_S=\ep/40$. The fraction of \emph{pairs} lost is at most a constant times
+\[
+ Q^{\ep/40-\ep/6}\log Q=Q^{-17\ep/120}\log Q=o_\ep(1).
+\]
+\paper{Why is the exponent $-\ep/6$ available even in the bottom block?}{Its upper endpoint $U$ is at least $\sqrt Q$. Hence $U^{-\ep/3}\le Q^{-\ep/6}$.}
+
+\more{Second branch. A character sees d or both primes}
+For $\chi_d$, $\chi_8\chi_d$, $\chi_q\chi_d$ and $\chi_8\chi_q\chi_d$, take $R=8QD$. The identity $\log D=(\log Q)(\log Y)^2$ makes $Q$ and $T$ both $D^{o(1)}$. Now use $\nu=\ep/10$ and
+\[
+ \delta_{\rm HB}-\nu>\frac{2\ep}3-\frac{\ep}{10}=\frac{17\ep}{30}>\frac\ep2.
+\]
+For large $Y$ the small powers hidden in $D^{o(1)}$ fit inside the remaining margin. At most $O_\ep(D^{1-\ep/2})$ characters are bad.
+\sub{Turn a character count into a pair count}
+\begin{tbl}{p{.25\linewidth}p{.67\linewidth}}
+\headrow\textbf{Odd conductor part}&\textbf{How many pairs can one failure cost?}\\
+$d$&The conductor fixes $d$. There are at most $Q$ candidates for $q$.\\
+$qd$&Factor the conductor. For large $Y$, $q<d$, so the two prime factors even tell you their order. One pair.\\
+\end{tbl}
+Both costs fit under $O_\ep(QD^{1-\ep/2})$. Divide by the lower bound in \nn{34}. Since $\varphi(P_0)\le Q^C$, the lost fraction is
+\[
+ \ll_\ep Q^{1+\kappa_S+C}\log D\cdot D^{-\ep/2}=o_\ep(1).
+\]
+An overlap between the two bad sets does no harm. We charged twice for it, giving an upper bound on the loss.
+\begin{upsnbox}[The output of the inline exclusion]
+\[
+ \PP_{\rm good}(Y)=\PP(Y)\setminus(\mathrm{Bad}_q\cup\mathrm{Bad}_d),
+ \qquad \frac{|\PP_{\rm good}(Y)|}{|\PP(Y)|}\to1 .
+\]
+Every remaining pair clears the entire rectangle for all six moving characters.
+\end{upsnbox}
+\sub{What the next two steps can use}
+A different good pair for each $x$ would leave the reader asking, ``Which pair do I keep?'' The exclusion at \nn{35} removes a pair if \emph{any} of its six moving characters fails the rectangle test. Both branches must be counted against the same family at \nn{34}. Only then can \nn{36} and \nn{37} start with the same surviving pair.
+\take{Choose once}{The primes have now been chosen using only $Y$ and the fixed tolerance. When you slide $x$ along the window, no new exceptional pair has to be removed. This explains the double arrow out of \nn{35}.}
+
+\pg{Step 3. Cross the pole that centering removes}
+\rec{36}{The ordinary window}
+Choose a good pair and a moving character $\chi$ of conductor $f$. For $z\ge1$ the ramp kernel gives
+\[
+ S_\chi(z)=\frac1{2\pi i}\int_{2-i\infty}^{2+i\infty}
+ -\LiD(s,\chi)\frac{z^s}{s(s-1)}\,\dd s .
+\]
+For one term, shifting the line to the left when $z/n>1$ picks up residues $z/n$ and $-1$. Closing to the right when $z/n<1$ gives zero. At equality continuity gives zero. Now truncate at $\pm T/2$ and move to $\sigma_1=1/2+3\ep/5$.
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\fill[DummiesTechBg] (1,-1.6) rectangle (11,1.6);
+\draw[->] (0,0)--(11.9,0) node[right] {$\Re s$};
+\draw[dashed] (1,-1.7)--(1,1.7) node[above] {$\sigma_0$};
+\draw[very thick,DummiesTechBlue,->] (10,-1.22)--(10,1.22);
+\draw[very thick,DummiesTechBlue,->] (3,-1.22)--(3,1.22);
+\draw[dashed,DummiesTechBlue] (3,1.22)--(10,1.22) (3,-1.22)--(10,-1.22);
+\fill[DummiesWarnRed] (6.4,0) circle (2.4pt);
+\node[below] at (6.4,-.05) {$1$};\node[above] at (6.4,.13) {residue $-zc_\chi$};
+\node[below] at (3,-1.4){$\sigma_1$};\node[below] at (10,-1.4){$2$};
+\node[right] at (10.05,1.22){$T/2$};\node[right] at (10.05,-1.22){$-T/2$};
+\end{tikzpicture}\end{center}
+\figline{Both vertical integrals run upward. The old one equals the shifted one plus the residue and the horizontal corrections. Horizontal spacings are exaggerated.}
+The kernel has a simple pole at 1. Its residue is precisely the term removed by $g_\chi(z)=S_\chi(z)+zc_\chi$. Every zero within unit height of the shifted segments has $|\gamma|\le T/2+1\le T$ and real part below $\sigma_0$. The clearance $\sigma_1-\sigma_0=\ep/10$ lets the local partial-fraction estimate (\ext{7}) bound $|L'/L|$ by $O_\ep(\log(f(T+3)))$.
+\[
+ |g_\chi(z)|\ll_\ep z^{\sigma_1}\log(f(T+3))
+ +z^2\frac{\log(f(T+3))}{T}.
+\]
+On the vertical segment the absolute kernel integral is bounded. On the horizontals the denominator gives two powers of $T$ and the original tails cost one after integration.
+
+\more{Read the same estimate at two different values}
+\sub{First reading. Set the argument equal to x}
+The conductor bound and the sizes of $Q,D$ give
+\[
+ \log(f(T+3))\ll_\ep Y^{\ep/5}(1+\log^2Y),\qquad
+ T=\exp((\ep/10)Y^{\ep/5}).
+\]
+On $Y\le x\le Y^{3/2}$ the term $x^2/T$ is smaller than every fixed negative power of $Y$ once $Y$ is large. The first term costs $\sigma_1+\ep/5=1/2+4\ep/5$. Hence
+\[
+ |g_\chi(x)|\ll_\ep x^{1/2+4\ep/5}(1+\log^2 x)=o_\ep(x^{1/2+\ep}).
+\]
+Dividing by the target leaves $(1+\log^2x)/x^{\ep/5}$ times a fixed constant. This tends to zero uniformly on the moving window, so eventually the coefficient can be one.
+\sub{Second reading. Put the conductor in charge}
+We also need to know how large the centering term itself can be. Take $z=(\log f)^4$. The contour bound was valid for all $z\ge1$, so we can use it again. Every moving $f$ is at least $\sqrt Q$, whence $\log T=O_\ep(\log f)$. After division by $z$, the first term costs
+\[
+ (\log f)^{4(\sigma_1-1)+1}=(\log f)^{-1+12\ep/5}.
+\]
+The exponent is negative because $\ep<1/52$. The second term is $O_\ep((\log f)^5/T)=o(1)$. Thus $|g_\chi(z)|/z=O_\ep(1)$. On the other hand, \nn{25} gives
+\[
+ \frac{|S_\chi(z)|}{z}\le\sum_{n\le z}\Lambda(n)/n=\log z+O(1).
+\]
+Subtract the two functions, divide by $z$, and take absolute values. This yields
+\[
+ |c_\chi|\le\frac{|g_\chi(z)|+|S_\chi(z)|}{z}
+ \ll_\ep\log\log f\ll_\ep\log x.
+\]
+\paper{Why use the fourth power?}{With $z=(\log f)^k$ the exponent becomes $1-k(1-\sigma_1)$. We need it negative. Four leaves room for the whole allowed range of $\ep$.}
+
+\pg{Step 4. Go all the way out to the thin scale}
+\rec{37}{A common zero-free region}
+Here $v\ge\frac13\exp(x^{\ep/3})$. The conductor can grow with $x$. We must account for every character of $E_0$. Check the four cases before using the classical zero-free region (\ext{8}).
+\begin{tbl}{p{.21\linewidth}p{.71\linewidth}}
+\headrow\textbf{Character}&\textbf{What happens near 1}\\
+Nonreal&The possible exceptional zero belongs to a real character.\\
+Principal&Use the zeta region and keep the pole at 1 in the contour calculation.\\
+Fixed $\chi_8$&The conductor is fixed. Shrink the constant near the real point 1 using nonvanishing there.\\
+Moving real&The only possible exception is real near 1. The rectangle of \nn{35} has already removed it.\\
+\end{tbl}
+After taking a common small $c_1>0$ there are no zeros for
+$\Re s\ge1-c_1/\log(f(|t|+3))$. Put
+\[
+ L=\log v,\quad H_v=e^{\sqrt L},\quad c_0=c_1/2,\qquad
+ \sigma_2=1-\frac{c_0}{\log(f(H_v+3))}.
+\]
+Start at $1+1/L$, truncate at $\pm H_v$, and shift to $\sigma_2$. Centering cancels the residue at 1, including the double-pole contribution for the principal character. The clearance costs at most a logarithm per nearby zero. By \ext{7} the logarithmic derivative is $O(\log^2(f(H_v+3)))$ on the shifted segments, allowing for the principal pole. The kernel integral costs $O(\log(3f)+L)$.
+
+The shifted power gives $v^{\sigma_2}=v\exp(-c_0L/\log(f(H_v+3)))$. The truncation gives an exponential saving in $\sqrt L$. Since the log in the denominator is comparable to $\log(3f)+\sqrt L$, for some absolute $b_2>0$,
+\[
+ |g_{\xi^*}(v)|\ll v(\log(3f)+L)^3
+ \exp\left[-b_2\min\left(\sqrt L,\frac L{\log(3f)}\right)\right].
+\]
+The polynomial in front still depends on $v$. We have to absorb it uniformly, including as $v$ tends to infinity.
+
+\more{Why the exponent one eighth survives}
+Since $L\ge x^{\ep/3}-\log3$ and $x\ge Y$,
+\[
+ \log(3f)\ll_\ep x^{\ep/5}(1+\log^2 x)
+ \ll_\ep L^{3/5}(1+\log^2 L).
+\]
+So the minimum in the exponential dominates $\log L$ uniformly as $L$ grows. Spend half of that exponential to absorb the polynomial. For the half left over,
+\[
+ \frac L{\log(3f)}\gg_\ep\frac{x^{2\ep/15}}{1+\log^2 x},
+ \qquad \sqrt L\gg x^{\ep/6}.
+\]
+The smaller exponent coefficient is $2/15=1/3-1/5$. It exceeds $1/8$ by $1/120$. Even $x^{\ep/120}$ eventually outgrows $1+\log^2x$. Shrinking the constant gives the advertised uniform estimate.
+\rec{38}{Theorem 3.5 assembled}
+Fix $\ep$ first. There exist $c(\ep),C_L(\ep)>0$ and a threshold so that for every sufficiently large $Y$, a subset $\PP_{\rm good}(Y)$ of proportion $1-o_\ep(1)$ works as follows. For \emph{every} surviving pair and \emph{every} $x\in[Y,Y^{3/2}]$,
+\begin{align*}
+ |g_\chi(x)|&\le x^{1/2+\ep},\quad |c_\chi|\le C_L\log x &&(\chi\in\mov(E_0)),\\
+ |g_{\xi^*}(v)|&\le v\exp(-cx^{\ep/8}) &&(v\ge\tfrac13 e^{x^{\ep/3}}).
+\end{align*}
+The second line covers all host characters. The first line includes $\chi_q,\chi_d,\chi_q\chi_d$, exactly the three twists in the bridge.
+\rec{39}{The host audit}
+Gather \nn{21}, \nn{22}, \nn{23}, \nn{25}, \nn{27}, \nn{28}, \nn{29}, \nn{30}, \nn{31}, and \nn{38}. The field, interpolation, identity, and estimates all have distinct jobs. Take your four-line list from Chapter~3. Put a check beside the identity and the three twists. Leave the two lines containing $P$ visible when you turn the page.
+\paper{A reader sends you ``almost every pair is good.'' Can you put a check beside the comparison with $P/B$?}{Read what ``good'' means in \nn{35} and what \nn{38} delivers. The comparison requires a bound for $|P/B-R(x)|$. The proportion counts pairs that pass a different test. Keep that comparison and $P\le\err$ on the list.}
+% End PartII.tex
+% Begin PartIII.tex
+\addtocontents{toc}{\protect\newpage}
+\unit{Hearing a Zero in a Sum}{A pole can make a sequence of moments oscillate. How do you catch a positive swing if you can only look inside selected blocks?}{Turn two ramp sums into meromorphic functions}{Make a window control many moments}{Find a positive moment in the same block}
+\chap{What a Ramp Knows About a Zero}{Integrate one ramp before adding the others}{Watch the two singular terms at 1 cancel}{Find the exact condition under which a filtered pole survives}
+\rec{40}{The unfiltered transform}
+Think back to the first few prime powers. A new one starts a new ramp. What if you want to recognize the whole collection from one function? Give distant values of $y$ progressively less weight and integrate. Change the weight and repeat. You get a family of numbers indexed by $z$,
+\begin{align*}
+ G(y)&=\sum_{n\le y}\Lambda(n)(y/n-1)-y\log y+(1+\gamma_E)y,\quad y\ge1,\\
+ F(z)&=\mathcal M[G](z)=\int_1^\infty G(y)y^{-z-1}\,\dd y,\qquad \Re z>1 .
+\end{align*}
+Write $z=\sigma+it$. The factor $y^{-\sigma}$ damps the height while $e^{-it\log y}$ rotates it. Equal ratios of $y$ produce equal changes in phase. This is why the natural coordinate for a Mellin transform is $\log y$.
+\sub{Try one ramp at a real argument}
+Set $z=2$ and $n=3$. There's no contribution before 3. After that,
+\[
+ \int_3^\infty(y/3-1)y^{-3}\,\dd y
+ =\frac13\int_3^\infty y^{-2}\,\dd y-\int_3^\infty y^{-3}\,\dd y
+ =\frac19-\frac1{18}=\frac1{18}.
+\]
+The original sum weights this ramp by $\log3$. Its share of the transformed sum is $(\log3)/18$.
+\tip{Keep the lower limit}{Both integrals start at $n$. Starting at 1 would continue the straight line below zero and change the function you are transforming.}
+
+\pg{Proposition 4.1. The two terms that disappear}
+\rec{41}{All the ramps at once}
+Redo the preceding integral with $n,z$ left in. The answer is
+\[
+ \frac{n^{-z}}{z-1}-\frac{n^{-z}}z=\frac{n^{-z}}{z(z-1)} .
+\]
+For $\sigma=\Re z>1$ the sum of the absolute integrals is bounded by $\sum_n\Lambda(n)n^{-\sigma}/(\sigma(\sigma-1))<\infty$. Fubini's theorem lets you sum the answers. Logarithmically differentiating the Euler product gives $\sum_n\Lambda(n)n^{-z}=-\zeta'(z)/\zeta(z)$ there.
+\sub{Transform the two corrections}
+Integrating $y\cdot y^{-z-1}$ from 1 to infinity gives $1/(z-1)$. Differentiating this identity in $z$ and reversing the sign inserts $\log y$. The result is
+\[
+ \boxed{\displaystyle F(z)=-\frac{\zeta'(z)}{z(z-1)\zeta(z)}
+ -\frac1{(z-1)^2}+\frac{1+\gamma_E}{z-1}.}
+\]
+The right side extends meromorphically by \ext{0}. Near 1 put $w=z-1$. Use $\zeta(1+w)=w^{-1}+\gamma_E+O(w)$ and $\zeta'/\zeta=-w^{-1}+\gamma_E+O(w)$. Multiplication gives
+\[
+ -\frac{\zeta'}{z(z-1)\zeta}
+ =\left(\frac1w-\gamma_E+O(w)\right)\frac{1-w+O(w^2)}w
+ =\frac1{w^2}-\frac{1+\gamma_E}w+O(1).
+\]
+The corrections cancel both negative powers. The singularity at 1 is removable. The $1$ next to $\gamma_E$ came from expanding $1/z$.
+\paper{Leave out the $+y$ in $(1+\gamma_E)y$. What would appear at 1?}{A term $-1/(z-1)$ would survive. We would have manufactured a pole with negative residue at the very location our argument needs to cross.}
+
+\more{What a zero contributes, even when it is multiple}
+Near a zero $\rho$ of multiplicity $m$ write $\zeta(z)=(z-\rho)^m h(z)$, with $h(\rho)\ne0$. Its logarithmic derivative has the form
+\[
+ \frac{\zeta'(z)}{\zeta(z)}=\frac m{z-\rho}+\frac{h'(z)}{h(z)} .
+\]
+Look at the formula for $F$. At $\rho\ne0,1$ the two correction terms are regular. Multiplying by $-1/(z(z-1))$ gives a simple pole of residue
+\[
+ \Res_{z=\rho}F=-\frac{m_\rho(\zeta)}{\rho(\rho-1)}\ne0.
+\]
+The order of the original zero changes the residue. The pole stays simple. In $\Re z>0$ these are exactly the poles, since the only other candidate there was 1.
+\sub{Can the pole be real?}
+For real $z>1$ the zeta series has positive terms. For $0<z<1$, use
+\[
+ (1-2^{1-z})\zeta(z)=\sum_{n\ge1}(-1)^{n-1}n^{-z}.
+\]
+Grouping consecutive pairs on the right gives a sum of positive differences. The factor on the left is negative. Hence $\zeta(z)<0$ throughout that interval. This settles the real axis.
+
+The reality of $G$ gives $F(\bar z)=\overline{F(z)}$ first on the half-plane of convergence and then by continuation. A nonreal pole has a partner, and the two residues are conjugates.
+\begin{center}\begin{tikzpicture}[font=\sffamily\small]
+\node[block,minimum width=3.6cm] (a) at (0,0){Zero of order $m$\\in $\zeta$};
+\node[block,minimum width=3.7cm] (b) at (5,0){Simple pole\\in $\zeta'/\zeta$};
+\node[block,minimum width=3.6cm] (c) at (10,0){Simple pole\\in $F$};
+\draw[dataflow] (a)--(b);\draw[dataflow] (b)--(c);
+\node[below=7pt of b] {residue $m$};\node[below=7pt of c] {residue $\displaystyle\frac{-m}{\rho(\rho-1)}$};
+\end{tikzpicture}\end{center}
+\take{A test you can run backward}{If you prove $F$ holomorphic in an open region of the strip, you've excluded zeta zeros there. For the next witness we'll have to check that subtraction hasn't erased the very pole we're looking for.}
+
+\pg{Putting a prime in front of the witness}
+\rec{43}{A fixed arithmetic filter}
+Fix a positive modulus $16\mid Q_0$, for example $18\,480=16\cdot3\cdot5\cdot7\cdot11$. Call a prime $d$ admissible here if
+\[
+ d\equiv Q_0/2-1\pmod{Q_0}.
+\]
+It's odd, coprime to $Q_0$, and $7\bmod8$. Indeed every odd prime dividing $Q_0$ sees residue $-1$. Thus $\chi_d(n)=(\frac nd)=(\frac{-d}{n})$ is primitive, odd, of conductor $d$, with $\chi_d(2)=1$. This choice of $d$ is independent of the earlier pair construction.
+
+First keep only $n\equiv1\bmod Q_0$. Then weight by $1-\chi_d(n)$, which is 0, 1 or 2. Write $\phi=\varphi(Q_0)$ and let $\chi$ in the following sums run modulo $Q_0$.
+\begin{align*}
+ R_d(y)&=\sum_{\substack{1\le n\le y\\ n\equiv1\ (Q_0)}}\Lambda(n)(1-\chi_d(n))
+ \left(\frac1n-\frac1y\right)-\frac{\log y}{\phi}-c_d,\\
+ G_d(y)&=yR_d(y),\qquad F_d(z)=\int_1^\infty G_d(y)y^{-z-1}\,\dd y\quad(\Re z>1).
+\end{align*}
+Multiplying by $y$ restores the familiar ramp. With $\chi_0$ principal, the real centering constant is
+\[
+ c_d=\frac1\phi\left[-(1+\gamma_E)-\sum_{p\mid Q_0}\frac{\log p}{p-1}
+ -\sum_{\chi\ne\chi_0}\LiD(1,\chi)+\sum_\chi\LiD(1,\chi\chi_d)\right].
+\]
+The characters come in conjugate pairs, explaining why the total is real. The lower-case $c_d$ here depends on the prime. Keep it separate from the capital $C_d$ in the derivative bound.
+\paper{Try $Q_0=16$, $d=7$ and $n=17$. What weight survives?}{$17\equiv1\bmod16$. Modulo 7 it equals 3, outside the nonzero squares $\{1,2,4\}$. Thus $\chi_7(17)=-1$ and the weight is 2.}
+
+\pg{Proposition 4.2. Where cancellation can happen}
+\rec{44}{Take the difference before counting poles}
+Character orthogonality gives, even on nonunits,
+\[
+ \mathbf1_{n\equiv1\ (Q_0)}(1-\chi_d(n))=
+ \frac1\phi\sum_\chi\big(\chi(n)-(\chi\chi_d)(n)\big).
+\]
+Now every term has the kernel already computed. Absolute convergence follows as before since $|1-\chi_d|\le2$. Consequently
+\begin{align*}
+ F_d(z)&=\frac1{\phi z(z-1)}\sum_\chi
+ \left(-\LiD(z,\chi)+\LiD(z,\chi\chi_d)\right)\\
+ &\hspace{1.5em}-\frac1{\phi(z-1)^2}-\frac{c_d}{z-1}.
+\end{align*}
+\sub{Why the correction knows which primes divide the modulus}
+For the principal character $L(z,\chi_0)=\zeta(z)\prod_{p\mid Q_0}(1-p^{-z})$. Each removed Euler factor contributes $(\log p)/(p-1)$ to the logarithmic derivative at 1. With the leading minus sign, the principal contribution before division by $\phi$ is
+\[
+ \frac1{(z-1)^2}+
+ \frac{-(1+\gamma_E)-\sum_{p\mid Q_0}(\log p)/(p-1)}{z-1}+O(1).
+\]
+All other untwisted characters and every twist are nonprincipal. For the twists this follows from coprimality and the nontrivial primitive component at $d$. By \ext{0} their $L$-functions are regular and nonzero at 1. Their signed logarithmic derivatives give precisely the two remaining sums in $c_d$. Both singular terms disappear. Reality gives conjugate symmetry again.
+\sub{Subtract multiplicities}
+Imprimitive factors $1-\psi^*(p)p^{-z}$ cannot vanish for $\Re z>0$, because the second term has modulus less than 1. With $m_{z_0}$ denoting zero multiplicity, set
+\[
+ A(z_0)=\sum_\chi m_{z_0}(L(\cdot,\chi)),\qquad
+ B(z_0)=\sum_\chi m_{z_0}(L(\cdot,\chi\chi_d)).
+\]
+Inside the strip the residue is $-(A(z_0)-B(z_0))/(\phi z_0(z_0-1))$. Equal totals cancel. Any surviving pole is simple.
+
+\more{Protecting a pole from subtraction}
+Draw two columns for a hypothetical point $z_0$ in the strip. Put the multiplicities from the untwisted family on the left, and those from the twisted family on the right. Try these totals before reading further.
+\begin{tbl}{*{3}{>{\centering\arraybackslash}p{.113\linewidth}}p{.58\linewidth}}
+\headrow $A$&$B$&$A-B$&\textbf{Effect in the transform}\\
+2&2&0&The singular part disappears.\\
+2&0&2&A simple pole survives.\\
+0&1&$-1$&A real pole here would have negative residue.\\
+\end{tbl}
+These are bookkeeping examples. The key mathematical move is to select a prime $d$ for which the entire right column vanishes on a chosen region $\Omega$ in the strip. Suppose
+\[
+ \prod_{\chi\bmod Q_0} L(z,\chi\chi_d)\ne0\qquad(z\in\Omega).
+\]
+At a zeta zero $\rho\in\Omega$, the principal factor contributes $m_\rho(\zeta)\ge1$ to $A$. All other contributions are nonnegative. Since $B=0$, the pole survives.
+
+At any real pole $\beta_0\in\Omega$, $0<\beta_0<1$. The minus sign changes the negative denominator to a positive one,
+\[
+ \Res_{z=\beta_0}F_d(z)=\frac{A(\beta_0)}{\phi\beta_0(1-\beta_0)}>0.
+\]
+We will need both conclusions at the same time. Chapter~11 supplies a prime for the entire region in one choice.
+\rec{47}{The transform audit}
+The transform formulas in \nn{41} and \nn{44} use \ext{0}. To the right of the strip, nonvanishing excludes further poles and the point 1 has already been dealt with. In the unfiltered case there are no real poles in the positive half-plane. In the filtered case we have a sign rule in the region cleared of twisted zeros.
+\paper{Which property of the filtered function would fail if a twisted zero canceled a zeta zero exactly?}{The assertion that the zeta zero forces a pole there. Holomorphy would then tell you nothing about that zero.}
+
+\textbf{What passes to Chapter~8?} The window argument will accept either transform if it meets the same conditions. Keep the identity of the transform attached to its pole and residue information. A pole of $F$ and a disk free of poles of $F_d$ could coexist.
+
+\chap{One Window, Many Moments}{Find a positive constant small enough for both tails}{Turn derivatives into integrals with a movable peak}{Get a one-sided upper bound for a whole block}
+\rec{50}{Two small differences}
+A window only tells us what happens in the middle of an integral. The two parts outside can spoil the answer. We'll choose an averaging weight concentrated so firmly inside the window that the crude growth bound suffices outside. The amount of saving we can promise at \emph{both} ends is
+\[
+ c_{\rm tail}=\min\left\{\log(11/10)-1/12,\quad\log(9/10)+3/26\right\}.
+\]
+Before doing any analysis, check the signs with rectangles under the curve $1/t$.
+\begin{align*}
+ \log(11/10)&=\int_{10}^{11}\frac{\dd t}t>\frac1{11}>\frac1{12},\\
+ -\log(9/10)&=\int_{9}^{10}\frac{\dd t}t<\frac19<\frac3{26}.
+\end{align*}
+Both terms are positive. Numerically they are about $0.01198$ and $0.01002$. The proof only needs positivity. Since their minimum is positive, raising $e$ to that power gives a number greater than one. The denominator on the next page is therefore positive too.
+\[
+ \MathText{e^(c_tail) − 1 = exp(c_tail) − 1 > 0}{\displaystyle e^{c_{\mathrm{tail}}}-1=\exp(c_{\mathrm{tail}})-1>0}.
+\]
+\sub{Where the numbers come from}
+We'll tilt a decaying exponential by one tenth of its rate in opposite directions. That gives the ratios $11/10$ and $9/10$. We'll take moment indices between $1.2$ and $1.3$ times a scale fixed by the window. That gives $1/12$ and $3/26$.
+\paper{Can you already recover the fractions?}{Divide $0.1$ by $1.2$ for the first. At the far end the window reaches $1.5$ times its start, so divide $0.15$ by $1.3$ for the second.}
+
+\pg{Step 1. Move the peak by differentiating}
+\rec{51}{Theorem 5.1, hypotheses and moments}
+Take a real locally integrable $f$ on $[0,\infty)$ with $|f(s)|\le C_fe^{2s}$, $C_f>0$. Fix $1/2<\theta<1$. Assume there are arbitrarily large $U\ge\log2$ such that
+\[
+ I_\theta(f;U)=\int_U^{3U/2}[e^{-\theta s}f(s)]_+\,\dd s\le1.
+\]
+Let $F_f(z)=\int_0^\infty e^{-zs}f(s)\,\dd s$ for $\Re z>2$. Choose
+\[
+ \sigma>2+\frac{2-\theta}{\tailExp-1},\qquad \D=\sigma-\theta .
+\]
+Suppose $F_f$ extends meromorphically to $D(\sigma,\D)$ with simple poles only and positive residue at every real pole there. \textbf{Theorem 5.1 says the disk is free of poles.} It will take the rest of this chapter and the next one to prove it.
+
+Each differentiation brings down $-s$. Divide away the factorial and the alternating sign. For every integer $j\ge1$,
+\[
+ M_j=\frac{(-1)^{j-1}}{(j-1)!}F_f^{(j-1)}(\sigma)
+ =\int_0^\infty\frac{s^{j-1}}{(j-1)!}e^{-\sigma s}f(s)\,\dd s.
+\]
+On a small neighborhood of $\sigma$ the real part stays above $2+\delta$ for some $\delta>0$. A constant times $s^{j-1}e^{-\delta s}$ dominates the differentiated integrand. This justifies each fixed derivative.
+\sub{See the peak before estimating it}
+Under the growth bound, the variable part is $s^{j-1}e^{-\eta s}$ with $\eta=\sigma-2$. Differentiate its logarithm to locate its maximum at $(j-1)/\eta$ for $j>1$. Increase $j$ by one and the peak moves right by $1/\eta$.
+\tip{Why a block matters}{If you can move the peak around inside the window, you can bound many consecutive derivatives. A pole might produce a negative contribution to one of them. The next chapter shows how to find a positive contribution among its neighbors.}
+
+\pg{Step 2. Tilt each tail toward the window}
+\rec{52}{The common block of indices}
+Put $\eta=\eta_\sigma=\sigma-2>0$, $\lambda_*=\eta/10$, and let
+\[
+ \mathrm{Block}(U)=\{j\in\ZZ:\tfrac65\eta U\le j\le\tfrac{13}{10}\eta U\}.
+\]
+Every index in the block is positive. To see the shape, take $\eta U=100$ and $j=126$. Write $t=s/U$. The following curve is the weight divided by its maximum.
+\begin{center}\begin{tikzpicture}[x=8cm,y=2.45cm,font=\sffamily\small]
+\fill[DummiesYellow!25] (1,0) rectangle (1.5,1.11);
+\draw[->] (.48,0)--(2.08,0) node[right] {$s/U$};
+\foreach \x/\t in {1/1,1.25/{1.25},1.5/{1.5}}{\draw[dashed] (\x,0)--(\x,1.1);\node[below] at (\x,0){\t};}
+\draw[line width=1.6pt,DummiesTechBlue,domain=.55:2,samples=100] plot(\x,{exp(125*ln(\x/1.25)-100*(\x-1.25))});
+\node at (.75,.58){lower tail};\node at (1.82,.58){upper tail};
+\end{tikzpicture}\end{center}
+\figline{The peak is at $125/100$. The shaded interval is the only stretch where the stronger window bound is available.}
+Write $K_j(s)=s^{j-1}/(j-1)!$. Repeated integration by parts gives $\int_0^\infty K_j(s)e^{-as}\dd s=a^{-j}$ for $a>0$.
+\sub{Left of the window}
+For $s\le U$, replace $e^{\lambda_* s}$ by $e^{\lambda_* U}$. Because $j\ge6\eta U/5$, $\lambda_*U\le j/12$. Extend the nonnegative integral to infinity to get
+\[
+ \int_0^U K_j(s)e^{-\eta s}\dd s\le
+ \frac{e^{\lambda_*U}}{(\eta+\lambda_*)^j}
+ \le\eta^{-j}e^{-j(\log(11/10)-1/12)}.
+\]
+\sub{Right of the window}
+For $s\ge3U/2$, pull out $e^{-3\lambda_*U/2}$ instead. Since $j\le13\eta U/10$, $3\lambda_*U/2\ge3j/26$. Thus
+\[
+ \int_{3U/2}^\infty K_j(s)e^{-\eta s}\dd s\le
+ \frac{e^{-3\lambda_*U/2}}{(\eta-\lambda_*)^j}
+ \le\eta^{-j}e^{-j(\log(9/10)+3/26)}.
+\]
+
+\more{The middle is the only place we need a sign}
+Put back the growth constant $C_f$. The two outside pieces of $M_j$ together have magnitude at most $2C_f(\eta\,\tailExp)^{-j}$. On the middle piece leave $f$ signed. The elementary series inequality
+\[
+ \frac{(\D s)^{j-1}}{(j-1)!}\le e^{\D s}
+\]
+compares one nonnegative term to the entire exponential. Since $\sigma=\theta+\D$, we get
+\begin{align*}
+ \int_U^{3U/2}K_j(s)e^{-\sigma s}f(s)\,\dd s
+ &\le\int_U^{3U/2} K_j(s)e^{-\D s}[e^{-\theta s}f(s)]_+\,\dd s\\
+ &\le\D^{-(j-1)}I_\theta(f;U).
+\end{align*}
+The positive part enters \emph{before} we enlarge the nonnegative kernel. Multiplying a negative value by a larger kernel would move it the other way.
+\sub{Make the rates agree}
+Run the following chain in either direction. Each division is by a positive number.
+\begin{align*}
+ \eta\,\tailExp>\D
+ &\iff (\sigma-2)(\tailExp-1)>2-\theta\\
+ &\iff \sigma>2+\frac{2-\theta}{\tailExp-1}.
+\end{align*}
+For every good window and every $j$ in its block, combine the three pieces to obtain
+\[
+ M_j\le\frac{2C_f}{(\eta\,\tailExp)^j}+\frac1{\D^{j-1}}
+ \le\boxed{\frac{C_0}{\D^j}},\qquad C_0=\D+2C_f .
+\]
+\warn{Leave the bars off the answer}{A large negative middle integral only makes the upper bound easier. The argument gives no corresponding lower bound. We must now find a moment that is too large on the positive side.}
+\paper{Could the zero function satisfy the hypotheses?}{Yes. All its moments vanish and its transform has no poles. What would a pole force?}
+\tech{The Neuralese question from Book One}{The Receiver hasn't chosen an index. What must the message carry? At \nn{52} pass the block, the function and the upper bound for \emph{every} $j$ in that block. At \nn{54} a pole would force a positive swing somewhere in any sufficiently long block. At \nn{56} we must make both estimates apply at that very index.}
+
+\chap{Catching a Positive Swing}{Separate the nearest poles from a regular remainder}{Force a positive term in every sufficiently long block}{Find one index where the two bounds contradict each other}
+\phantomsection\addcontentsline{toc}{section}{Step 3. Keep all ties for first place}
+\rec{53}{Step 3. Keep all ties for first place}
+The UPSN route at \nn{56} begins with \op{Nonexistence} in \op{ComplexAnalysis}. The tool is \op{Contradiction}. To use it, we need two incompatible claims about the \emph{same} moment.
+
+Assume a pole $\rho$ lies in $D(\sigma,\D)$. The closed disk of radius $|\sigma-\rho|$ about $\sigma$ is compact inside the domain of meromorphy, so it contains only finitely many poles. The center itself is regular. Let $d=\dpole>0$ be the smallest distance. Keep all distinct poles $\rho_1,\dots,\rho_N$ at that distance.
+
+Choose $d<r<\D$ so that the closed disk of radius $r$ contains no other poles. With $\rs_\nu=\Res_{z=\rho_\nu}F_f\ne0$, subtract their simple fractions,
+\[
+ F_f(z)=\sum_{\nu=1}^N\frac{\rs_\nu}{z-\rho_\nu}+F_{\rm reg}(z).
+\]
+The remainder is holomorphic on a neighborhood of that closed disk. Differentiate $j-1$ times at $\sigma$ with the same normalization used in Chapter~8. Cauchy's estimate for the regular part gives
+\[
+ M_j=\sum_{\nu=1}^N\frac{\rs_\nu}{(\sigma-\rho_\nu)^j}+\mathcal R_j,
+ \quad|\mathcal R_j|\le\frac{C_1}{r^j},\qquad
+ C_1=r\max_{|z-\sigma|=r}|F_{\rm reg}(z)|.
+\]
+The factor $r$ in $C_1$ shifts the derivative order $j-1$ into the power $j$. Both $r$ and $C_1$ are fixed before you pick a window.
+\paper{What goes wrong if you subtract just one of two equally close poles?}{The other pole stays inside the circle of radius $r$. You can no longer use Cauchy's estimate on the remainder there.}
+
+\pg{Step 4. Turn poles into a real sequence}
+\rec{54}{Positive power sums}
+Write $\omega_\nu=d/(\sigma-\rho_\nu)$. These are distinct numbers of modulus one. The original function $f$ was real. Conjugate symmetry pairs each nonreal pole with its conjugate and does the same for the residues. Thus
+\[
+ \Sigma_j=\sum_{\nu=1}^N\rs_\nu\omega_\nu^j\ \in\RR,
+ \qquad M_j=d^{-j}\Sigma_j+\mathcal R_j.
+\]
+\textbf{Why choose a positive power sum?} The upper bound in \nn{52} allows very negative numbers. A large $|M_j|$ could be perfectly consistent with it. The \op{Existential} claim here calls for a positive swing in a block whose starting point someone else may choose.
+\sub{Try a pair you can calculate in your head}
+Take phases $e^{\pm i\pi/3}$ with both coefficients one. This toy sum is $2\cos(j\pi/3)$. If you checked only indices $3,9,15,\ldots$, every answer would be $-2$.
+\begin{center}\begin{tikzpicture}[x=.88cm,y=.72cm,font=\sffamily\small]
+\fill[DummiesYellow!19] (3.5,-2.35) rectangle (9.5,2.35);
+\draw[->] (0,0)--(13,0) node[right] {$j$};
+\foreach \x in {1,...,12}{
+\pgfmathtruncatemacro{\v}{round(2*cos(60*\x))}
+\ifnum\v>0\def\co{DummiesTechBlue}\else\def\co{DummiesWarnRed}\fi
+\draw[\co,line width=2.6pt] (\x,0)--(\x,\v);
+\fill[\co] (\x,\v) circle (2pt);
+\node at (\x,-2.8) {\x};}
+\foreach \y in {-2,-1,1,2}{\node[left] at (.3,\y) {$\y$};}
+\end{tikzpicture}\end{center}
+\figline{Every block of six consecutive terms contains a positive term. For general phases there may be no exact period. We need a proof that ignores the starting index.}
+For a block of $L$ consecutive integers starting at $j_0$ and a unit phase $\omega\ne1$, the geometric sum gives
+\[
+ \left|\frac1L\sum_{j=j_0}^{j_0+L-1}\omega^j\right|
+ =\left|\frac{\omega^{j_0}(1-\omega^L)}{L(1-\omega)}\right|
+ \le\frac2{L|1-\omega|}.
+\]
+Only a factor of modulus one remembers $j_0$. That's exactly the uniformity we need.
+
+\more{Two ways a positive term can be forced}
+Use an overbar on a sequence expression here to mean its block average, and write $\mathrm{conj}$ for complex conjugation.
+\sub{Case 4a. One nearest pole is real}
+On the real line the two points at distance $d$ are $\sigma-d$ and $\sigma+d$. The right one lies beyond 2, where the original integral is holomorphic. This also excludes $\omega=-1$. A real nearest pole has to be the left point, with $\omega=1$ and positive residue $\rs_0$. Every other phase averages away. Uniformly in the starting point,
+\[
+ \overline{\Sigma_j}\longrightarrow\rs_0>0.
+\]
+Take $c_\rho=\rs_0/2$. In every sufficiently long block at least one term reaches $c_\rho$. Otherwise the average would be smaller.
+\sub{Case 4b. No nearest pole is real}
+Here every phase averages to zero. An average of zero is compatible with the sequence being identically zero, so calculate a second average. Expand the square. A cross term has phase $\omega_\nu\,\mathrm{conj}(\omega_\mu)\ne1$ whenever $\nu\ne\mu$. Only the diagonal survives,
+\[
+ \overline{\Sigma_j}\to0,\qquad
+ \overline{|\Sigma_j|^2}\to V=\sum_\nu|\rs_\nu|^2>0 .
+\]
+Write $B_*=\sum_\nu|\rs_\nu|>0$. Then $|\Sigma_j|^2\le B_*|\Sigma_j|$. With a long enough block we have both
+\[
+ \overline{|\Sigma_j|}\ge V/(2B_*),\qquad |\overline{\Sigma_j}|\le V/(4B_*).
+\]
+For a real number $a$, $[a]_+=(|a|+a)/2$. Insert the worst allowed sign for the mean,
+\[
+ \overline{[\Sigma_j]_+}\ge\frac12\left(\frac V{2B_*}-\frac V{4B_*}\right)
+ =\frac V{8B_*}=:c_\rho>0 .
+\]
+Some term therefore reaches $c_\rho$. In either case $\mathcal R_j$ is real as a difference of two real numbers, so at this index
+\[
+ \boxed{\displaystyle M_j\ge\frac{c_\rho}{d^j}-\frac{C_1}{r^j}.}
+\]
+\take{Why squaring helped}{The square detects oscillation. The small signed average forces some of that oscillation onto the positive side, exactly where the upper bound can catch it.}
+
+\pg{Step 5. Make both estimates meet}
+\rec{56}{Theorem 5.1, contradiction}
+We know $0<d<r<\D$. The ratios $d/\D$ and $d/r$ therefore shrink when repeatedly multiplied by themselves. Choose $J_0\ge1$ so that for every integer $j\ge J_0$,
+\[
+ C_0(d/\D)^j+C_1(d/r)^j<c_\rho
+ \quad\Longleftrightarrow\quad
+ \frac{C_0}{\D^j}<\frac{c_\rho}{d^j}-\frac{C_1}{r^j}.
+\]
+Now choose a block length $L_0$ long enough for \nn{54}. We still haven't picked $U$. As $U$ grows, the left endpoint $6\eta U/5$ tends to infinity and the width $\eta U/10$ grows without limit. Choose a good $U$ so large that the left endpoint exceeds $J_0$ and the width exceeds $L_0+1$. The extra unit covers integer rounding.
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\draw[->] (0,0)--(13,0) node[right] {$j$};
+\fill[DummiesYellow!38] (4.7,-.27) rectangle (11.1,.27);
+\foreach \x in {1,...,12}{\draw (\x,-.14)--(\x,.14);}
+\node[below] at (2,-.18){$J_0$};
+\draw[thick,decorate,decoration={brace,amplitude=5pt}] (4.7,.48)--(11.1,.48);
+\node[above] at (7.9,.77) {\textbf{N52}\quad Upper bound at every index};
+\fill[DummiesWarnRed] (8,0) circle(3pt);
+\draw[<-,DummiesWarnRed,thick] (8,-.26)--(8,-.72) node[below,black]{\textbf{N54}\quad Lower bound at one of them};
+\end{tikzpicture}\end{center}
+\textbf{N56 uses the red index twice.} Take the $j$ furnished by \nn{54} in this block. Since \nn{52} covers every index here, its bound holds at that same $j$. This is the $\dashv$ link,
+\[
+ \frac{C_0}{\D^j}\ge M_j\ge\frac{c_\rho}{d^j}-\frac{C_1}{r^j}>
+ \frac{C_0}{\D^j}.
+\]
+The assumed pole is impossible. Thus $F_f$ is holomorphic throughout $D(\sigma,\D)$.
+\rec{57}{The window audit}
+The proof used \nn{50}--\nn{54} and \nn{56}. The constants came first, the good window next, and the index last. No assumption was made about the distance between successive good windows. A subsequence tending to infinity suffices.
+\paper{Try weakening ``every'' at \nn{52} to ``some.'' Take two values $M_{120}=0$ and $M_{121}=3$. Can you find an upper bound of 1 at some index and a lower bound of 2 at some index?}{Yes, at 120 and 121 respectively. Both statements hold. The contradiction needs the upper bound at the index the lower bound picks. That's why Chapter~8 sent the whole block.}
+% End PartIII.tex
+% Begin PartIV.tex
+\unit{Two Routes to the Critical Line}{If the witness is small often enough, can a zero anywhere to the right of the line escape every disk you draw?}{Apply the unfiltered criterion}{Choose a prime that protects a pole}{Run the filtered criterion and audit the graph}
+\chap{Drawing a Disk Around a Zero}{Read a cofinal window statement in the right order}{Fit an arbitrary off-line point inside the exclusion disk}{Use reflection to finish the unfiltered criterion}
+\rec{61}{Theorem 6.1, the first criterion}
+Somebody hands you a table of the first million values of $G$. Can you check the premise of Theorem~6.1? Try asking for a window starting beyond the last row. The first two words to remember are \emph{however far}.
+\begin{tcolorbox}[colback=DummiesCream,colframe=DummiesGold,title={\color{black}\bfseries The premise \CofG}]
+For every $\alpha\in(1/2,1)$ and every $Y_0\ge2$, there exists $Y\ge Y_0$ such that every real $y\in[Y,Y^{3/2}]$ satisfies $G(y)\le y^\alpha$.
+\end{tcolorbox}
+\textbf{Theorem 6.1.} Under this premise the Riemann Hypothesis follows. Here is the entire quantifier order in one line,
+\[
+ \forall\alpha\ \forall Y_0\ \exists Y\ge Y_0\ \forall y\in[Y,Y^{3/2}]
+ \quad G(y)\le y^\alpha .
+\]
+The chosen $Y$ may depend on both earlier choices. It has to work for every point in its window. A very negative value is fine. A spike above the ceiling at one point disqualifies that window.
+\sub{Start with the proposed obstruction}
+Assume a zero $\rho=\beta+i\gamma$ with $1/2<\beta<1$. Choose
+\[
+ \tfrac12<\alpha<\theta<\beta<1,\qquad \kappa=\theta-\alpha>0 .
+\]
+The gap $\beta-\theta$ buys room inside a disk. The different gap $\theta-\alpha$ buys decay in an integral. Keep both strict.
+\paper{Could one bound with $\alpha=0.6$ handle a putative zero at $\beta=0.55$ by this proof?}{No. There would be no room to insert $\theta$. This is why the premise lets you take $\alpha$ arbitrarily close to $1/2$.}
+
+\pg{Moving the center without moving the left edge}
+The disk $D(\sigma,\sigma-\theta)$ has leftmost boundary point $\theta$. As you slide its center farther right, its radius grows by exactly the distance you moved. Test a point $\rho=\beta+i\gamma$ by subtracting squared distances,
+\[
+ (\sigma-\theta)^2-|\sigma-\rho|^2
+ =2\sigma(\beta-\theta)+\theta^2-\beta^2-\gamma^2.
+\]
+The coefficient of $\sigma$ is positive. A single explicit choice works,
+\[
+ \sigma>\max\left\{2+\frac{2-\theta}{\tailExp-1},
+ \frac{\beta^2+\gamma^2-\theta^2}{2(\beta-\theta)}\right\}.
+\]
+The first threshold is analytic. The second is geometric. We can meet both after we know the height of the point.
+\begin{center}\begin{tikzpicture}[scale=.94,font=\sffamily\small]
+\fill[DummiesTechBg] (3,0) circle (3);
+\draw[line width=1.25pt,DummiesTechBlue] (3,0) circle (3);
+\draw[DummiesGold,very thick,dashed] (1.25,0) circle (1.25);
+\draw[gray,->] (-.6,0)--(6.7,0) node[right] {$\Re z$};
+\draw[gray,dashed] (0,-2.75)--(0,2.9);
+\fill (0,0) circle(2pt) node[below left] {$\theta$};
+\fill (1.25,0) circle(2pt) node[below] {$\sigma_1$};
+\fill (3,0) circle(2pt) node[below] {$\sigma_2$};
+\fill[DummiesWarnRed] (1,1.9) circle (2.6pt) node[above right] {$\rho$};
+\draw[DummiesWarnRed] (1,1.9)--(3,0);
+\node[anchor=west] at (8.35,1.3) {Both disks touch $\theta$.};
+\node[anchor=west] at (8.35,.6) {The small one misses $\rho$.};
+\node[anchor=west] at (8.35,-.1) {The larger one contains it.};
+\node[anchor=west] at (8.35,-1.25) {$|\sigma_2-\rho|<\sigma_2-\theta$};
+\end{tikzpicture}\end{center}
+\figline{Schematic disks drawn to show the geometry. The red point is a test point. The analytic threshold can put the actual center much farther to the right.}
+\paper{Double $|\gamma|$ while keeping the real part fixed. What changes in the second threshold?}{The height contribution quadruples. The remaining term is $(\beta+\theta)/2$. No single finite disk has to cover all heights.}
+
+\pg{Making the change of variables earn its keep}
+Let $f(s)=G(e^s)$. Substitute $y=e^s$ and $\dd y=e^s\dd s$ in \nn{40}. Then $y^{-z-1}\dd y=e^{-zs}\dd s$. Our Mellin transform is exactly $F_f$ on their common half-plane.
+\sub{Check the growth condition}
+Since $\Lambda(n)\le\log y$ for $n\le y$ and $\sum_{n\le y}1/n\le1+\log y$,
+\[
+ 0\le S_1(y)\le y\log y(1+\log y).
+\]
+After including the two centering terms the magnitude is bounded by a constant times $y(1+\log^2 y)\ll y^2$ for $y\ge1$. Hence $|f(s)|\le C_Ge^{2s}$. The ramp construction makes $f$ continuous.
+\sub{Check the window condition}
+For each window from \CofG, let $U=\log Y$. Then $f(s)\le e^{\alpha s}$ on $[U,3U/2]$. Taking the positive part preserves this upper bound after damping,
+\[
+ I_\theta(f;U)\le\int_U^{3U/2}e^{-\kappa s}\,\dd s
+ =\frac{e^{-\kappa U}-e^{-3\kappa U/2}}{\kappa}
+ \le\frac{e^{-\kappa U}}{\kappa}\longrightarrow0 .
+\]
+The premise supplies arbitrarily large $U$, so the integral is at most one on arbitrarily distant windows.
+\sub{Now use both conclusions about the same function}
+By \nn{41} the transform extends meromorphically to the disk with only simple poles, none real. The proposed $\rho$ forces a pole there. By \nn{56} the transform is holomorphic on the very same disk. This contradiction excludes every zero to the right of $1/2$.
+
+For any remaining zero in the strip the functional equation and conjugation (\ext{0}) also give the zero $1-\bar\rho$. Its real part $1-\beta$ is at most $1/2$. Thus $\beta\ge1/2$, and the two inequalities give $\beta=1/2$.
+\take{Read the result as a diagnostic}{If a zero lay to the right, then for your chosen $\alpha<\beta$ every sufficiently distant window would have to contain a point with $G(y)>y^\alpha$. Negate the quantifiers on the first page of this chapter to see why.}
+
+\paper{What if the only message you received was ``$G$ stayed small on a window''?}{Ask for the exponent and your right to name $Y_0$ first. The argument must put its block past $J_0$. A window someone chose before you knew $J_0$ may end too early. That's the job of \CofG.}
+
+\chap{Choosing a Prime That Protects a Pole}{Extend the quadratic large sieve to coefficients at all integers}{Split a zero detector into two alternatives}{Show that the exceptional primes have density zero in the family}
+\rec{62}{Lemma 6.2, freeing the coefficients}
+Fix a positive $Q_0$ divisible by $16$. Let $\calD_{Q_0}(X)$ be the admissible primes of \nn{43} in $(X/2,X]$. Take $X\ge4$, $N\ge1$, $\sqrt N<X/2$ and $\nu>0$. Our coefficients $b_n$ are complex. The large sieve in \ext{9} takes odd squarefree indices. Our sums include even numbers and squares. Start by taking each number apart.
+\[
+ n=2^rk^2n_0,\quad r\ge0,\quad k\ \text{odd},\quad n_0\ \text{odd and squarefree}.
+\]
+The decomposition is unique. Strip off all twos and pair equal prime factors in the odd part. For instance $360=2^3\cdot3^2\cdot5$. For $d\in\calD_{Q_0}(X)$, $\chi_d(2)=1$ and $k\le\sqrt N<X/2<d$. Consequently $\chi_d(k)^2=1$ and $\chi_d(n)=\chi_d(n_0)$.
+\sub{Pay for the extra indices}
+Write $m=2^rk^2$ with $k$ odd, and use a star for positive odd squarefree indices. Split the sum into $S_m(d)=\sum_{n_0\le N/m}^{*}b_{mn_0}\chi_d(n_0)$. Apply Cauchy--Schwarz to $m^{-1/4}$ and $m^{1/4}S_m$,
+\[
+ \left|\sum_{n\le N}b_n\chi_d(n)\right|^2
+ \le\Big(\sum_m m^{-1/2}\Big)\sum_m m^{1/2}|S_m(d)|^2 .
+\]
+Here and on the next page $\sum_m$ runs only over the stripped factors $m\le N$. Their weight sums to at most
+\[
+ \left(\sum_{r\ge0}2^{-r/2}\right)\left(\sum_{k\le\sqrt N}\frac1k\right)\ll\log(2N).
+\]
+\warn{Keep the strict inequality}{If $d$ divided $k$, the squared character would vanish. The constraint on $\sqrt N$ ensures that stripping a square preserves its character value.}
+
+\pg{Two versions of the sieve we'll actually use}
+The primes $d$ form a subset of the odd squarefree moduli up to $X$. The squares on the left are nonnegative. Enlarge the family, apply Heath-Brown's Theorem~1 to each $S_m$, and use $X+N/m\le X+N$. This proves the unrestricted estimate
+\begin{align*}
+ \sum_{d\in\calD_{Q_0}(X)}\left|\sum_{n\le N}b_n\chi_d(n)\right|^2
+ &\ll_\nu (XN)^\nu(X+N)\log(2N)\\[-3pt]
+ &\qquad{}\times\sum_m m^{1/2}\sum_{n_0\le N/m}^{*}|b_{mn_0}|^2.
+\end{align*}
+\sub{Version 1. A block of bounded coefficients}
+Suppose $b_n$ vanishes off $(N/2,N]$, and $|b_n|\le B_0$. The inner sum costs at most $B_0^2N/m$. One more sum of $m^{-1/2}$ costs one more log. Hence the left side is
+\[
+ \ll_\nu(XN)^\nu(X+N)\log^2(2N)\,B_0^2N.
+\]
+Use this when you know the size of a coefficient because you know the size of its index.
+\sub{Version 2. Coefficients that decay}
+For $|b_n|\le n^{-1/2}$ on the whole interval, the inner sum is bounded by
+\[
+ \frac1m\sum_{n_0\le N/m}\frac1{n_0}\le\frac{\log(3N)}m .
+\]
+One logarithm from the initial weights, one from the harmonic sum, and one from summing $m^{-1/2}$ give the bound
+\[
+ \ll_\nu(XN)^\nu(X+N)\log^3(3N).
+\]
+These are the two uses of Lemma~6.2. Keep the powers of $\log$ for now. You'll see where the power savings come from before you have to absorb them.
+\paper{If all the coefficients were supported on squares of odd numbers, what would be left after stripping?}{Only $n_0=1$. That's why the $m$ weights matter. Many original indices can give exactly the same character values.}
+
+\pg{Lemma 6.3. How a zero makes itself detectable}
+\rec{63}{Part A, the split}
+Fix $\theta\in(1/2,1)$, a height $H\ge1$ and a single character $\chi\bmod Q_0$ induced by a primitive $\chi^*$ of conductor $q_\chi\mid Q_0$. Then $\psi_d=\chi^*\chi_d$ is primitive of conductor $q_d=q_\chi d$. Removed Euler factors cannot vanish at positive real part. We can test the primitive function.
+
+Let $\mathcal B(X)$ contain the $d$ in our family for which $L(s,\psi_d)$ has a zero in $\mathcal R=[\theta,1]\times[-H,H]$ in the complex plane. Choose one such $s_d=\beta_d+i\gamma_d$ per bad prime. Use local variables
+\[
+ a=2\theta-1,\quad \nu=a^2/24,\quad Y=X,\qquad M=X^{\theta-1/2}.
+\]
+Multiply the $L$-series by a short approximation to its inverse, called a mollifier,
+\[
+ M_d(s)=\sum_{m\le M}\frac{\mu(m)\psi_d(m)}{m^s},\quad
+ a_n=\sum_{\substack{m\mid n\\m\le M}}\mu(m).
+\]
+The product has coefficients $a_n\psi_d(n)$ where the series converges absolutely. We have $a_1=1$, $a_n=0$ for $1<n\le M$ and $|a_n|\le\tau(n)\ll_\nu n^\nu$, where $\tau$ counts divisors.
+\sub{Move a line through a zero}
+Mellin inversion of $e^{-n/Y}$ gives
+\[
+ \sum_{n\ge1}a_n\psi_d(n)n^{-s_d}e^{-n/Y}
+ =\frac1{2\pi i}\int_{(2)} L(s_d+w,\psi_d)M_d(s_d+w)\Gamma(w)Y^w\,\dd w .
+\]
+Here $(2)$ means a vertical line oriented upward. Move it to $\Re w=1/2-\beta_d\in[-1/2,1/2-\theta]$. The only candidate for a residue is the pole of $\Gamma$ at zero. Its coefficient is $L(s_d,\psi_d)M_d(s_d)=0$. The exponential decay of $\Gamma$ controls the horizontal segments against polynomial growth of the other factors.
+\paper{Why insert the mollifier?}{It removes a long run of small indices while keeping the term at 1. Without this gap, the first type of estimate would have to start at 1 and lose its power saving.}
+
+\more{Type I. A long sum refuses to be small}
+Let $Z=Y\log^2X$. For large $X$ the first term $e^{-1/Y}$ is at least $3/4$. The tail is at most $\sum_{n>Z}O_\nu(n^\nu)e^{-n/Y}\le1/4$, by exponential decay. All terms between 1 and $M$ vanish except the first. Call the sum over $M<n\le Z$ by the name $S$ and the shifted integral $J$. Then $|S|+|J|\ge1/2$.
+\begin{center}\begin{tikzpicture}
+\node[block,minimum width=4cm] (z) at (0,0){One bad prime\\$L(s_d,\psi_d)=0$};
+\node[block,minimum width=4.9cm] (a) at (-3.7,-1.7){Type I\\$|S|\ge1/4$};
+\node[block,minimum width=4.9cm] (b) at (3.7,-1.7){Type II\\$|J|\ge1/4$};
+\draw[dataflow] (z)--(a);\draw[dataflow] (z)--(b);
+\end{tikzpicture}\end{center}
+\figline{At least one branch fires. A prime that fires both can be counted twice in an upper bound.}
+Divide the interval into $K\ll\log X$ dyadic blocks $(N/2,N]$, setting coefficients outside the desired interval to zero. For each block put
+\[
+ S_N(z;d)=\sum_{\substack{N/2<n\le N\\M<n\le Z}}a_n\chi^*(n)e^{-n/Y}n^{-z}\chi_d(n).
+\]
+The test point $s_d$ varies with $d$. To apply one sieve to all primes, use the mean-value inequality for this entire polynomial on a disk of radius $\delta_0=1/\log X$ about $s_d$. Enlarge the rectangle by $\delta_0$ on every side to $\mathcal R^+$,
+\[
+ |S_N(s_d;d)|^2\le\frac{\log^2 X}{\pi}
+ \iint_{\mathcal R^+}|S_N(\sigma+it;d)|^2\,\dd t\,\dd\sigma .
+\]
+Now the domain is common. At a fixed point inside it the coefficient before $\chi_d(n)$ is $O_\nu(N^{-\theta+\nu})$ because $N^{\delta_0}=O(1)$. Also $\sqrt N\le\sqrt{2X}\log X<X/2$ for large $X$. The first version of the sieve applies.
+
+\more{Counting Type I and setting up Type II}
+Sum the integral bound over bad primes. Inside the integral enlarge the sum to all eligible primes. The area is $O_H(1)$. The first sieve estimate now gives
+\begin{align*}
+ \sum_{d\in\mathcal B(X)}|S_N(s_d;d)|^2
+ &\ll_{H,\nu}(\log X)^4(XN)^\nu(X+N)N^{1-2\theta+2\nu}\\
+ &\ll_{H,\nu} X^{1+4\nu}M^{1-2\theta}(\log X)^8.
+\end{align*}
+The negative exponent $1-2\theta$ makes the lower cutoff $M$ useful. The positive powers use the upper cutoff $2X\log^2 X$. To add the blocks apply $|\sum S_N|^2\le K\sum|S_N|^2$. One $K$ comes from that inequality and one from summing the bounds. Each Type I prime contributes at least $1/16$ to the squared total, hence
+\[
+ N_{\rm I}\ll_{H,\nu} (\log X)^{10}X^{1+4\nu}M^{1-2\theta}
+ \ll_{H,\nu} X^{1-a^2/2+5\nu}.
+\]
+Here $M=X^{a/2}$ and $1-2\theta=-a$. We spent one extra $X^\nu$ on the logarithms.
+\rec{64}{Part B, the integral}
+On the shifted line write $s_d+w=1/2+it$. Uniformly in the rectangle, Stirling's bound gives
+\[
+ |\Gamma(w)|\ll_\theta e^{-\pi|t-\gamma_d|/2}\ll_{\theta,H}e^{-|t|},\quad
+ |Y^w|\le Y^{1/2-\theta},\qquad |M_d(1/2+it)|\le2\sqrt M .
+\]
+The coarse bound $|L(1/2+it,\psi_d)|\ll(Q_0X(1+|t|))^{1/2}$ makes the tail beyond $T_X=\log^2X$ negligible. If $|J|\ge1/4$, the truncated integral has magnitude at least $1/8$ for large $X$. Apply Cauchy--Schwarz with the weight $e^{-|t|}$, whose total mass is at most two,
+\[
+ 1\ll_{\theta,H}Y^{1-2\theta}M\int_{-T_X}^{T_X}|L(1/2+it,\psi_d)|^2e^{-|t|}\,\dd t.
+\]
+Our next job is to sum the right side over $d$. This time the second version of the sieve is the one to use.
+
+\more{Type II. Get the varying conductor out of the sum}
+At first the conductor $q_d$ prevents us from using a common coefficient sequence. To see how to fix that, write the approximate functional equation (\ext{10}) with the even auxiliary function $e^{u^2}$. All $\chi_d$ are odd. The parity $\mathfrak a$ of $\psi_d$ is therefore fixed for the chosen $\chi^*$. Put $\gamma(s)=\pi^{-(s+\mathfrak a)/2}\Gamma((s+\mathfrak a)/2)$. Then
+\begin{align*}
+ L(1/2+it,\psi_d)&=\sum_{n\ge1}\frac{\psi_d(n)}{n^{1/2+it}}V_t(n/\sqrt{q_d})\\
+ &\quad+\omega_{\psi_d,t}\sum_{n\ge1}\frac{\overline{\psi_d(n)}}{n^{1/2-it}}V_{-t}(n/\sqrt{q_d}),
+ \qquad|\omega_{\psi_d,t}|=1.
+\end{align*}
+Choose $N_1=(Q_0X)^{1/2}(1+|t|)^{1/2}X^\nu$. Rapid decay of the weights beyond their natural length, with power $A=\lceil1/\nu\rceil+2$, makes each tail $O_{Q_0,\nu}(X^{-1/2})$ uniformly for $|t|\le\log^2X$. Indeed the tail costs at most a constant times $N_1^{1/2}X^{-A\nu}$.
+
+\sub{Unpack the weight before applying the sieve}
+On $\Re u=\eta_1=1/\log X$, the weight in the first sum has the form
+\[
+ V_t(n/\sqrt{q_d})=\frac1{2\pi i}\int_{(\eta_1)}
+ \frac{\gamma(1/2+it+u)}{\gamma(1/2+it)}
+ e^{u^2}\,q_d^{u/2} n^{-u}\frac{\dd u}{u}.
+\]
+The only varying conductor factor has modulus $\le(Q_0X)^{1/(2\log X)}=O_{Q_0}(1)$. At fixed $u,t$ what remains inside the sum is $\chi_d(n)$ times a coefficient of modulus at most $n^{-1/2}$. For the conjugate sum use $-t$ and $\overline{\chi^*}$, since $\chi_d$ is real.
+
+The Gaussian and gamma ratio give total absolute weight $O(\log X)$ here. Cauchy--Schwarz in $u$, followed by Version~2 of \nn{62}, costs two logarithms in addition to the three from that sieve. Since $N_1<X$ and $\sqrt{N_1}<X/2$ eventually,
+\[
+ \sum_{d\in\calD_{Q_0}(X)}|L(1/2+it,\psi_d)|^2
+ \ll_{Q_0,\nu}(\log X)^5(XN_1)^\nu(X+N_1)\ll_{Q_0,\nu}X^{1+3\nu}.
+\]
+The squared tails contribute $O_{Q_0,\nu}(1)$ in total and are absorbed.
+
+\more{Putting the two counts next to the number of primes}
+Integrate the last estimate against $e^{-|t|}$. The integral of the weight is bounded independently of $X$. Sum the Type II inequality and remember that $Y=X$, $M=X^{a/2}$ and $1-2\theta=-a$. We obtain
+\[
+ N_{\rm II}\ll_{Q_0,\theta,H,\nu} Y^{1-2\theta}MX^{1+3\nu}
+ = X^{1-a/2+3\nu}.
+\]
+Which of the two losses controls the answer? Put $\nu=a^2/24$ back in. Use $0<a<1$, so $a\ge a^2$.
+\begin{align*}
+ 1-a^2/2+5\nu&=1-7a^2/24<1-a^2/4,\\
+ 1-a/2+3\nu&\le1-3a^2/8<1-a^2/4.
+\end{align*}
+This proves
+\[
+ |\mathcal B(X)|\le N_{\rm I}+N_{\rm II}
+ \ll_{Q_0,\theta,H} X^{1-(2\theta-1)^2/4}=o(X/\log X).
+\]
+We started by fixing a single $\chi$. There are $\varphi(Q_0)$ characters. A union of that many exceptional sets still has size $o(X/\log X)$ because $Q_0$ is fixed. The fixed-progression prime number theorem (\ext{1}) gives $|\calD_{Q_0}(X)|\gg_{Q_0}X/\log X$. So a proportion $1-o_{Q_0,\theta,H}(1)$ of these primes satisfies
+\[
+ \boxed{\displaystyle\prod_{\chi\bmod Q_0} L(s,\chi\chi_d)\ne0
+ \quad(\Re s\ge\theta,\quad |\Im s|\le H).}
+\]
+The count handled the rectangle up to real part 1. Beyond it, nonvanishing follows from \ext{0}. There are infinitely many suitable primes.
+\paper{Try $\theta=3/4$. How much of a power have we saved over $X$?}{Here $a=1/2$ and $a^2/4=1/16$. The bound $X^{15/16}$ beats $X/\log X$ eventually. As $\theta$ approaches $1/2$ the saving shrinks. We must fix $\theta$ before sending $X$ to infinity.}
+\sub{Which choice can travel to the next chapter?}
+At \nn{38} the pair could depend on the window. At \nn{64} the rectangle comes first. The exceptional set is smaller than the prime family for all sufficiently large $X$, so you can pick one admissible $d$ outside it. Pass that $d$ and its rectangle to \nn{69}. Whether the witness has the required windows for this $d$ is a separate question.
+\warn{Height is fixed too}{A prime that works for one rectangle could fail in a taller rectangle. Draw the disk first, then ask this lemma to supply a prime for its height.}
+
+\chap{One Fixed Prime and the Final Audit}{Keep the modulus fixed and select the prime at the right time}{Pass the filtered witness through Theorem 5.1}{Run the twelve checks on the whole argument}
+\rec{69}{Theorem 6.4, the second criterion}
+Fix a positive $Q_0$ divisible by 16. The word \emph{every} in this premise is what lets us use Chapter~11.
+\begin{tcolorbox}[colback=DummiesCream,colframe=DummiesGold,title={\color{black}\bfseries The premise \CofR}]
+For every prime $d\equiv Q_0/2-1\bmod Q_0$, every $\alpha\in(1/2,1)$ and every $Y_0\ge2$, there exists $Y\ge Y_0$ such that
+\[
+ R_d(y)\le y^{\alpha-1}\qquad\text{for all real }Y\le y\le Y^{3/2}.
+\]
+\end{tcolorbox}
+\textbf{Theorem 6.4.} Under this premise RH follows. Since $y>0$, the inequality is equivalent to $G_d(y)\le y^\alpha$. Multiply or divide by $y$ to switch versions.
+\sub{Choose in this order}
+Assume $\rho=\beta+i\gamma$ is a zeta zero with $1/2<\beta<1$. Choose $1/2<\alpha<\theta<\beta$ and set $\kappa=\theta-\alpha$. Take $\sigma$ as in Chapter~10 so that $\rho\in D(\sigma,\D)$ with $\D=\sigma-\theta$ and the tail condition satisfied.
+
+Set $H=\D>1$. By \nn{64} choose a single admissible prime $d$ whose twists have no zeros on $\Re z\ge\theta$, $|\Im z|\le\D$. Every point of the open disk satisfies both inequalities, because its center is real and its left edge is $\theta$.
+\take{Freeze the prime here}{You know $\rho$, the disk, and the prime before you choose the first window. The same $F_d$ must carry the pole and supply the sequence of moments for every subsequent window.}
+
+\pg{Run the second contradiction}
+By \nn{44}, the twist-free region protects a pole at $\rho$. All poles of $F_d$ inside the disk are simple and every real one has positive residue. This time we may need the real-pole branch of the power-sum argument.
+\sub{Check the hypotheses again}
+Put $f_d(s)=G_d(e^s)$. This is continuous. The weight $|1-\chi_d(n)|$ is at most two, so for $y\ge1$,
+\[
+ |G_d(y)|\le2y\log y(1+\log y)+y\log y+|c_d|y\le C_{G,d}y^2 .
+\]
+Consequently $|f_d(s)|\le C_{G,d}e^{2s}$. The constant is allowed to depend on the chosen $d$. With $y=e^s$ the Laplace transform is exactly $F_d$ on the common domain.
+
+Now call on \CofR\ for this $d$ and $\alpha$. Set $U=\log Y$. For arbitrarily large such $U$,
+\[
+ I_\theta(f_d;U)\le\int_U^{3U/2}e^{-\kappa s}\,\dd s
+ \le e^{-\kappa U}/\kappa\le1 .
+\]
+Thus \nn{56} makes $F_d$ holomorphic throughout the very disk in which $\rho$ is a pole. This is impossible. Reflection $\rho\mapsto1-\bar\rho$ (\ext{0}) again supplies the reverse inequality. All nontrivial zeros therefore have real part $1/2$ under the stated premise.
+\sub{Two ways to reach the same contradiction}
+\begin{tbl}{p{.21\linewidth}p{.31\linewidth}p{.38\linewidth}}
+\headrow\textbf{Question}&\textbf{Theorem 6.1}&\textbf{Theorem 6.4}\\
+Which witness?&$G$&$G_d=yR_d$\\
+Why a pole?&Zeta multiplicity&Twisted column vanishes\\
+Real poles?&None in the disk&Any such residue is positive\\
+Which windows?&\CofG&\CofR\ for the selected $d$\\
+What excludes it?&Theorem 5.1&The same Theorem 5.1\\
+\end{tbl}
+\paper{Suppose you could select a different $d$ for every good window. Which line would be in trouble?}{The nearest poles and $C_1$ in \nn{53} belong to one transform. A changing $d$ changes that transform. The block argument needs arbitrarily distant windows for the fixed choice.}
+
+\pg{Twelve questions to ask with a pencil}
+\rec{99}{What the graph establishes}
+Read this last card as an audit of the dependencies, including both conditional conclusions. Begin with the two boxed premises, trace the arrows back, and put a tick beside each item only when you can reproduce the indicated check.
+\begin{tbl}{p{.055\linewidth}p{.254\linewidth}p{.605\linewidth}}
+\headrow &\textbf{Check}&\textbf{Where to look and what to test}\\
+01&Exact claims&Find all 14 numbered results in the register. Restate each one with its original direction.\\
+02&Assumptions&Separate \ext{0}--\ext{10} from \CofG\ and \CofR. A cited theorem and a supplied window do different jobs.\\
+03&Quantifiers&Fix $\ep$ before $c,C_L$ in \nn{38}. Fix $C_0,C_1,c_\rho$ before choosing the window in \nn{56}.\\
+04&Domains&Check $0<\ep<1/52$, $x\ge1$, $Y\ge3$ in \nn{27}, $16\mid Q_0$, $1/2<\theta<1$, $\sqrt N<X/2$, and $w_1=1$ with $1$ retained.\\
+05&Cases&Account for two bad families, four host classes, both nearest-pole cases, and both zero detectors.\\
+06&Well-foundedness&Check each deduction and exclusion moves to a higher priority. Read the five inline refinements after their bases.\\
+07&Contradiction&Point to one $j$ in \nn{56} and one transform in each of \nn{61} and \nn{69}.\\
+08&Both directions&Reverse the steps in \nn{11} and the rate comparison in \nn{52}. Which positive quantities did you divide by?\\
+09&Existence&Locate the pair at \nn{21}, good subset at \nn{35}, positive index at \nn{54}, and fixed prime at \nn{64}.\\
+10&Evidence&Erase every numerical illustration. The deductions and the two window premises should be unchanged.\\
+11&Circularity&Read \nn{28} as an identity inserted at \nn{15}. The earlier implication was proved with the identity as an input.\\
+12&Edge cases&Test a ramp corner, $z=1$, a missing Euler factor and $\omega=-1$ at \nn{25}, \nn{41}, \nn{44} and \nn{54}.\\
+\end{tbl}
+
+\take{What the last card certifies}{Read \op{ClosureStatus} at \nn{99} as a label on the audit itself. Follow its inputs back to \nn{61} and \nn{69}. Both still say \op{CONDITIONAL}. The first needs \CofG. The second needs \CofR. Each implication carries its own window hypothesis all the way to this page.}
+
+% Begin Repair.tex
+\pg{When a check fails, where do you go?}
+\label{repair}
+Suppose someone hands you two valid inequalities at different indices and declares a contradiction. Check~7 caught the problem at \nn{56}. If the word \emph{every} vanished from the upper bound, follow $\texttt{N56}\circlearrowleft\texttt{N52}$. Restore the bound for the block and test it at the index from \nn{54}.
+
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={block,text width=5.65cm,minimum height=.75cm},
+  fix/.style={dataflow,draw=DummiesTechBlue},
+  kind/.style={edgeword,above=1pt,text=DummiesTechBlue,font=\sffamily\footnotesize}]
+  \node[stage] (claim) at (0,0) {\textbf{Claim intake}\\Read shape and material};
+  \node[stage] (tool) at (0,-1.34) {\textbf{Tool activation}};
+  \node[stage] (proof) at (0,-2.61) {\textbf{Obligations and construction}};
+  \node[stage,fill=DummiesYellow!38] (audit) at (0,-3.88) {\textbf{Closure Audit}};
+  \node[stage,fill=DummiesRemBg,draw=DummiesRemGreen] (done) at (0,-5.22) {\textbf{Keep the claim with its hypotheses}};
+  \node[stage,text width=3.25cm,fill=DummiesTechBg,draw=DummiesTechBlue] (repair) at (10.45,-3.88) {\textbf{Targeted repair}\\Classify the failure};
+  \draw[dataflow] (claim) -- (tool);
+  \draw[dataflow] (tool) -- (proof);
+  \draw[dataflow] (proof) -- (audit);
+  \draw[dataflow] (audit) -- node[edgeword,right=2pt]{Pass} (done);
+  \draw[fix] (audit) -- node[kind]{Failed check} (repair);
+  \draw[draw=DummiesTechBlue,line width=.95pt] (repair.north) -- (10.45,0);
+  \draw[fix] (10.45,0) -- node[kind]{False universal or hidden assumption} (claim.east);
+  \draw[fix] (10.45,-1.34) -- node[kind]{Wrong direction or failed induction} (tool.east);
+  \draw[fix] (10.45,-2.61) -- node[kind]{Missing case or unsupported step} (proof.east);
+  \foreach \y in {-1.34,-2.61} \fill[DummiesTechBlue] (10.45,\y) circle (1.5pt);
+  \node[edgeword,align=left,anchor=west,text width=8cm] at (3.44,-5.22)
+    {The blue arrows show where to restart a check.\\They add no deduction edges to the proof graph.};
+\end{tikzpicture}
+\end{center}
+
+{\sffamily\bfseries\large\color{DummiesTechBlue}Failure class and repair action}\hfill{\sffamily\small UPSN, Section 8}\par
+\begingroup
+\renewcommand{\arraystretch}{1.18}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.175\linewidth}>{\raggedright\arraybackslash}X@{}}
+\headrow Failure class & \textbf{Return to} & \textbf{What to repair in this book} \\
+Hidden assumption & Claim intake & At \nn{15}, expose the comparison with $P/B$. Supply its proof or keep it as an input.\\
+False universal & Claim intake & Try the last step of \nn{15} alone at $x=1$ without its gate. See the counterexample on page~\pageref{project:gate}.\\
+Quantifier error & Claim intake & At \nn{69}, fix $d$ before you ask for windows.\\
+Empirical overclaim & Claim intake & Keep a finite table separate from the promise for every $Y_0$ at \nn{61}.\\
+Wrong direction & Tool activation & At \nn{11}, reverse the algebra and check positivity in each direction.\\
+Induction failure & Tool activation & If inducting over the graph, carry each result's hypotheses along with its conclusion.\\
+No termination proof & Tool activation & Use decreasing priority when tracing deductions backward. Treat \nn{28} $\mapsto$ \nn{15} as substitution.\\
+Missing case & Obligations & Restore the real-pole case at \nn{54} and check the residue sign.\\
+Unsupported step & Construction & If only integers were checked, use \nn{25} and \nn{27} to bound the cost of moving to a real point.\\
+Circular reasoning & Construction & At \nn{15}, derive the inequality from its stated inputs before inserting the identity from \nn{28}.\\
+Too abstract & Construction & Try the two phases in \nn{54} and locate a positive term by hand.\\
+Too example-driven & Construction & Return to the block averages at \nn{54} and prove the claim for every sufficiently long block.\\
+\end{tabularx}\par
+\endgroup
+% End Repair.tex
+
+\more{The fourteen results on one sheet}
+\phantomsection\addcontentsline{toc}{section}{The fourteen results on one sheet}
+\begin{tbl}{p{.19\linewidth}p{.22\linewidth}p{.49\linewidth}}
+\headrow\textbf{Result}&\textbf{Records}&\textbf{What you can carry forward}\\
+Prop. 2.1&\nn{11}&Scale equivalence, identity, bracket.\\
+Prop. 2.2&\nn{12}--\nn{15}&Even scales, normalized error, two gates.\\
+Prop. 3.1&\nn{21}--\nn{23}&Prime pairs, field, splitting.\\
+Lemma 3.2&\nn{25}, \nn{27}&Speed limits and window interpolation.\\
+Prop. 3.3&\nn{29}, \nn{30}&Exact center and annihilator lower bound.\\
+Remark 3.4&\nn{31}&Minimum cutoff at a thin place.\\
+Theorem 3.5&\nn{33}--\nn{38}&Simultaneous centered twist estimates.\\
+Prop. 4.1&\nn{40}, \nn{41}&Unfiltered transform and residues.\\
+Prop. 4.2&\nn{43}, \nn{44}&Filtered transform and cancellation test.\\
+Theorem 5.1&\nn{50}--\nn{56}&Pole exclusion from positive parts.\\
+Theorem 6.1&\nn{61}&$\CofG\Longrightarrow\mathrm{RH}$.\\
+Lemma 6.2&\nn{62}&Unrestricted coefficient estimates.\\
+Lemma 6.3&\nn{63}, \nn{64}&A common prime for a fixed rectangle.\\
+Theorem 6.4&\nn{69}&$\CofR\Longrightarrow\mathrm{RH}$.\\
+\end{tbl}
+\sub{The last check you can do without a machine}
+On a blank page write $G=R-T_q+T_d+T_{qd}$. Above the identity mark \nn{28}. Above the twist bounds mark \nn{38}. Now try to put a record number above the claim that a comparison $P$ with the required error and upper bound exists uniformly on arbitrarily distant windows. The arithmetic calculation in \nn{15} tells you just what would follow from such an input. Neither it nor the pair count supplies that input.
+
+The same distinction shows up in the other route. Choosing a prime that protects a pole solves the cancellation problem. Obtaining the one-sided bound for that prime has its own premise. Each route stands on its own.
+\take{Return to the opening question}{A zero to the right would force an overshoot on every sufficiently distant window for a suitable exponent. The two criteria tell you exactly what behavior would rule that out. The quantifiers you wrote down at the start are doing the final piece of work.}
+% End PartIV.tex
+\backmatter
+% Begin Reference.tex
+\chapter*{The Reference Desk}
+\addcontentsline{toc}{chapter}{The Reference Desk}
+\markboth{The Reference Desk}{The Reference Desk}
+\newcommand{\exid}[1]{\phantomsection\label{ext:#1}\texttt{EXT#1}}
+\section*{The eleven literature sockets}
+\phantomsection\addcontentsline{toc}{section}{Literature sockets and bibliography}
+The address for \texttt{EXT3}, for example, is \op{@(ExtLit(RF)03E)}. Use two digits for the priority, from 00 to 10. The right column lists the direct uses in the registry. Follow the graph forward for inherited uses.
+\begin{tbl}{p{.105\linewidth}p{.595\linewidth}p{.205\linewidth}}
+\headrow\textbf{ID}&\textbf{Result to bring to the calculation}&\textbf{Used at}\\
+\exid{0}&Classical continuation, Laurent expansion, functional equation and nonvanishing on $\Re s\ge1$ away from poles for zeta and Dirichlet $L$-functions. Davenport, Chs.~4, 8, 12 and Iwaniec--Kowalski, Chs.~4--5.&\nn{41}, \nn{44}, \nn{61}, \nn{63}, \nn{64}, \nn{69}\\
+\exid{1}&Prime number theorem and Mertens estimate for fixed reduced progressions. Davenport.&\nn{21}, \nn{34}, \nn{63}, \nn{64}\\
+\exid{2}&Chebyshev's primorial estimate $\sum_{p\le A}\log p=O(A)$. Also follows from $\Psi(A)\le3A$ in \nn{25}.&\nn{21}\\
+\exid{3}&Primes in intervals and progressions, with an exceptional zero allowed. Thorner--Zaman, Thm.~1.1 and (1.7)--(1.8).&\nn{21}, \nn{34}\\
+\exid{4}&Siegel's lower bound for the distance of an exceptional zero from 1. Thorner--Zaman (1.2).&\nn{34}\\
+\exid{5}&Brun--Titchmarsh upper bound in progressions. Use a modulus $qP_0<D$ with $\log(D/(qP_0))\asymp\log D$.&\nn{34}\\
+\exid{6}&Real primitive character zero density. Heath-Brown, Thm.~3, specialized at $\sigma_0$.&\nn{35}\\
+\exid{7}&Partial fractions for $L'/L$, Mellin inversion and contour estimates. Davenport, Ch.~12 for the local analytic input.&\nn{36}, \nn{37}\\
+\exid{8}&Classical zero-free region and the possible real exception. Iwaniec--Kowalski, Thm.~5.26.&\nn{37}\\
+\exid{9}&Quadratic large sieve on odd squarefree integers. Heath-Brown, Thm.~1.&\nn{62}\\
+\exid{10}&Approximate functional equation and weight estimates, with $e^{u^2}$. Iwaniec--Kowalski, Thm.~5.3 and Prop.~5.4.&\nn{64}\\
+\end{tbl}
+
+\more{Four references and a guide to the six fields}
+\begin{enumerate}[leftmargin=1.7em,itemsep=6pt]
+\item H. Davenport, \emph{Multiplicative Number Theory}, third edition, revised by H. L. Montgomery. Graduate Texts in Mathematics 74, Springer, New York, 2000.
+\item D. R. Heath-Brown, \href{https://doi.org/10.4064/aa-72-3-235-275}{\emph{A mean value estimate for real character sums}}. Acta Arithmetica \textbf{72} (1995), no.~3, 235--275.
+\item H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory}. American Mathematical Society Colloquium Publications 53, Providence, Rhode Island, 2004.
+\item J. Thorner and A. Zaman, \href{https://doi.org/10.1007/s00209-023-03414-3}{\emph{Refinements to the prime number theorem for arithmetic progressions}}. Mathematische Zeitschrift \textbf{306} (2024), article 54. \href{https://arxiv.org/abs/2108.10878}{arXiv:2108.10878}.
+\end{enumerate}
+\sub{The vector dictionary}
+\fieldkey
+The first three entries show the route. Cover \op{Tool} and ask what the next reader needs. Then check the priority, evidence and links.
+\begin{tbl}{>{\raggedright\arraybackslash}p{.233\linewidth}>{\raggedright\arraybackslash}p{.703\linewidth}}
+\headrow\textbf{Field}&\textbf{Values in SL-UPSN v1.1}\\
+\op{ClaimShape}&Root, Def, Universal, Existential, Implication, Biconditional, Equality, Nonexistence, Bound, Gate, Audit.\\
+\op{Material}&Meta, RealAlg, NumberTheory, GaloisAlg, AnalyticNT, ComplexAnalysis, MellinLaplace, Sieve, HarmonicPowerSum.\\
+\op{Tool}&Direct, TermwiseAlg, Rounding, CRT\_PNT, QuadRecip, Chebyshev, DiffLipschitz, Orthogonality, ZeroDensity, ContourShift, ZeroFreeRegion, FubiniLaurent, PositivePowerSum, CauchySchwarz, ApproximateFE, Contradiction, FunctionalEq, ClosureCheck.\\
+\op{Priority}&00 through 99. For each deduction or separate exclusion, check the source has a smaller number than the destination.\\
+\op{ClosureStatus}&Internal, closed with named external results, conditional, published input, or user premise. See \nn{02} for the literal labels.\\
+{\footnotesize\op{InEdges -> OutEdges}}&Incoming and outgoing addresses. Read \op{->} as $\to$. Keep $\Rightarrow$, $\mapsto$, $\dashv$, and $\circlearrowleft$ distinct.\\
+\end{tbl}
+\tech{One address can have several jobs}{The type in the address labels a rule in the encoding. The shape in the vector describes its output. For example, \nn{16} is an \op{RF} rule with an \op{Audit} output. Both descriptions belong on the same record.}
+
+\clearpage
+\section*{The 46-record index}
+\phantomsection\addcontentsline{toc}{section}{The 46-record index}
+\textbf{Root, scale, and host.} Follow a linked ID to see its actual rule, inputs, vector and calculation. In the last column, page numbers refer to this book. Proposition and lemma numbers stay with the original argument.\par\medskip
+\begingroup
+\renewcommand{\arraystretch}{1.48}
+\small\rowcolors{2}{black!3}{white}
+\begin{tabular}{p{.09\linewidth}p{.254\linewidth}p{.45\linewidth}>{\raggedleft\arraybackslash}p{.09\linewidth}}
+\headrow\textbf{ID}&\textbf{Source}&\textbf{Outgoing links}&\textbf{Page}\\
+% Begin Index1.tex
+\nn{00} & Title \& Abstract & $\to$ \nn{01}, \nn{02}, \nn{10}, \nn{20}, \nn{24}, \nn{40}, \nn{50} & \pageref{node:00}\\
+\nn{01} & Sec. 1.1 Summary & $\to$ \nn{10} & \pageref{node:01}\\
+\nn{02} & Sec. 1.2 Summary & $\to$ \nn{40}, \nn{43}, \nn{50}, \nn{61}, \nn{69} & \pageref{node:02}\\
+\nn{10} & Sec. 2 Params & $\to$ \nn{11}, \nn{12} & \pageref{node:10}\\
+\nn{11} & Prop. 2.1 & $\to$ \nn{12}, \nn{13}, \nn{16} & \pageref{node:11}\\
+\nn{12} & Prop. 2.2(1) & $\to$ \nn{13}, \nn{16} & \pageref{node:12}\\
+\nn{13} & Prop. 2.2(2) & $\to$ \nn{14}, \nn{15}, \nn{16} & \pageref{node:13}\\
+\nn{14} & Prop. 2.2(3) & $\to$ \nn{16} & \pageref{node:14}\\
+\nn{15} & Prop. 2.2(4) & $\to$ \nn{16} & \pageref{node:15}\\
+\nn{16} & Sec. 2 Closure & $\to$ \nn{27}, \nn{99} & \pageref{node:16}\\
+\nn{20} & Sec. 3.1 Defs & $\to$ \nn{21}, \nn{22}, \nn{23}, \nn{34} & \pageref{node:20}\\
+\nn{21} & Prop. 3.1(1) & $\to$ \nn{22}, \nn{23}, \nn{34}, \nn{39} & \pageref{node:21}\\
+\nn{22} & Prop. 3.1(2) & $\to$ \nn{28}, \nn{33}, \nn{39} & \pageref{node:22}\\
+\nn{23} & Prop. 3.1(3) & $\to$ \nn{39}, \nn{99} & \pageref{node:23}\\
+\nn{24} & Sec. 3.2 Defs & $\to$ \nn{25}, \nn{28}, \nn{29}, \nn{36} & \pageref{node:24}\\
+\nn{25} & Lem. 3.2(1)--(3) & $\to$ \nn{27}, \nn{30}, \nn{36}, \nn{39} & \pageref{node:25}\\
+\nn{27} & Lem. 3.2(4) & $\to$ \nn{39}, \nn{99} & \pageref{node:27}\\
+\nn{28} & Bridge Eq. (5) & $\mapsto$ \nn{15}\quad $\to$ \nn{29}, \nn{39} & \pageref{node:28}\\
+\nn{29} & Prop. 3.3(1) & $\to$ \nn{31}, \nn{39} & \pageref{node:29}\\
+\nn{30} & Prop. 3.3(2) & $\to$ \nn{39}, \nn{99} & \pageref{node:30}\\
+\nn{31} & Rem. 3.4 & $\to$ \nn{37}, \nn{39} & \pageref{node:31}%
+% End Index1.tex
+\end{tabular}\par
+\endgroup
+\sub{How to read a row backward}
+Start at \nn{27}. The right column of links sends you to \nn{39} and \nn{99}. To work backward, look for rows whose outgoing lists mention \nn{27}. You should find \nn{16} and \nn{25}. The first gives you the exponent and the second gives you a bound on the cost of moving off an integer.
+\warn{The backward-looking arrow at N28}{The identity fills a hypothesis at \nn{15}. Reading it as a deduction going back in time would break the ordering rule. Use $\mapsto$ for this job.}
+
+\more{Twists, transforms, moments, and criteria}
+\begingroup
+\renewcommand{\arraystretch}{1.47}
+\small\rowcolors{2}{black!3}{white}
+\begin{tabular}{p{.09\linewidth}p{.254\linewidth}p{.45\linewidth}>{\raggedleft\arraybackslash}p{.09\linewidth}}
+\headrow\textbf{ID}&\textbf{Source}&\textbf{Outgoing links}&\textbf{Page}\\
+% Begin Index2.tex
+\nn{33} & E\_0 Char Split & $\to$ \nn{35}, \nn{36}, \nn{37}, \nn{38} & \pageref{node:33}\\
+\nn{34} & Thm. 3.5 Step 1 & $\to$ \nn{35}, \nn{38} & \pageref{node:34}\\
+\nn{35} & Thm. 3.5 Step 2 & $\Rightarrow$ \nn{36}, \nn{37}, \nn{38} & \pageref{node:35}\\
+\nn{36} & Thm. 3.5 Step 3 & $\to$ \nn{38} & \pageref{node:36}\\
+\nn{37} & Thm. 3.5 Step 4 & $\to$ \nn{38} & \pageref{node:37}\\
+\nn{38} & Thm. 3.5 Output & $\to$ \nn{39} & \pageref{node:38}\\
+\nn{39} & Sec. 3 Closure & $\to$ \nn{99} & \pageref{node:39}\\
+\nn{40} & Sec. 4.1 Defs & $\to$ \nn{41} & \pageref{node:40}\\
+\nn{41} & Prop. 4.1 & $\to$ \nn{47}, \nn{61} & \pageref{node:41}\\
+\nn{43} & Sec. 4.2 Defs & $\to$ \nn{44}, \nn{62}, \nn{69} & \pageref{node:43}\\
+\nn{44} & Prop. 4.2 & $\to$ \nn{47}, \nn{69} & \pageref{node:44}\\
+\nn{47} & Sec. 4 Closure & $\to$ \nn{99} & \pageref{node:47}\\
+\nn{50} & c\_tail Def & $\to$ \nn{51}, \nn{52}, \nn{57} & \pageref{node:50}\\
+\nn{51} & Thm. 5.1 Step 1 & $\to$ \nn{52}, \nn{53} & \pageref{node:51}\\
+\nn{52} & Thm. 5.1 Step 2 & $\to$ \nn{56} & \pageref{node:52}\\
+\nn{53} & Thm. 5.1 Step 3 & $\to$ \nn{54} & \pageref{node:53}\\
+\nn{54} & Thm. 5.1 Step 4 & $\to$ \nn{56} & \pageref{node:54}\\
+\nn{56} & Thm. 5.1 Step 5 & $\dashv$ \nn{52}/\nn{54} $\to$ \nn{57}, \nn{61}, \nn{69} & \pageref{node:56}\\
+\nn{57} & Sec. 5 Closure & $\to$ \nn{99} & \pageref{node:57}\\
+\nn{61} & Thm. 6.1 & $\to$ \nn{99} & \pageref{node:61}\\
+\nn{62} & Lem. 6.2 & $\to$ \nn{63}, \nn{64} & \pageref{node:62}\\
+\nn{63} & Lem. 6.3 Type I & $\to$ \nn{64} & \pageref{node:63}\\
+\nn{64} & Lem. 6.3 Type II & $\to$ \nn{69} & \pageref{node:64}\\
+\nn{69} & Thm. 6.4 & $\to$ \nn{99} & \pageref{node:69}\\
+\nn{99} & Global Audit & Terminal & \pageref{node:99}%
+% End Index2.tex
+\end{tabular}\par
+\endgroup
+\sub{A last trip through the graph}
+Trace the 98 forward links between distinct records. Three of them leave \nn{35} as exclusions. The remaining 95 are deductions. The separate slot substitution at \nn{28} and the contradiction pairing at \nn{56} have their own meanings.
+\paper{Which records supply the two sides of the last comparison in Theorem~5.1?}{\nn{52} caps every moment in the block, while \nn{54} finds a large positive one. \nn{56} chooses a block far enough out to put their two bounds in strict conflict.}
+% End Reference.tex
+% Begin FinalProject.tex
+\chapter*{Final Project\\Formalize the Argument in Lean}
+\addcontentsline{toc}{chapter}{Final Project --- Formalize the Argument in Lean}
+\markboth{Formalize the Argument in Lean}{Final Project}
+\label{project}
+\begin{inthischapter}\begin{itemize}[leftmargin=1.4em,nosep]
+\item Give an AI agent the mathematics you have just worked through
+\item Match the statements in Lean to the 46 records
+\item Build the two conditional theorems and inspect their dependencies
+\end{itemize}\end{inthischapter}
+Now invite the agent in. You have something much more useful to give it than a request to prove RH. You have the definitions, the intermediate claims, the order of the choices and two precise conclusions. You even know where a very plausible translation can go wrong.
+
+\sub{Give the agent a job you can inspect}
+\begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,title={\bfseries Your first message}]
+Work with me in Lean 4 and Mathlib. We are translating the argument in this book. Make a table with one row for each of the 46 records. Use the printed IDs from N00 through N99 and skip every unused number. Give each mathematical statement its Lean name, inputs, output and dependencies. Mark definitions, organizational records and theorems separately.
+
+Show me the types for the two window premises first. Keep their quantifiers, real intervals and one-sided inequalities intact. Separate the eleven literature inputs from the two premises. For each import, identify a matching theorem or state the precise result still needed. Ask me about a mismatch before changing a mathematical claim.
+\end{tcolorbox}
+
+\fieldkey
+Ask the agent to copy these field names into its table. Under each row, write the obligation in ordinary language. For \nn{56}, ask which index gets used twice.
+
+\sub{Your equipment}
+Use a Lean project with Mathlib available. The accompanying \texttt{WindowProject.lean} was checked with Lean 4.36.0. It gives two premise definitions, the witness estimate, the logic of the shared index and a conversion for a fixed prime. You can also start a fresh file with the exercise on the next page.
+\warn{A successful build checks the written statements}{Read the hypotheses as carefully as the target. Putting your intended conclusion in the input list can make a difficult theorem pass in one line.}
+
+\more{Your first working theorem}
+\phantomsection\label{project:gate}\addcontentsline{toc}{section}{A working theorem and the two window statements}
+In Book One's epilogue you saw a number disappear into an exponent. Here $a$ is the old exponent and $b$ is the extra amount you can spend. Open the supplied \texttt{FirstGate.lean} or copy the block below into a file with that name. Keep the indentation.
+\begin{literalbox}{FirstGate.lean}
+\begin{Verbatim}[fontsize=\normalsize,fontfamily=pcr,fontseries=b]
+import Mathlib
+
+theorem absorb (x C a b G : Real) (hx : 0 < x)
+    (base : G <= (C + 83) * x ^ a)
+    (gate : C + 83 <= x ^ b) :
+    G <= x ^ (a + b) := by
+  calc
+    G <= (C + 83) * x ^ a := base
+    _ <= x ^ b * x ^ a :=
+      mul_le_mul_of_nonneg_right gate
+        (Real.rpow_pos_of_pos hx a).le
+    _ = x ^ (a + b) := by rw [mul_comm, Real.rpow_add hx]
+
+#print axioms absorb
+\end{Verbatim}
+\end{literalbox}
+Ask the agent to run \texttt{lake env lean FirstGate.lean} in the project folder. The three lines of the calculation repeat the base bound, multiply the gate by the positive factor \LeanToken{x \textasciicircum{} a}, then commute the factors and combine their exponents. In Lean, the caret \LeanToken{\textasciicircum} indicates exponentiation.
+
+\sub{Try to break it deliberately}
+Temporarily remove the gate hypothesis in a copy. Could any new proof of the same conclusion work for \emph{all} remaining inputs? Try $x=1$, $a=b=0$, $C=0$, $G=2$. The base inequality \LeanToken{2 <= 83} is true. The target \LeanToken{2 <= 1} is false. Restore the gate and check that it excludes this example.
+\textbf{Checks \#2 and \#12.} The missing gate changes the claim. Follow the false universal row on page~\pageref{repair} back to claim intake. Restore the hypothesis and rerun \texttt{absorb}. Keep the example as a test of the statement.
+
+\tip{Now put the exponents back}{Ask the agent to specialize $a=1/2+(e_D+e_L+83/16)\ep$ and $b=29\ep/16$. Compare the resulting exponent with the one in \nn{15}. In the starter file the theorem called \texttt{witness} also derives the base inequality from the separate inputs.}
+
+\more{Check the translation before proving anything longer}
+Write the following two lines on paper. The symbols $G$ and $R$ here stand for the functions you will define using Chapters~5 and~7.
+\begin{align*}
+ &\forall\alpha\in(1/2,1)\ \forall Y_0\ge2\ \exists Y\ge Y_0\
+ \forall y\in[Y,Y^{3/2}],\quad G(y)\le y^\alpha,\\
+ &\forall d\text{ admissible}\ \forall\alpha\in(1/2,1)\ \forall Y_0\ge2\ \exists Y\ge Y_0\\
+ &\hspace{12em}\forall y\in[Y,Y^{3/2}],\quad R_d(y)\le y^{\alpha-1}.
+\end{align*}
+\sub{Read the agent's types out loud}
+Find the binders in \texttt{CofinalG} and \texttt{CofinalRd}. Point to the matching symbol on paper each time. The theorem for the second route must take $Q_0$ positive and divisible by 16. In the starter, \texttt{Admissible} checks the prime and residue class. The modulus conditions belong to the surrounding theorem.
+\begin{tbl}{p{.42\linewidth}p{.51\linewidth}}
+\headrow\textbf{If the agent wrote this}&\textbf{The change it made}\\
+$|G(y)|\le y^\alpha$&Added a lower bound that the window argument never needs.\\
+$\forall Y$ sufficiently large&Replaced arbitrarily distant good windows with a whole good tail.\\
+$\forall y$ of type \texttt{Nat}&Lost the real interval. The missing interpolation step is \nn{27}.\\
+$\exists d$ inside the window choice&Allowed a new transform for every window. Return to \nn{69}.\\
+$3/2$ evaluated as natural division&Collapsed the upper endpoint. Force a real exponent.\\
+\end{tbl}
+\sub{Test the shared index}
+The starter theorem \texttt{sharedIndex} uses one function $M$, two bounding functions, and a set of natural numbers. The upper bound holds throughout that set. The lower bound has a witness inside it. The strict gap must hold at that same witness. Ask the agent to identify exactly how \nn{52}, \nn{54} and \nn{56} meet those three conditions.
+\textbf{Try the repair from Chapter~9.} If the agent makes \texttt{cap} existential, checks \#3 and \#7 fail. Show it the values at 120 and 121. Restore the universal bound at \nn{52}, then apply it at the index supplied by \texttt{swing}. The type of \texttt{sharedIndex} shows the repaired claim.
+\take{A small theorem has a small job}{The logic of the contradiction fits in two lines. Establishing its inputs requires the localization, nearest-pole calculation and power-sum proof. Give each of these a declaration of its own.}
+
+\more{Build the complete project in dependency order}
+\phantomsection\addcontentsline{toc}{section}{The full translation and the final hand-in}
+Keep one working tree. After the initial exercise, follow the original priorities. An organizational record may be a namespace, a list of declarations or a dependency report. A mathematical claim needs a proof term.
+\begin{tbl}{p{.19\linewidth}p{.74\linewidth}}
+\headrow\textbf{Records}&\textbf{What to ask the agent to produce}\\
+\nn{00}--\nn{02}&A name map and a statement of the two interfaces. Define the actual zeta-zero target, with the critical strip explicit.\\
+\nn{10}--\nn{16}&Positive denominators, the two directions of the ratio lemma, even rounding, bracket estimates and both gates. Use the starter's \texttt{witness} with \nn{13} for its normalized error input.\\
+\nn{20}--\nn{31}&The prime and field construction, ramp sums, finite cutoff, interpolation, row identity, centering and the three lower-bound cases. Specialize the abstract identity input at \nn{28}.\\
+\nn{33}--\nn{39}&The six-character partition and both bad-set estimates. Combine the two contour bounds with constants uniform in $x$.\\
+\nn{40}--\nn{47}&The two integral identities, continuation, removability and multiplicity formulas. Check the real-residue sign separately.\\
+\nn{50}--\nn{57}&A reusable theorem for real locally integrable functions. Derive the estimates that let you instantiate \texttt{sharedIndex}.\\
+\nn{61}--\nn{69}&The first implication, the unrestricted sieve, both zero-detection counts, and the second implication using one fixed prime.\\
+\nn{99}&A record-by-record comparison with the twelve checks. Mark any theorem that still requires an input by its exact name.\\
+\end{tbl}
+\tech{What a learned ranking can do}{Book One proposed ranking tools $T_i$ by $P(T_i\mid S,M,C)$. Here $S$ is \op{ClaimShape}, $M$ is \op{Material} and $C$ is the available context. Suppose a model ranks \op{Direct} first at both \nn{15} and \nn{27}. Ask it to point to the bound on $G(x)-G(n)$ at \nn{27}. Even a score of 1 cannot supply that evidence.
+
+\textbf{Ranking sets the order of attempts.} Lean checks each proof term deterministically. Before accepting it, use the Closure Audit to match the statement and dependencies to the card.}
+\sub{One message to keep the project honest}
+\begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue]
+When you can't translate a step, show me the exact remaining goal, its assumptions and the corresponding line of mathematics. Preserve the goal. Keep unfinished dependencies visible. Use no placeholders, invented axioms or definitions that make the target true by construction. For an external result still awaiting a formal proof, give a separate explicit theorem parameter and label the resulting implication accordingly.
+\end{tcolorbox}
+
+\more{What you hand in}
+Make two clean builds. In the first, run the complete project. In the second, import the finished theorem modules from a fresh file and print the actual types and axiom dependencies of both final declarations. Use the actual names in your project. For the starter, the equivalent commands are
+\begin{upsnbox}[Inspect the worked examples]
+\begin{verbatim}
+#check WindowProject.witness
+#check WindowProject.sharedIndex
+#check WindowProject.fixedPrime
+#print axioms WindowProject.witness
+#print axioms WindowProject.sharedIndex
+#print axioms WindowProject.fixedPrime
+\end{verbatim}
+\end{upsnbox}
+For these examples the dependency list contains \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. These are standard Lean foundations. An occurrence of \texttt{sorryAx} marks an unfinished proof. The axiom list alone won't tell you that the agent asked for an extra inequality as a parameter. That's why you also read the types.
+\sub{Four things to put on the desk}
+\begin{enumerate}[leftmargin=1.65em,itemsep=4pt]
+\item The project, including pinned versions and a clean build log.
+\item A map from the 46 records to definitions, proved statements and audit entries, with all eleven external results accounted for.
+\item The exact types of Theorems~6.1 and~6.4, printed alongside their handwritten statements. Label any mathematics still taken as an input.
+\item A dependency report and the twelve checks. Give the reader enough information to reproduce every check from a fresh copy.
+\end{enumerate}
+\sub{The last question}
+Close the editor. Return to the interval from 100 to 1,000. This time somebody offers you a choice. You may know everything about that one interval, or you may ask for a good interval beyond any starting point you name.
+
+Which offer lets you get past $J_0$ in the contradiction?
+
+Once you can answer that, you know why one little phrase in a theorem about prime powers can reach all the way to the critical line.
+
+\begin{center}\large\bfseries As far out as you please.\end{center}
+% End FinalProject.tex
+\end{document}

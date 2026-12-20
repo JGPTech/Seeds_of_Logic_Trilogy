@@ -1,0 +1,1479 @@
+% A Seeds-of-Logic Walkthrough, Book III. Compile three times with pdfLaTeX.
+% === BEGIN BookStyle.tex ===
+% ==============================================================================
+% The Mathematical Palindrome For Dummies (Book Three)
+% Author: Jon Poplett
+% Compile with pdfLaTeX. Repeat until the contents and references settle.
+% ==============================================================================
+\documentclass[11pt,oneside,openany]{book}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{fancyvrb,accsupp,stringenc}
+\usepackage{microtype,needspace}
+\usepackage{array}
+\usepackage{bm}
+\usepackage[letterpaper,margin=1in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,shapes.geometric,calc,backgrounds,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DummiesBlack,
+  urlcolor=DummiesLink,
+  citecolor=DummiesBlack,
+  pdftitle={The Mathematical Palindrome For Dummies},
+  pdfauthor={Jon Poplett}
+]{hyperref}
+
+% ------------------------------------------------------------------------------
+% Signature "For Dummies" Color Palette (identical to Books One and Two)
+% ------------------------------------------------------------------------------
+\definecolor{DummiesYellow}{RGB}{255,210,0}
+\definecolor{DummiesGold}{RGB}{225,175,0}
+\definecolor{DummiesBlack}{RGB}{20,20,20}
+\definecolor{DummiesChalk}{RGB}{34,37,42}
+\definecolor{DummiesCream}{RGB}{255,251,232}
+\definecolor{DummiesWarnRed}{RGB}{196,40,28}
+\definecolor{DummiesWarnBg}{RGB}{255,244,242}
+\definecolor{DummiesTechBlue}{RGB}{27,79,114}
+\definecolor{DummiesTechBg}{RGB}{242,247,252}
+\definecolor{DummiesRemGreen}{RGB}{26,115,64}
+\definecolor{DummiesRemBg}{RGB}{242,251,245}
+\definecolor{DummiesGray}{RGB}{245,245,245}
+\definecolor{DummiesLink}{RGB}{11,83,148}
+
+% ------------------------------------------------------------------------------
+% Typography & Page Headers
+% ------------------------------------------------------------------------------
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.28}
+\pdfstringdefDisableCommands{%
+  \def\texttt#1{#1}%
+  \def\op#1{#1}%
+  \def\nn#1{N#1}%
+  \def\\{ }%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{THE MATHEMATICAL PALINDROME}}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\bfseries\small\colorbox{DummiesYellow}{\strut\;\thepage\;}}
+\renewcommand{\headrulewidth}{1.2pt}
+
+% Part & Chapter Styling in Classic Yellow-and-Black Chalkboard Aesthetic
+\titleformat{\part}[display]
+  {\centering\sffamily\bfseries}
+  {\colorbox{DummiesBlack}{\textcolor{DummiesYellow}{\strut\quad PART \thepart \quad}}}
+  {14pt}
+  {\Huge\textcolor{DummiesBlack}}
+
+\titleformat{\chapter}[display]
+  {\sffamily\bfseries}
+  {\begin{tcolorbox}[
+      colback=DummiesBlack,
+      colframe=DummiesYellow,
+      boxrule=2.5pt,
+      arc=4pt,
+      left=10pt,right=10pt,top=6pt,bottom=6pt,
+      width=0.42\textwidth
+    ]
+    \large\textcolor{DummiesYellow}{CHAPTER \thechapter}
+   \end{tcolorbox}}
+  {-4pt}
+  {\Huge\textcolor{DummiesBlack}}
+  [\vspace{4pt}{\color{DummiesYellow}\titlerule[3pt]}\vspace{-2pt}{\color{DummiesBlack}\titlerule[1pt]}]
+
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{DummiesBlack}}
+  {\colorbox{DummiesYellow}{\strut\,\thesection\,}}
+  {0.6em}
+  {}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{DummiesTechBlue}}
+  {\thesubsection}
+  {0.5em}
+  {}
+
+% ------------------------------------------------------------------------------
+% Custom Pure-Vector TikZ "For Dummies" Margin Badges (Zero External Font Deps)
+% ------------------------------------------------------------------------------
+\newcommand{\BadgeTip}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    \fill[DummiesYellow] (0,0.22) circle (0.42);
+    \fill[DummiesYellow] (-0.20,-0.25) rectangle (0.20,0.05);
+    \draw[DummiesBlack,line width=1pt] (-0.12,-0.10) -- (0,0.18) -- (0.12,-0.10);
+    \fill[white] (-0.14,0.34) circle (0.09);
+    \fill[gray!60] (-0.18,-0.42) rectangle (0.18,-0.25);
+    \foreach \ang in {35,90,145} {
+      \draw[DummiesYellow,line width=1.2pt] (\ang:0.52) -- (\ang:0.74);
+    }
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {TIP};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeRemember}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesBlack] (0,0) circle (1.05);
+    \draw[DummiesRemGreen!40!DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    \draw[DummiesYellow,line width=2.4pt,rounded corners=2pt]
+      (-0.48,0.22) .. controls (-0.15,0.52) and (-0.05,0.12) .. (0,0.08)
+      .. controls (0.05,0.12) and (0.15,0.52) .. (0.48,0.22)
+      .. controls (0.35,-0.08) and (0.08,0.02) .. (0,0.08)
+      .. controls (-0.08,0.02) and (-0.35,-0.08) .. (-0.48,0.22);
+    \draw[DummiesYellow,line width=2.2pt] (-0.08,0.05) -- (-0.28,-0.46);
+    \draw[DummiesYellow,line width=2.2pt] (0.08,0.05) -- (0.28,-0.46);
+    \fill[white] (0,0.08) circle (0.11);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {REMEMBER};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeWarning}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesWarnRed] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    \fill[DummiesBlack] (-0.06,-0.12) circle (0.44);
+    \fill[DummiesBlack] (0.10,0.20) rectangle (0.28,0.36);
+    \fill[white,opacity=0.8] (-0.22,0.04) circle (0.10);
+    \draw[DummiesYellow,line width=1.5pt] (0.22,0.34) .. controls (0.38,0.52) and (0.48,0.44) .. (0.52,0.56);
+    \foreach \a in {0,60,120,180,240,300} {
+      \draw[DummiesYellow,line width=1.1pt] ($(0.52,0.56)+(\a:0.05)$) -- ($(0.52,0.56)+(\a:0.20)$);
+    }
+    \node[fill=DummiesBlack,text=DummiesYellow,font=\sffamily\bfseries\tiny,
+          inner sep=1.8pt,rounded corners=1.5pt] at (0,-0.92) {WARNING!};
+  \end{tikzpicture}%
+}
+
+\newcommand{\BadgeTech}{%
+  \begin{tikzpicture}[baseline=-0.5ex,scale=0.62]
+    \fill[DummiesTechBlue] (0,0) circle (1.05);
+    \draw[DummiesYellow,line width=1.8pt] (0,0) circle (0.95);
+    \fill[white] (-0.36,0.06) circle (0.28);
+    \fill[white] (0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (-0.36,0.06) circle (0.28);
+    \draw[DummiesBlack,line width=2.4pt] (0.36,0.06) circle (0.28);
+    \draw[DummiesYellow,line width=2pt] (-0.08,0.10) -- (0.08,0.10);
+    \fill[DummiesBlack] (-0.32,0.06) circle (0.08);
+    \fill[DummiesBlack] (0.40,0.06) circle (0.08);
+    \node[fill=DummiesYellow,text=DummiesBlack,font=\sffamily\bfseries\tiny,
+          inner sep=1.6pt,rounded corners=1.5pt] at (0,-0.92) {TECH STUFF};
+  \end{tikzpicture}%
+}
+
+% ------------------------------------------------------------------------------
+% "In This Chapter" & Four Classic Callout Environments
+% ------------------------------------------------------------------------------
+\newtcolorbox{inthischapter}{
+  colback=DummiesCream,
+  colframe=DummiesBlack,
+  boxrule=1.5pt,
+  leftrule=8pt,
+  arc=3pt,
+  title={\sffamily\bfseries\textcolor{DummiesYellow}{IN THIS CHAPTER}},
+  colbacktitle=DummiesBlack,
+  toptitle=4pt,bottomtitle=4pt,
+  left=10pt,right=10pt,top=6pt,bottom=6pt
+}
+
+\newenvironment{dummiestip}[1][Tip]{%
+  \begin{tcolorbox}[colback=DummiesCream,colframe=DummiesGold,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTip\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesBlack}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiesremember}[1][Remember]{%
+  \begin{tcolorbox}[colback=DummiesRemBg,colframe=DummiesRemGreen,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeRemember\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesRemGreen!80!black}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummieswarning}[1][Heads Up!]{%
+  \begin{tcolorbox}[colback=DummiesWarnBg,colframe=DummiesWarnRed,boxrule=1.3pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeWarning\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesWarnRed}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+\newenvironment{dummiestech}[1][Technical Stuff]{%
+  \begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,boxrule=1.2pt,leftrule=5pt,arc=3pt,left=8pt,right=10pt,top=7pt,bottom=7pt]
+  \begin{minipage}[c]{1.55cm}\centering\BadgeTech\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-1.85cm\relax}
+  {\sffamily\bfseries\color{DummiesTechBlue}#1.}\par\vspace{3pt}%
+}{%
+  \end{minipage}\end{tcolorbox}%
+}
+
+% Keep the six printed field names identical across the entire triplet.
+\newcommand{\UPSNFields}{\texttt{[ClaimShape, Material, Tool, Priority, ClosureStatus, InEdges -> OutEdges]}}
+\newcommand{\fieldkey}{\par\smallskip\noindent{\footnotesize\color{DummiesTechBlue}\UPSNFields}\par\smallskip}
+\newtcolorbox{upsnbox}[1][SL-UPSN / Equation Block]{
+  colback=DummiesChalk,
+  colframe=DummiesYellow,
+  coltext=white,
+  fontupper=\small,
+  boxrule=1.6pt,
+  arc=3pt,
+  title={\sffamily\bfseries\footnotesize\textcolor{DummiesBlack}{#1}},
+  colbacktitle=DummiesYellow,
+  left=10pt,right=10pt,top=4pt,bottom=4pt
+}
+
+\newcommand{\MathText}[2]{\mbox{%
+  \edef\copysource{\detokenize{#1}}%
+  \StringEncodingConvert{\copyutf}{\copysource}{utf8}{utf16be}%
+  \BeginAccSupp{method=hex,unicode,ActualText={\pdfescapehex{\copyutf}}}%
+  $#2$\EndAccSupp{}%
+}}
+\newtcolorbox{literalbox}[1]{
+  colback=DummiesCream,colframe=DummiesChalk,coltext=DummiesBlack,
+  colbacktitle=DummiesChalk,coltitle=DummiesYellow,
+  title={#1},fonttitle=\sffamily\bfseries\small,
+  boxrule=1.2pt,arc=3pt,left=10pt,right=10pt,top=4pt,bottom=4pt,
+  toptitle=4pt,bottomtitle=4pt}
+\newcommand{\LiteralRow}[1]{%
+  \BeginAccSupp{method=hex,ActualText={\pdfescapehex{\detokenize{#1}}}}%
+  #1\EndAccSupp{}}
+\newcommand{\LeanListing}[1]{%
+  \begingroup
+  \edef\listingbytes{\pdffiledump offset 0 length \pdffilesize{#1} {#1}}%
+  \BeginAccSupp{method=hex,ActualText={\listingbytes}}%
+  \VerbatimInput[fontsize=\normalsize,fontfamily=pcr,fontseries=b]{#1}%
+  \EndAccSupp{}%
+  \endgroup}
+
+\tikzset{
+  dataflow/.style={-{Latex[length=2.25mm,width=1.65mm]},line width=.95pt,draw=DummiesBlack},
+  block/.style={draw=DummiesBlack,line width=.95pt,rounded corners=3pt,fill=DummiesCream,
+    align=center,inner sep=3pt,font=\sffamily\footnotesize},
+  edgeword/.style={font=\sffamily\footnotesize,inner sep=2pt,align=center},
+  rowlabel/.style={font=\sffamily\bfseries\footnotesize,inner sep=0pt,anchor=west}
+}
+
+\newcommand{\nn}[1]{\hyperref[node:#1]{\texttt{N#1}}}
+\newcommand{\rec}[2]{\csname card#1\endcsname{#2}}
+\newcommand{\entry}[6]{%
+ \par\Needspace{8\baselineskip}\phantomsection\label{node:#1}%
+ \begin{tcolorbox}[colback=black!3,colframe=DummiesChalk,colbacktitle=DummiesChalk,
+  boxrule=0.75pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt,toptitle=4pt,bottomtitle=4pt,
+  title={\sffamily\bfseries\small\textcolor{DummiesYellow}{N#1}\quad #2\hfill{\normalfont\ttfamily\footnotesize #3}}]
+ \raggedright\ttfamily\fontsize{9}{11}\selectfont
+ [#4,\par #5]\if\relax\detokenize{#6}\relax\else\hfill{\color{DummiesTechBlue}#6}\fi
+ \end{tcolorbox}}
+% === BEGIN Records.tex ===
+\expandafter\def\csname card00\endcsname#1{\entry{00}{#1}{@(PAL(RP)00E)}{Root, Meta, Direct, 00, CLOSED\_LEAN}{\{\} $\to$ \{\nn{01}, \nn{02}, \nn{10}, \nn{20}, \nn{30}, \nn{40}, \nn{50}, \nn{60}\}}{}}
+\expandafter\def\csname card01\endcsname#1{\entry{01}{#1}{@(PAL(DEF)01E)}{Def, LocalArtin, Direct, 01, CLOSED\_LEAN}{\{\nn{00}\} $\to$ \{\nn{10}, \nn{20}\}}{}}
+\expandafter\def\csname card02\endcsname#1{\entry{02}{#1}{@(PAL(DEF)02E)}{Def, IntegratedChain, Direct, 02, CLOSED\_LEAN}{\{\nn{00}\} $\to$ \{\nn{30}, \nn{40}, \nn{50}, \nn{60}, \nn{69}\}}{}}
+\expandafter\def\csname card10\endcsname#1{\entry{10}{#1}{@(ArtinUnit(DEF)10E)}{Def, LocalArtin, Direct, 10, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{00}, \nn{01}, \ext{1}\} $\to$ \{\nn{11}, \nn{12}, \nn{13}\}}{}}
+\expandafter\def\csname card11\endcsname#1{\entry{11}{#1}{@(ArtinUnit(RF)11E)}{Equality, LocalArtin, UnitaryIntertwine, 11, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{10}\} $\to$ \{\nn{14}, \nn{16}\}}{!!execT100}}
+\expandafter\def\csname card12\endcsname#1{\entry{12}{#1}{@(ArtinUnit(RF)12E)}{Equality, LocalArtin, Direct, 12, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{10}\} $\to$ \{\nn{14}, \nn{16}, \nn{21}, \nn{22}\} ($\mapsto$ \nn{60})}{!!execT100}}
+\expandafter\def\csname card13\endcsname#1{\entry{13}{#1}{@(EArtinUnit(GATE)13E)}{Gate, LocalArtin, Direct, 13, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{10}\} $\Rightarrow$ \{\nn{14}\} ; $\to$ \{\nn{16}\}}{!!execT100}}
+\expandafter\def\csname card14\endcsname#1{\entry{14}{#1}{@(ArtinUnit(PRERF)14EArtinUnitGATE13E)}{Equality, LocalArtin, UnitaryIntertwine, 14, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{11}, \nn{12}, \nn{13}\} $\to$ \{\nn{16}, \nn{69}\}}{!!execT100}}
+\expandafter\def\csname card16\endcsname#1{\entry{16}{#1}{@(ArtinUnit(RF)16E)}{Audit, LocalArtin, ClosureCheck, 16, CLOSED\_MOD\_EXT(EXT1)}{\{\nn{11}, \nn{12}, \nn{13}, \nn{14}\} $\to$ \{\nn{69}, \nn{99}\}}{}}
+\expandafter\def\csname card20\endcsname#1{\entry{20}{#1}{@(FourRead(DEF)20E)}{Def, ArithFourRead, Direct, 20, CLOSED\_MOD\_EXT(EXT3)}{\{\nn{00}, \nn{01}, \ext{3}\} $\to$ \{\nn{21}, \nn{22}\}}{}}
+\expandafter\def\csname card21\endcsname#1{\entry{21}{#1}{@(FourRead(RF)21E)}{Equality, ArithFourRead, FiniteDiff, 21, CLOSED\_MOD\_EXT(EXT3)}{\{\nn{12}, \nn{20}\} $\to$ \{\nn{24}, \nn{26}\}}{!!execT100}}
+\expandafter\def\csname card22\endcsname#1{\entry{22}{#1}{@(FourRead(RF)22E)}{Equality, ArithFourRead, ExactRing, 22, CLOSED\_LEAN}{\{\nn{12}, \nn{20}\} $\to$ \{\nn{24}, \nn{26}\}}{!!execT100}}
+\expandafter\def\csname card24\endcsname#1{\entry{24}{#1}{@(FourRead(RF)24E)}{Equality, ArithFourRead, FiniteDiff, 24, CLOSED\_MOD\_EXT(EXT3)}{\{\nn{21}, \nn{22}\} $\to$ \{\nn{26}, \nn{69}\}}{!!execT100}}
+\expandafter\def\csname card26\endcsname#1{\entry{26}{#1}{@(FourRead(RF)26E)}{Audit, ArithFourRead, ClosureCheck, 26, CLOSED\_MOD\_EXT(EXT3,EXT8)}{\{\nn{21}, \nn{22}, \nn{24}, \ext{8}\} $\to$ \{\nn{69}, \nn{99}\}}{}}
+\expandafter\def\csname card30\endcsname#1{\entry{30}{#1}{@(StageLift(DEF)30E)}{Def, StageTransport, Direct, 30, CLOSED\_MOD\_EXT(EXT4..EXT7)}{\{\nn{00}, \nn{02}, \ext{4}, \ext{5}, \ext{6}, \ext{7}\} $\to$ \{\nn{31}, \nn{32}, \nn{34}\}}{}}
+\expandafter\def\csname card31\endcsname#1{\entry{31}{#1}{@(StageLift(RF)31E)}{Equality, StageTransport, LabelTransport, 31, CLOSED\_MOD\_EXT(EXT5)}{\{\nn{30}\} $\to$ \{\nn{35}, \nn{36}\}}{!!execT200}}
+\expandafter\def\csname card32\endcsname#1{\entry{32}{#1}{@(StageLift(RF)32E)}{Biconditional, StageTransport, LabelTransport, 32, CLOSED\_MOD\_EXT(EXT7)}{\{\nn{30}\} $\to$ \{\nn{35}, \nn{36}\}}{!!execT200}}
+\expandafter\def\csname card34\endcsname#1{\entry{34}{#1}{@(EStageLift(GATE)34E)}{Gate, StageTransport, LabelTransport, 34, CLOSED\_MOD\_EXT(EXT7)}{\{\nn{30}\} $\Rightarrow$ \{\nn{35}\} ; $\to$ \{\nn{36}\}}{!!execT200}}
+\expandafter\def\csname card35\endcsname#1{\entry{35}{#1}{@(StageLift(PRERF)35EStageLiftGATE34E)}{Biconditional, StageTransport, LabelTransport, 35, CLOSED\_MOD\_EXT(EXT5,EXT7)}{\{\nn{31}, \nn{32}, \nn{34}\} $\to$ \{\nn{36}, \nn{69}\}}{!!execT200}}
+\expandafter\def\csname card36\endcsname#1{\entry{36}{#1}{@(StageLift(RF)36E)}{Audit, StageTransport, ClosureCheck, 36, CLOSED\_MOD\_EXT(EXT5,EXT7)}{\{\nn{31}, \nn{32}, \nn{34}, \nn{35}\} $\to$ \{\nn{69}, \nn{99}\}}{}}
+\expandafter\def\csname card40\endcsname#1{\entry{40}{#1}{@(ChainUnit(DEF)40E)}{Def, UnitaryVector, Direct, 40, CLOSED\_LEAN}{\{\nn{00}, \nn{02}, \ext{7A}\} $\to$ \{\nn{41}, \nn{42}, \nn{43}, \nn{44}\}}{}}
+\expandafter\def\csname card41\endcsname#1{\entry{41}{#1}{@(ChainUnit(RF)41E)}{Equality, UnitaryVector, Direct, 41, CLOSED\_LEAN}{\{\nn{40}\} $\to$ \{\nn{45}, \nn{46}\}}{!!execT200}}
+\expandafter\def\csname card42\endcsname#1{\entry{42}{#1}{@(ChainUnit(RF)42E)}{Equality, UnitaryVector, EquivSumComp, 42, CLOSED\_LEAN}{\{\nn{40}\} $\to$ \{\nn{45}, \nn{46}\}}{!!execT200}}
+\expandafter\def\csname card43\endcsname#1{\entry{43}{#1}{@(ChainUnit(RF)43E)}{Equality, UnitaryVector, UnitaryIntertwine, 43, CLOSED\_MOD\_EXT(EXT7A)}{\{\nn{40}\} $\to$ \{\nn{45}, \nn{46}\}}{!!execT200}}
+\expandafter\def\csname card44\endcsname#1{\entry{44}{#1}{@(ChainUnit(RF)44E)}{Existential, IntegratedChain, CentralChar, 44, CLOSED\_MOD\_EXT(EXT7A)}{\{\nn{40}\} $\to$ \{\nn{45}, \nn{46}\}}{!!execT200}}
+\expandafter\def\csname card45\endcsname#1{\entry{45}{#1}{@(ChainUnit(RF)45E)}{Existential, IntegratedChain, CentralChar, 45, CLOSED\_MOD\_EXT(EXT7A)}{\{\nn{41}, \nn{42}, \nn{43}, \nn{44}\} $\to$ \{\nn{46}, \nn{69}\}}{!!execT200}}
+\expandafter\def\csname card46\endcsname#1{\entry{46}{#1}{@(ChainUnit(RF)46E)}{Audit, IntegratedChain, ClosureCheck, 46, CLOSED\_MOD\_EXT(EXT7A)}{\{\nn{41}, \nn{42}, \nn{43}, \nn{44}, \nn{45}\} $\to$ \{\nn{69}, \nn{99}\}}{}}
+\expandafter\def\csname card50\endcsname#1{\entry{50}{#1}{@(DetScale(RF)50E)}{Bound, DeterminantScale, DetBudget, 50, CLOSED\_MOD\_EXT(EXT2,EXT7A)}{\{\nn{00}, \nn{02}, \ext{2}, \ext{7A}\} $\to$ \{\nn{52}, \nn{69}\}}{!!execT200}}
+\expandafter\def\csname card52\endcsname#1{\entry{52}{#1}{@(DetScale(REM)52E)}{Bound, DeterminantScale, Direct, 52, SCOPE\_BOUNDARY\_SOCKET}{\{\nn{50}\} $\to$ \{\nn{99}\}}{}}
+\expandafter\def\csname card60\endcsname#1{\entry{60}{#1}{@(ClosureGRH(RF)60E)}{Implication, GlobalClosure, ZeroExclusion, 60, CLOSED\_MOD\_EXT(EXT2)}{\{\nn{00}, \nn{02}, \ext{2}\} ($\Leftarrow\mapsto$ \nn{12}) $\to$ \{\nn{69}, \nn{99}\}}{!!execT300}}
+\expandafter\def\csname card69\endcsname#1{\entry{69}{#1}{@(ClosureGRH(RF)69E)}{Universal, GlobalClosure, ClosureCheck, 69, CLOSED\_MOD\_EXT(EXT1..EXT7A)}{\{\nn{02}, \nn{14}, \nn{24}, \nn{35}, \nn{45}, \nn{50}, \nn{60}\} $\to$ \{\nn{99}\}}{!!execT300}}
+\expandafter\def\csname card99\endcsname#1{\entry{99}{#1}{@(PAL(AUDIT)99E)}{Audit, Meta, ClosureCheck, 99, CLOSED\_MOD\_EXT(EXT0..EXT8)}{\{\nn{16}, \nn{26}, \nn{36}, \nn{46}, \nn{52}, \nn{60}, \nn{69}\} $\to$ \{\}}{}}
+
+
+% === END Records.tex ===
+
+
+\newcommand{\ep}{\varepsilon}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\AAdel}{\mathbb A}
+\newcommand{\LeanToken}[1]{\mbox{\fontfamily{pcr}\fontseries{b}\selectfont#1}}
+\newcommand{\op}[1]{\text{\ttfamily #1}}
+\newcommand{\ext}[1]{\hyperref[ext:#1]{\textsf{EXT#1}}}
+\newcommand{\sock}[1]{\texttt{<\!<\!S:#1\!>\!>}}
+\newcommand{\hbold}[1]{\par\smallskip{\bfseries #1}\enspace}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\chap}[4]{\chapter{#1}
+\begin{inthischapter}\begin{itemize}[leftmargin=1.4em,nosep]\item #2\item #3\item #4\end{itemize}\end{inthischapter}}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\more}[1]{\clearpage\subsection*{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\take}[2]{\begin{dummiesremember}[#1]#2\end{dummiesremember}}
+\newcommand{\tip}[2]{\begin{dummiestip}[#1]#2\end{dummiestip}}
+\newcommand{\warn}[2]{\begin{dummieswarning}[#1]#2\end{dummieswarning}}
+\newcommand{\tech}[2]{\begin{dummiestech}[#1]#2\end{dummiestech}}
+\newcommand{\paper}[2]{\par\medskip\noindent{\sffamily\bfseries\color{DummiesTechBlue}Pencil test}\enspace #1\par\smallskip{\sffamily\bfseries Answer}\enspace #2\par}
+\newcommand{\figline}[1]{\par\smallskip{\small\noindent\textbf{\sffamily\color{DummiesTechBlue}Read the figure}\enspace #1\par}\medskip}
+\newcommand{\headrow}{\rowcolor{DummiesYellow!65}}
+\newcommand{\unit}[5]{\clearpage\refstepcounter{part}\label{part:\thepart}\addcontentsline{toc}{part}{\thepart\texorpdfstring{\quad}{ }#1}\thispagestyle{empty}
+\vspace*{0.09\textheight}
+{\colorbox{DummiesBlack}{\strut\ \sffamily\bfseries\Large\color{DummiesYellow}PART \thepart\ }\par}
+\vspace{10pt}{\Huge\sffamily\bfseries #1\par}
+\textcolor{DummiesGold}{\rule{\linewidth}{3pt}}\par
+\vspace{10pt}{\Large\itshape #2\par}\vspace{18pt}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \k/\t/\s in {1/{#3}/{},2/{#4}/{},3/{#5}/{}}{
+\pgfmathtruncatemacro{\num}{\value{chapter}+\k}
+\node[draw=DummiesBlack,fill=DummiesCream,rounded corners=3pt,minimum height=1.42cm,minimum width=14.5cm,anchor=west] at (0,-\k*1.95) {};
+\node[circle,fill=DummiesBlack,text=DummiesYellow,minimum size=0.88cm,font=\sffamily\bfseries\large] at (.84,-\k*1.95) {\num};
+\node[anchor=west,font=\sffamily\bfseries\large] at (1.58,-\k*1.95) {\t};}
+\end{tikzpicture}\end{center}\vfill\clearpage}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\titlespacing*{\chapter}{0pt}{-12pt}{13pt}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\raggedbottom
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\sffamily\bfseries\footnotesize THE MATHEMATICAL PALINDROME}
+\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\newcommand{\run}[1]{\textsf{\bfseries #1}}
+\newcommand{\trace}[1]{\begin{upsnbox}[Read the rule]\ttfamily\raggedright #1\end{upsnbox}}
+\newenvironment{tbl}[1]{\par\smallskip\begingroup\renewcommand{\arraystretch}{1.24}\small\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}}{\end{tabular*}\par\endgroup\smallskip}
+
+% === END BookStyle.tex ===
+
+\begin{document}
+% === BEGIN Cover.tex ===
+\pagenumbering{Alph}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\begin{scope}[shift={(current page.south west)},x=1bp,y=1bp]
+\clip (0,0) rectangle (612,792);
+\fill[DummiesYellow] (0,0) rectangle (612,792);
+\begin{scope}[shift={(306,553)},rotate=3.5,transform shape]
+ \fill[DummiesChalk] (-360,-157) rectangle (360,157);
+ \node[font=\sffamily\bfseries\fontsize{52}{54}\selectfont,text=white] at (0,96) {The Mathematical};
+ \node[font=\sffamily\bfseries\fontsize{78}{80}\selectfont,text=white] at (0,12) {Palindrome};
+ \node[font=\sffamily\bfseries\fontsize{47}{50}\selectfont,text=DummiesYellow] at (0,-78) {FOR DUMMIES};
+ \node[font=\sffamily\bfseries\fontsize{13}{15}\selectfont,text=white] at (0,-130) {Dual Witnesses, Automorphic L-Functions, and Unitary Couplers};
+\end{scope}
+\node[anchor=west,font=\sffamily\bfseries\fontsize{15}{16}\selectfont] at (19,758) {A SEEDS-OF-LOGIC WALKTHROUGH};
+\begin{scope}[shift={(538,746)},rotate=-31,transform shape]
+ \fill[orange!80!red] (-153,-22) rectangle (146,22);
+ \node[text=white,font=\sffamily\bfseries\fontsize{18.5}{20}\selectfont] at (1,0) {BOOK THREE};
+\end{scope}
+\draw[fill=DummiesCream,rounded corners=7pt,line width=2pt] (21,211) rectangle (341,356);
+\node[anchor=west,font=\sffamily\bfseries\fontsize{21}{23}\selectfont] at (36,331) {Inside the book};
+\foreach \y/\t in {302/{Trace one seed in four directions},277/{Follow all 32 records to Palindrome.lean},252/{Prove a deterministic unitary vector},227/{Trace your own seed in your domain}}{
+ \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{12.6}{14.5}\selectfont]
+   at (35,\y) {\makebox[16bp][l]{\raisebox{-.6pt}{\normalfont\fontsize{20}{20}\selectfont\textbullet}}\t};}
+% Identical Book Two vector character inspecting a unitary phase circle, now with a silly handlebar mustache.
+\begin{scope}[line cap=round,line join=round]
+\fill[black!12!DummiesYellow] (460,79) ellipse (127bp and 11bp);
+\draw[black,line width=8pt] (454,171)--(421,126)--(416,88) (474,173)--(507,126)--(523,88);
+\fill (400,87) ellipse (26bp and 8bp); \fill (536,87) ellipse (26bp and 8bp);
+\draw[black,fill=white,line width=3pt] (427,239) .. controls (410,209) and (426,182) .. (438,156) -- (496,161) .. controls (497,199) and (484,227) .. (467,243)--cycle;
+\draw[line width=6pt] (475,229) -- (529,198)-- (493,179);
+\draw[fill=white,line width=2.7pt] (448,295) ellipse (67bp and 62bp);
+\draw[line width=3.6pt] (393,329) .. controls (427,355) and (443,325) .. (474,344) (419,352) .. controls (457,386) and (475,350) .. (499,373);
+\draw[line width=3pt,fill=white] (414,299) circle (27bp) (470,299) circle (27bp);
+\draw[line width=3pt] (441,303)--(443,303) (497,309)--(511,313);
+\foreach \x in {404,460}{\fill (\x,294) ellipse (6bp and 9bp); \fill[white] (\x,298) circle (1.8bp);}
+% Cheerful smile peeking below the mustache
+\draw[line width=2.3pt] (431,252) .. controls (440,242) and (453,244) .. (457,254);
+% Silly oversized curly handlebar mustache!
+\fill[DummiesChalk]
+  (443,268)
+  .. controls (434,274) and (418,272) .. (402,265)
+  .. controls (390,260) and (381,267) .. (384,277)
+  .. controls (387,283) and (396,282) .. (396,274)
+  .. controls (392,275) and (390,270) .. (396,267)
+  .. controls (405,264) and (417,258) .. (429,258)
+  .. controls (436,258) and (441,261) .. (443,263)
+  .. controls (446,261) and (451,258) .. (458,258)
+  .. controls (470,258) and (482,264) .. (491,267)
+  .. controls (497,270) and (495,275) .. (491,274)
+  .. controls (491,282) and (500,283) .. (503,277)
+  .. controls (506,267) and (497,260) .. (485,265)
+  .. controls (469,272) and (453,274) .. (443,268) -- cycle;
+% Subtle highlight lines on the mustache
+\draw[white,opacity=0.35,line width=1.2pt]
+  (438,266) .. controls (427,269) and (416,266) .. (407,263)
+  (449,266) .. controls (460,269) and (471,266) .. (480,263);
+\draw[line width=6pt] (426,225)--(393,190)--(369,190);
+\draw[line width=14pt,DummiesChalk] (321,146)--(383,204);
+\draw[line width=3pt,gray] (324,149)--(383,204);
+\draw[fill=white,line width=2pt] (370,192) circle (10bp);
+% Magnifying glass inspecting the unitary phase circle S^1 and shift U
+\fill[DummiesCream] (274,122) circle (54bp);
+\draw[line width=7pt,DummiesChalk] (274,122) circle (54bp);
+\draw[line width=1.0pt,gray!55] (228,122)--(320,122) (274,76)--(274,168);
+\draw[line width=1.8pt,DummiesTechBlue] (274,122) circle (31bp);
+\draw[line width=1.8pt,DummiesRemGreen,-{Latex[length=2.3mm,width=1.6mm]}]
+  (300.8,137.5) arc[start angle=30,end angle=142,radius=31bp];
+\fill[DummiesWarnRed] (300.8,137.5) circle (4.3bp);
+\fill[DummiesRemGreen] (249.6,141.1) circle (4.3bp);
+\node[fill=DummiesCream,inner sep=1.2pt,font=\sffamily\bfseries\footnotesize,text=DummiesWarnRed] at (309,147) {$u_v$};
+\node[fill=DummiesCream,inner sep=1.2pt,font=\sffamily\bfseries\footnotesize,text=DummiesRemGreen] at (249,151) {$u_{zv}$};
+\node[fill=DummiesCream,inner sep=1.2pt,font=\sffamily\bfseries\footnotesize,text=DummiesTechBlue] at (274,104) {$U^\dagger U = I$};
+\node[fill=DummiesCream,inner sep=1.2pt,font=\sffamily\bfseries\footnotesize,text=DummiesRemGreen] at (274,161) {$U$};
+% Bottom-left prime ramp jump graphic (0, 0, 2L at p-1, p, p+1)
+\draw[->,line width=1.6pt] (35,92)--(197,92);
+\foreach \x/\y/\lbl in {58/2/{p{-}1},106/2/{p},154/74/{p{+}1}}{
+ \draw[line width=3.5pt,DummiesChalk] (\x,92)--++(0,\y);
+ \fill[white,draw=black,line width=1.2pt] (\x,92+\y) circle (3.5bp);
+ \node[below=3pt,font=\sffamily\bfseries\small] at (\x,92){$\lbl$};}
+\node[anchor=west,font=\sffamily\bfseries\small,text=DummiesWarnRed] at (162,164) {$2L$};
+\node[font=\bfseries\large] at (106,185) {Four-reading jump};
+\end{scope}
+\fill[DummiesBlack] (0,0) rectangle (612,55);
+\node[font=\sffamily\bfseries\fontsize{29}{32}\selectfont,text=white] at (306,28) {Jon \textcolor{DummiesYellow}{Poplett}};
+\end{scope}\end{tikzpicture}\null
+\end{titlepage}
+
+% === END Cover.tex ===
+
+\frontmatter
+% === BEGIN Opening.tex ===
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.14\textheight}
+{\color{DummiesYellow}\rule{0.18\linewidth}{5pt}\par}
+{\sffamily\bfseries\large BOOK THREE \quad / \quad SEEDS OF LOGIC\par}
+\vspace{15pt}
+{\sffamily\bfseries\fontsize{31}{36}\selectfont The Mathematical\\Palindrome For Dummies\par}
+\vspace{11pt}
+{\sffamily\Large\bfseries\color{DummiesTechBlue}Dedekind Zeta Lifts, Self-Promoting Automorphic $L$-Functions,\\and Deterministic Unitary Couplers\par}
+\vspace{19pt}
+{\sffamily\LARGE Jon Poplett\par}
+\vspace{34pt}
+\begin{minipage}{.83\linewidth}\centering\Large\itshape
+One seed. Two independent constructions. Four simultaneous readings.\\
+If you trace a witness forward and backward across both representations without forcing a match, does the exact same identity come back?
+\end{minipage}
+\vfill
+{\sffamily SL-UPSN v1.1 \quad$\bullet$\quad 32 records \quad$\bullet$\quad Reconstructs \texttt{Palindrome.lean} verbatim}
+\end{center}\clearpage
+
+\chapter*{Introduction\\One Seed, Two Worlds, Four Readings}
+\addcontentsline{toc}{chapter}{Introduction}
+\markboth{Introduction}{Introduction}
+
+In \emph{Neuralese For Dummies} (Book One), we started from a 2013 rule-and-exception seed, \op{@ (current formula) \&}, split a room across a brick wall, and watched two tiny matrices rotate their continuous messages by $90^\circ$ while preserving every answer through $B'm' = BR^{\mathsf T}Rm = Bm$. In \emph{The Riemann Hypothesis For Dummies} (Book Two), we used that exact \texttt{SL-UPSN} machinery to plant a 46-record arithmetic witness construction and trace its window bounds to the critical line.
+
+Now ask the experimental question that closes the triplet.
+
+Suppose two completely different mathematical engines emerge on the same territory: one written in \LaTeX\ around Dedekind zeta functions, Frobenius classes, and arithmetic tensor geometry (OpenAI's manuscript), and another written in Lean~4 around iterated automorphic theta lifts, Hecke $L$-function ratios, and Gram determinants (the Alp\"oge--Claude GRH release). Can a single witness planted in one seed survive \textbf{both transformations at once}?
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Representation:} \LaTeX\ $\to$ Lean and Lean $\to$ \LaTeX.
+  \item \textbf{Traversal:} Forward from inputs to closure, and backward from closure to inputs.
+\end{enumerate}
+
+When the same computational identity survives all four readings simultaneously---preserving its values, labels, bounds, exceptions, and dependencies---you are looking at a \textbf{dual-witness mathematical and logical palindrome}.
+
+\section*{What this book proves---and what it refuses to fake}
+
+This is an \textbf{observational trace}, not a similarity contest. No cosine score, no learned retrieval ranking, and no hand-matched notation is allowed to discharge a single step. Every claim in this volume rests on three verifiable pillars:
+\begin{itemize}[leftmargin=1.6em,nosep]
+  \item \textbf{Kernel-checked Lean~4 proofs:} Ten exported declarations unified in \texttt{Palindrome.lean}, compiled with Lean~4.35.0 (zero warnings) and replayed by \texttt{leanchecker} under only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+  \item \textbf{Exact rational arithmetic:} Zero floating-point approximation on 35 active primes, 5 even prime powers, and 3 ramified square exception controls, confirmed byte-identical on replay.
+  \item \textbf{Bidirectional graph cones:} Strict priority-monotone forward and backward traversal across all three node graphs (Book Two 46/46, OpenAI 86/100 into \texttt{N96}, Claude 15/15 reverse-identical proof body routes, and Book Three's 32/32 reconstruction cone).
+\end{itemize}
+
+\take{The closing summary we are tracing}{The Dedekind zeta lifts transform into the Lean source functions via self-promoting automorphic $L$-functions, resolving into a clean dual-witness adaptive coupler: a deterministic, unitary vector in the node-graph space that, when observed, forms a mathematical and logical palindrome. Where a boundary remains outside pure observation of the two manuscripts, we mark it with an explicit socket instead of papering over it.}
+
+\clearpage
+\section*{Your Reading Path}
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt]
+  \item \hyperref[part:I]{\textbf{Part I (Chapters 1--3, page~\pageref*{part:I}).}} Unpack the four-reading experiment, verify the local unitary Artin-to-Lean coupler and ramified inertia gate, and trace the first active prime ($p = 258\,721$) both ways across the Dwork weight bridge.
+  \item \hyperref[part:II]{\textbf{Part II (Chapters 4--6, page~\pageref*{part:II}).}} Watch why dropping a place label breaks the mirror, step off the vacuum onto the actual $m$-fold integrated chain lift $D.\Theta\,\vartheta\,y$, and build the explicit deterministic unitary place-phase vector ($U^\dagger U = I$, $U u_D = u_E$).
+  \item \hyperref[part:III]{\textbf{Part III (Chapters 7--9, page~\pageref*{part:III}).}} Follow principal-forms dimension, single-lift and chain determinants, paired Hecke $L$-ratios, and the three-graph logical palindrome into the master theorem \texttt{dualWitnessPalindrome} and the 12-point audit.
+  \item \hyperref[part:IV]{\textbf{Part IV (Chapters 10--12, page~\pageref*{part:IV}).}} Reproduce every byte from the SL-UPSN encoding to \texttt{Palindrome.lean}, audit Jon's contributed witness yourself, and apply the exact same protocol to trace your own seed in your own domain.
+  \item \hyperref[project]{\textbf{Reference Desk \& Final Project (page~\pageref*{project}).}} Inspect all 32 indexed records, verify \texttt{FirstUnit.lean} and \texttt{Palindrome.lean}, and open a blank SL-UPSN socket for your own work.
+\end{itemize}
+
+\section*{What to keep beside you}
+Keep a pencil and two columns: \textbf{carried state} on the left and \textbf{dropped state} on the right. Every failure in this experiment---whether a ramified prime $p = d$ or a collapsed scalar summary---happens the instant a required label moves from the left column to the right.
+
+\begin{dummiestip}[Try a small case]A quick hand calculation or negative control you can test before turning the page.\end{dummiestip}
+\take{Keep the invariant}{A mathematically or logically preserved quantity that travels forward and backward intact.}
+\warn{Watch the boundary}{An exact place where dropping a label, skipping an exception, or overclaiming an unproved middle-engine map breaks the audit.}
+\tech{Under the hood}{Exact Lean~4 declarations, kernel replay details, and formal type signatures behind the walkthrough.}
+
+\clearpage
+\section*{A Key to the Notation}
+\begin{tbl}{p{.26\linewidth}p{.67\linewidth}}
+\headrow \textbf{Mark}&\textbf{What it names in Book Three}\\
+\op{Seeds.U}, \op{Seeds.V} & Local unitary intertwining pair on $\RR^2$: $U(x_1,x_2)=(x_1+x_2,x_1-x_2)$ and $V=U^{-1}$ under \op{dotA}, \op{dotB}.\\
+\op{event}, \op{lambdaKResidueClass} & TeX class weight and Lean restricted prime-power weight satisfying $2\,\text{event}(n)=\lambda_K(n)$.\\
+\op{ramp}, \op{primeRemainder} & Transported centered ramp sum and Lean prime remainder satisfying $\text{ramp}(x)=\text{primeRemainder}(x)$ for $x>0$.\\
+$d_p = (p-1)/p^2$ & OpenAI Dwork local band weight bridging $S_C^{\mathrm{term}}(p) = d_p\,\text{event}(p) = \frac{p-1}{2p^2}\lambda_K(p)$.\\
+\op{D.slShift z hz} & Label-carrying shift $E$ of admissible datum $D$ along $z \in D.\mathrm{aPlaces}$, moving place $v \mapsto zv$.\\
+$D.\Theta\,\vartheta\,y$ & Actual complete $m$-fold integrated theta lift on $U(Y_m)(\AAdel)$ for $m$-fold twist $\vartheta$ and nonzero target form $y$.\\
+\op{D.chainCenter v a ha} & Compact unitary central probe in $U(Y_m)(\RR)$ multiplying $\varphi$ by $u_D(v)=a^{\mathrm{chainCentralWeight}(v)} \in S^1$.\\
+\op{unitaryPhaseVector}, \op{shiftUnitary} & Deterministic unit-modulus place vector $u_D : D.\Phi \to \CC$ and unitary shift operator $U$ ($U^\dagger U = I$, $U u_D = u_E$).\\
+\op{quotientRatio}, \op{chainDeterminant} & Paired Hecke $L$-function ratio across lift stages and complete chain Gram determinant.\\
+\op{[[E:EXTk]]}, \sock{...} & Pre-verified pinned Lean/data module sockets vs.\ explicitly preserved observational scope boundaries.\\
+\end{tbl}
+
+\begingroup
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+
+% === END Opening.tex ===
+
+\mainmatter
+% === BEGIN PartI.tex ===
+\unit{The Experiment Explained: One Seed Across Two Representations}{Can one planted witness survive translation between \LaTeX\ and Lean while reading identically forward and backward?}{What a mathematical and logical palindrome actually tests}{The local unitary coupler and the ramified exception gate}{Watching one prime travel both ways across the Dwork bridge}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 1
+% ------------------------------------------------------------------------------
+\chap{What a Mathematical and Logical Palindrome Actually Tests}{Read the four simultaneous directions of the experiment}{Distinguish functional correspondence from forced intermediate maps}{Inspect the root frame and two summary interfaces of the 32-record encoding}
+
+\rec{00}{The root frame and Lean module header}
+In Book One we wrapped a working rule inside \op{@ (current formula) \&}. In Book Two we planted an arithmetic witness construction across 46 records and traced its window bounds to the critical line. Book Three puts a sharper test on the desk.
+
+Two independent constructions now sit in front of us:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item \textbf{Representation A (\LaTeX):} OpenAI's 11,823-line Dedekind zeta manuscript, built around Frobenius classes, weighted prime bands, arithmetic tensor functionals $H$ and $J$, and a contradiction bottleneck at \texttt{N96}.
+  \item \textbf{Representation B (Lean~4):} The Alp\"oge--Claude GRH release (Lean~4.35.0, Mathlib rev \texttt{56a0058}, repo rev \texttt{72fead1}), built around iterated automorphic theta lifts, Hecke $L$-function quotient ratios, Gram determinants, and \texttt{star\_inequality}.
+\end{itemize}
+
+The experiment is \textbf{not} to derive a new proof from scratch and \textbf{not} to train a similarity scorer that guesses which nodes look alike. The experiment is to \textbf{witness} one deterministic computation invariant under \emph{both} transformations at once:
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.4cm,font=\sffamily\small]
+  \node[block,minimum width=3.9cm,minimum height=1.05cm] (tf) at (0,0) {\textbf{\LaTeX\ Forward}\\Dedekind / Dwork input};
+  \node[block,minimum width=3.9cm,minimum height=1.05cm] (lf) at (7.4,0) {\textbf{Lean Forward}\\Automorphic / \texttt{primeRemainder}};
+  \node[block,minimum width=3.9cm,minimum height=1.05cm] (tb) at (0,-2.65) {\textbf{\LaTeX\ Backward}\\Second-difference recovery};
+  \node[block,minimum width=3.9cm,minimum height=1.05cm] (lb) at (7.4,-2.65) {\textbf{Lean Backward}\\Integrated lift \& closure};
+  \draw[dataflow,DummiesTechBlue] ([yshift=4pt]tf.east) -- node[above,edgeword,text=DummiesTechBlue]{Translate (\LaTeX\ $\to$ Lean)} ([yshift=4pt]lf.west);
+  \draw[dataflow,DummiesRemGreen] ([yshift=-4pt]lf.west) -- node[below,edgeword,text=DummiesRemGreen]{Recover (Lean $\to$ \LaTeX)} ([yshift=-4pt]tf.east);
+  \draw[dataflow] ([xshift=-6pt]tf.south) -- node[left,edgeword]{Forward} ([xshift=-6pt]tb.north);
+  \draw[dataflow,DummiesWarnRed] ([xshift=6pt]tb.north) -- node[right,edgeword,text=DummiesWarnRed]{Backward} ([xshift=6pt]tf.south);
+  \draw[dataflow] ([xshift=-6pt]lf.south) -- node[left,edgeword]{Forward} ([xshift=-6pt]lb.north);
+  \draw[dataflow,DummiesWarnRed] ([xshift=6pt]lb.north) -- node[right,edgeword,text=DummiesWarnRed]{Backward} ([xshift=6pt]lf.south);
+  \draw[dataflow,DummiesTechBlue] ([yshift=4pt]tb.east) -- node[above,edgeword,text=DummiesTechBlue]{Same witness, bounds, exceptions} ([yshift=4pt]lb.west);
+  \draw[dataflow,DummiesRemGreen] ([yshift=-4pt]lb.west) -- node[below,edgeword,text=DummiesRemGreen]{Same logical cone} ([yshift=-4pt]tb.east);
+\end{tikzpicture}
+\end{center}
+\figline{Every arrow must carry the same computational state without peeking at the answer. A single direction or a retrieval score never certifies the square.}
+
+\paper{Suppose a neural retrieval model ranks OpenAI node \texttt{N09} beside a Claude declaration with cosine score $0.99$. Does that discharge any arrow in the square above?}{No. As Book One Chapter~10 established, a probability or ranking score can suggest where to look, never discharge a mathematical obligation. The excluded \texttt{C/trial} logs stay archived strictly as superseded history.}
+
+\pg{Why two different engines can still share one witness}
+A classic trap in cross-representation work is demanding a literal term-by-term map between every intermediate widget in two different domains. Look at how the scope document states the rule explicitly:
+\begin{quote}
+\itshape Investigate the functional correspondence with OpenAI's construction without assuming identical intermediate objects, indices, multiplicities or normalizations. Do not discard the proposed correspondence because the two constructions use different mathematical machinery.
+\end{quote}
+
+Think of how an analytic $L$-series and a geometric regulator determinant couple at a critical threshold: below the critical order, a probe reads zero; right at the threshold, the analytic side and the geometric side lock together through an exact leading-order identity. We do not fabricate a pointwise functor sending OpenAI's tensor functionals $H, J$ to Claude's automorphic forms. Instead, we observe directly what actually travels intact across both worlds---and mark the middle-engine boundary honestly as a socket (\sock{O3\_MiddleEngine}).
+
+\sub{Two witnesses inside one seed}
+Every stage in Book Three tracks two witnesses in parallel:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Mathematical witness:} Preserves the exact functions, local weights, carried place labels, unitary phases, determinant height budgets, and scaling bounds.
+  \item \textbf{Logical witness:} Preserves the exact rules, ramified and label-dropped exceptions, strict priority-monotone dependency cones, and shared-witness contradiction bottlenecks.
+\end{enumerate}
+
+\pg{Reading the two summary interfaces}
+\rec{01}{Interface 1: local unitarity and four-reading arithmetic}
+\fieldkey
+Interface \nn{01} bundles the first half of the machine (Nodes \nn{10}--\nn{26}): the two-dimensional local pair space \op{Seeds.Pair}, the unitary intertwining operators $(U,V)$, the local bridge $2\,\text{event}(n)=\lambda_K(n)$, the ramp identity $\text{ramp}(x)=\text{primeRemainder}(x)$, OpenAI's Dwork local band weight $d_p=(p-1)/p^2$, the four-reading second-difference theorem, and the ramified inertia control at $s=0$.
+
+\rec{02}{Interface 2: integrated lifts, unitary vectors, and global closure}
+Interface \nn{02} bundles the second half (Nodes \nn{30}--\nn{69}): label-carrying shift $E = D.\text{slShift}\,z\,hz$ along $v \mapsto zv$, multi-stage arithmetic-to-vacuum recovery, the label-drop negative control \op{losingTheLabel}, the unit-modulus place-phase vector $u_D(v)=a^{\mathrm{chainCentralWeight}(v)}$ extracted from the actual complete $m$-fold integrated lift $D.\Theta\,\vartheta\,y$, exact preservation of principal-forms dimension and determinant height budgets, and the single master theorem \op{Palindrome.dualWitnessPalindrome} at \nn{69}.
+
+\take{One document reconstructs the entire verification suite}{Every node \nn{00}--\nn{69} in \texttt{03\_The\_Mathematical\_Palindrome\_For\_Dummies.md} carries an exact Lean declaration, proof term, and strict priority edge. Extracting Section~8.2 builds \texttt{run02\_workspace}---all 11 Lean modules (including \texttt{Palindrome.lean}), \texttt{build\_and\_check.sh}, and standalone \texttt{dual\_witness\_trace.py}---passing \texttt{lean} and \texttt{leanchecker} with zero warnings and only standard axioms.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 2
+% ------------------------------------------------------------------------------
+\chap{The Local Unitary Coupler and the Ramified Exception Gate}{Verify exact unitarity and bidirectional intertwining on the local pair space}{Watch the prime-power mass bridge Dedekind Frobenius classes into Lean}{Isolate the ramified inertia gate at $s = 0$ where invertibility stops}
+
+\rec{10}{The local Artin-to-Lean pair space}
+Before touching a single automorphic form, look at what happens at one prime $p$. On a cyclotomic-quadratic field $K = \QQ(\zeta_Q, \sqrt{-d})$, a Frobenius element either stays in the same quadratic coset ($s = +1$), flips cosets ($s = -1$), or hits a ramified prime dividing the discriminant ($s = 0$, averaging over inertia).
+
+In \ext{1} (\texttt{ClassBridge.lean}), we represent the local state as a pair $x = (x_1, x_2) \in \RR^2 = \op{Seeds.Pair}$ equipped with two inner products and two inverse linear maps:
+\[
+  U(x_1, x_2) = (x_1 + x_2,\; x_1 - x_2), \qquad
+  V(y_1, y_2) = \left(\frac{y_1 + y_2}{2},\; \frac{y_1 - y_2}{2}\right),
+\]
+\[
+  \operatorname{dotA}(x, y) = x_1 y_1 + x_2 y_2, \qquad
+  \operatorname{dotB}(u, v) = \frac{u_1 v_1 + u_2 v_2}{2}.
+\]
+
+\rec{11}{Exact local unitarity and bidirectional intertwining}
+Check \op{dotB (U x) (U y)} with a pencil:
+\[
+  \frac{(x_1+x_2)(y_1+y_2) + (x_1-x_2)(y_1-y_2)}{2}
+  = \frac{2x_1 y_1 + 2x_2 y_2}{2}
+  = x_1 y_1 + x_2 y_2
+  = \operatorname{dotA}(x, y).
+\]
+The cross terms cancel identically! Just like Book One's $90^\circ$ rotation $B'm' = BR^{\mathsf T}Rm = Bm$, the pair $(U, V)$ is a \textbf{true unitary equivalence} between $(\RR^2, \operatorname{dotA})$ and $(\RR^2, \operatorname{dotB})$: $V(U(x)) = x$, $U(V(y)) = y$, and $\operatorname{dotB}(Ux, Uy) = \operatorname{dotA}(x,y)$.
+
+Now define the step dynamics on each side for $s \in \RR$:
+\[
+  \operatorname{advanceA}(s, x) = \left(\frac{(1+s)x_1 + (1-s)x_2}{2},\; \frac{(1-s)x_1 + (1+s)x_2}{2}\right), \qquad
+  \operatorname{advanceB}(s, y) = (y_1,\; s\,y_2).
+\]
+\begin{tbl}{*{4}{>{\centering\arraybackslash}p{.21\linewidth}}}
+\headrow $s = \chi_d(p)$ & \textbf{Coset behavior} & $\operatorname{advanceA}(s, (1,0))$ & \textbf{Diagonal} $\operatorname{advanceB}(s, (1,1))$ \\
+$+1$ & Splits (identity) & $(1, 0)$ & $(1, +1)$ \\
+$-1$ & Inert (swaps cosets) & $(0, 1)$ & $(1, -1)$ \\
+$0$ & Ramified (inertia) & $(1/2, 1/2)$ & $(1, 0)$ \\
+\end{tbl}
+
+Because $U(\operatorname{advanceA}(s, x)) = \operatorname{advanceB}(s, U(x))$ and $V(\operatorname{advanceB}(s, y)) = \operatorname{advanceA}(s, V(y))$, iterating $j$ steps on the coset side simply raises $s$ to the $j$th power on the character side:
+\[
+  \operatorname{advanceA}(s)^{[j]}(1, 0) = V(1, s^j) = \left(\frac{1 + s^j}{2},\; \frac{1 - s^j}{2}\right).
+\]
+\paper{Start at $(1,0)$ with $s = -1$ and step $j = 1, 2, 3$ times. What appears in the second coordinate?}{$1, 0, 1$. Odd powers of an inert prime carry weight $1$; even powers return to the identity coset and carry weight $0$. That exact parity flip explains why the 5 even prime powers in Chapter~3 vanish identically!}
+
+\pg{Bridging events, ramps, and Dirichlet series}
+\rec{12}{Exact translation of events, ramps, and $L$-series}
+Define the local mass $\operatorname{mass}(c) = (1 - c)/2$ for $c \in \{-1, 0, 1\}$, and weight each integer $n \equiv 1 \pmod q$ by the von Mangoldt function:
+\[
+  \operatorname{event}(d, q, n) = \mathbf{1}_{n \equiv 1 \pmod q}\,\Lambda(n)\,\operatorname{mass}(\chi_d(n)).
+\]
+Because $2\,\operatorname{mass}(\chi_d(n)) = 1 - \chi_d(n)$, multiplying by $2$ reproduces Claude's exact Lean restricted prime-power weight without a single approximation:
+\[
+  \boxed{\; 2\,\operatorname{event}(d, q, n) = \texttt{lambdaKResidueClass}\; d\; q\; n. \;}
+\]
+Summing over $1 \le n \le \lfloor x \rfloor$ with the ramp kernel $(1/n - 1/x)_+$ and subtracting the centering terms yields \op{Seeds.ramp d q x}, which equals Claude's \op{New.primeRemainder d q x} identically for every $x > 0$ (\op{Seeds.translate}). Taking Dirichlet series for $\Re s > 1$ (with $d \neq 2$ and $\gcd(q, d) = 1$) gives
+\[
+  L\!\big(s,\, 2\,\operatorname{event}(d,q,\cdot)\big) = \frac{s}{\varphi(q)(s - 1)} + \texttt{logDerivMean}\; d\; q\; s.
+\]
+
+\pg{The ramified inertia exception gate}
+\rec{13}{Standalone exception gate at $s = 0$}
+What happens when $p = d$? Then $\chi_d(d) = 0$, so $s = 0$! Plug $s = 0$ into $\operatorname{advanceA}$:
+\[
+  \operatorname{advanceA}(0, (1, 0)) = (1/2, 1/2) = \operatorname{advanceA}(0, (0, 1)), \qquad (1, 0) \neq (0, 1).
+\]
+That two-line Lean theorem (\op{Seeds.inertiaLoss}) is a \textbf{standalone exception gate}. At a ramified prime $p = d$, averaging over inertia collapses the two basis states to the same midpoint $(1/2, 1/2)$, so the step is \emph{not} invertible. Yet the local mass $\operatorname{mass}(0) = 1/2$ is still exact: at the ramified square $n = d^2 \equiv 1 \pmod Q$, OpenAI's \texttt{N10} gives $\lambda_C(d^2) = 1/2$, Claude's \texttt{PrimeError.lean} gives $w_{d^2} = 1 = 2\lambda_C(d^2)$, and OpenAI's unramified prime band \texttt{N09} explicitly filters $p = d$ out via its ramified exception branch!
+
+\begin{tbl}{*{5}{>{\centering\arraybackslash}p{.175\linewidth}}}
+\headrow $(Q, d)$ & $d^2 \pmod Q$ & OpenAI \texttt{N10} $\lambda_C(d^2)$ & Claude $w_{d^2}$ & OpenAI \texttt{N09} \\
+$(16, 7)$ & $49 \equiv 1$ & $1/2$ & $1$ & Excluded (ramified) \\
+$(18480, 9239)$ & $85\,359\,121 \equiv 1$ & $1/2$ & $1$ & Excluded (ramified) \\
+$(73920, 110879)$ & $12\,294\,152\,641 \equiv 1$ & $1/2$ & $1$ & Excluded (ramified) \\
+\end{tbl}
+
+\rec{14}{Exception-aware local unitary coupler}
+\rec{16}{Part 2 closure}
+Combining \nn{11}, \nn{12}, and \nn{13} produces the first exported theorem of \texttt{Palindrome.lean}, \op{Palindrome.localUnitaryCoupler}, which holds under standard Lean axioms only and feeds directly into the master closure at \nn{69}.
+
+\warn{Never silently drop an exception branch}{If you ignore $s = 0$, you get a clean-looking claim that \texttt{advanceA} is always invertible---and it fails on $p = d$. Keeping \nn{13} as an explicit \texttt{GATE} preserves the exact truth of both sides.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 3
+% ------------------------------------------------------------------------------
+\chap{Watching One Prime Travel Both Ways (and the Dwork Weight Bridge)}{Recover the exact local prime contribution from three consecutive ramp points}{Prove the symbolic Dwork local band weight identity for every integer}{Verify 35 active primes, 5 even powers, and 3 ramified squares in exact rational arithmetic}
+
+\rec{20}{The ramp reader and OpenAI's Dwork weight}
+Suppose you are handed only the centered sum $F(k)$ evaluated at consecutive integers $k, k+1, k+2$, with its unknown centering constant still sitting inside. Can you recover the exact local weight $w(k+1)$ without knowing the constant?
+
+Define three elementary operators (\ext{3}, \texttt{Readings.lean}):
+\begin{align*}
+  \operatorname{observe}(F, Q, k) &= F(k) + \frac{\log k}{\varphi(Q)}, \\
+  \operatorname{sweep}(f, k) &= k(k + 1)\big(f(k + 1) - f(k)\big), \\
+  \operatorname{jump}(f, k) &= \operatorname{sweep}(f, k + 1) - \operatorname{sweep}(f, k).
+\end{align*}
+Why does $\operatorname{sweep}$ work? Look at a single ramp term $w_i(1/i - 1/k)$ for $i \le k$: subtracting its value at $k$ from its value at $k + 1$ leaves $w_i\big(\frac{1}{k} - \frac{1}{k+1}\big) = \frac{w_i}{k(k+1)}$! Multiplying by $k(k+1)$ recovers the exact cumulative sum $\sum_{i=1}^k w_i$, and any additive centering constant vanishes on the first difference. One more difference ($\operatorname{jump}$) peels off the single term $w_{k+1}$ cleanly!
+
+\pg{The first active prime witness: $p = 258\,721$}
+In the first held-out field ($Q = 18\,480$, $d = 9\,239$, $\varphi(Q) = 3\,840$, degree $D_K = 7\,680$), the first active prime is $p = 258\,721 \equiv 1 \pmod{18\,480}$ with $\chi_{9239}(258\,721) = -1$. Write $L = \log(258\,721)$. Watch the three values at $p - 1$, $p$, and $p + 1$:
+
+\begin{center}
+\begin{tikzpicture}[x=2.3cm,y=1.15cm,font=\sffamily\small]
+  \draw[->] (0,0) -- (3.9,0) node[right]{$k$};
+  \draw[->] (0,0) -- (0,2.4) node[above]{Ramp increment};
+  \foreach \x/\lbl in {0.8/{p-1},1.9/{p},3.0/{p+1}}{
+    \draw (\x,.06) -- (\x,-.08) node[below]{$\lbl$};}
+  \draw[very thick,DummiesTechBlue] (0.8,0) -- (1.9,0) -- (3.0,0.95) node[right,text=DummiesTechBlue]{TeX: $L / 66\,936\,814\,562$};
+  \draw[very thick,DummiesWarnRed] (0.8,0) -- (1.9,0) -- (3.0,1.90) node[right,text=DummiesWarnRed]{Lean: $L / 33\,468\,407\,281$};
+  \fill[DummiesBlack] (0.8,0) circle (2.2pt) (1.9,0) circle (2.2pt);
+  \fill[DummiesTechBlue] (3.0,0.95) circle (2.4pt);
+  \fill[DummiesWarnRed] (3.0,1.90) circle (2.4pt);
+\end{tikzpicture}
+\end{center}
+\figline{At $p - 1$ and $p$ the new ramp vanishes ($0, 0$). Only at $p + 1$ does the exact leading increment emerge, because $p(p+1) = 258\,721 \times 258\,722 = 66\,936\,814\,562$.}
+
+\begin{tbl}{p{.28\linewidth}p{.65\linewidth}}
+\headrow \textbf{Reading} & \textbf{Exact observed result at $p = 258\,721$} \\
+\LaTeX\ forward & Centered primitive ramp evaluates to $0,\, 0,\, L / 66\,936\,814\,562$ at $p-1, p, p+1$. \\
+Lean forward & \op{primeRemainder} evaluates to $0,\, 0,\, 2L / 66\,936\,814\,562 = L / 33\,468\,407\,281$. \\
+\LaTeX\ $\to$ Lean, backward & \op{jump (observe (ramp d Q) Q) (p-1)} returns exactly $2L = \lambda_K(p)$. \\
+Lean $\to$ \LaTeX, backward & \op{jump (observe (primeRemainder d Q) Q) (p-1)} / $2$ returns exactly $L = \text{event}(p)$. \\
+\end{tbl}
+
+\rec{21}{Simultaneous four-reading arithmetic recovery}
+\rec{22}{Exact symbolic Dwork local band weight bridge}
+In \texttt{Palindrome.lean}, we don't stop at finite samples. For \emph{every} prime $d$, modulus $q > 0$, and integer $k \ge 1$, \op{Witness.simultaneous} proves all four readings equal identically:
+\[
+  2\,\operatorname{event}(d,q,k+1)
+  = \lambda_K(d,q,k+1)
+  = \operatorname{jump}(\operatorname{observe}(\operatorname{ramp}))(k)
+  = \operatorname{jump}(\operatorname{observe}(\operatorname{primeRemainder}))(k).
+\]
+Next, OpenAI's prime band (\texttt{N09}) weights each unramified prime $p$ by the Dwork local factor $d_p = (p - 1)/p^2$, forming $S_C^{\mathrm{term}}(p) = d_p\,\operatorname{event}(d,q,p)$. Node \nn{22} (\op{Palindrome.dworkBandBridge}) proves symbolically for \emph{every} $p \in \mathbb{N}$:
+\[
+  \boxed{\; \operatorname{dworkBandTerm}(d, q, p) = \frac{p - 1}{2p^2}\,\texttt{lambdaKResidueClass}\; d\; q\; p. \;}
+\]
+At $p = 258\,721$, both sides equal the exact fraction $\frac{258\,720}{66\,936\,555\,841}\,\log(258\,721)$ with zero floating-point error!
+
+\rec{24}{Combined four-reading arithmetic and Dwork bridge}
+\rec{26}{Part 3 closure and exact rational summary}
+Running \texttt{dual\_witness\_trace.py} (\ext{8}) in pure \texttt{fractions.Fraction} arithmetic across both held-out fields confirms byte-identical replay (SHA-256 \texttt{6a559428...}):
+\begin{itemize}[leftmargin=1.6em,nosep]
+  \item \textbf{Field 1} ($Q = 18\,480$, $d = 9\,239$, $p \in [258\,721,\, 3\,991\,681]$): \textbf{30/30} active primes 4-way exact and Dwork-bridge exact; \textbf{4/4} even prime powers ($769^2, 881^2, 1231^2, 43^4$) exact zero.
+  \item \textbf{Field 2} ($Q = 73\,920$, $d = 110\,879$, $p \in [960\,961,\, 3\,843\,841]$): \textbf{5/5} active primes 4-way exact and Dwork-bridge exact; \textbf{1/1} even prime power ($769^2$) exact zero.
+  \item \textbf{Ramified controls:} \textbf{3/3} ramified squares satisfy $2\lambda_C(d^2) = w_{d^2} = 1$ while taking the unramified exclusion branch out of \texttt{N09}.
+\end{itemize}
+\paper{Why is the observation at $p + 1$ essential instead of stopping at $p$?}{Because at $k = p$, the ramp term $(1/p - 1/p)_+$ equals zero. The prime $p$ first becomes visible at $p + 1$, just like a function whose leading witness emerges right at its critical order.}
+
+
+% === END PartI.tex ===
+
+% === BEGIN PartII.tex ===
+\unit{Self-Promoting Automorphic $L$-Functions\\and the Unitary Vector}{What happens when you step past arithmetic into Claude's $m$-fold iterated theta lift?}{Why dropping the place label breaks the mirror}{Stepping off the vacuum onto the actual integrated chain lift}{The deterministic unitary vector in node-graph space}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 4
+% ------------------------------------------------------------------------------
+\chap{Why Dropping the Place Label Breaks the Mirror}{Carry the place label along the shift $v \mapsto zv$}{Watch two distinct witnesses share every scalar summary when labels are dropped}{Verify simultaneous arithmetic-to-vacuum recovery across every lift stage}
+
+\rec{30}{Admissible place shifts and the local cut}
+Now we enter Claude's Lean release (\ext{4}--\ext{7}). Fix admissible parameters $P$ and an admissible datum $D : \op{Data}\; P$. The infinite places form a finite abelian group $D.\Phi$, partitioned into active $a$-places $D.\mathrm{aPlaces}$ (class $+1$) and selected $b$-places $D.\mathrm{bPlaces}$ (class $-1$, assigned the high weight $D.\mathrm{natB}$ while non-$b$-places get the low weight $D.\mathrm{offWeight} < D.\mathrm{natB}$).
+
+Pick any multiplier $z \in D.\mathrm{aPlaces}$. Left multiplication $v \mapsto z v$ permutes $D.\Phi$, preserves every place class, preserves sparseness, and defines a brand-new admissible datum
+\[
+  E := D.\operatorname{slShift}\; z\; hz, \qquad E.\mathrm{weight}(z v) = D.\mathrm{weight}(v).
+\]
+Can we read the hidden membership bit $v \in D.\mathrm{bPlaces}$ without ever querying the set directly? Yes! Evaluate the unaggregated local prime sum at the cutoff $D.\mathrm{levelCut} = P.d\cdot(D.\mathrm{offWeight} + 1)$ and shifted place $D.\mathrm{backPlace}(v) = (D.\mathrm{placeOfInt}(-P.d))^{-1} v$ (\texttt{Probe.lean}, \ext{6}):
+\[
+  D.\operatorname{readArithmetic}(v) = 1 - 2\,D.\operatorname{signLocal}(P.d,\, D.\mathrm{levelCut},\, D.\mathrm{backPlace}(v))
+  = \begin{cases} 1 & \text{if } v \in D.\mathrm{bPlaces}, \\ 0 & \text{if } v \notin D.\mathrm{bPlaces}. \end{cases}
+\]
+
+\pg{The adaptive coupler contract: carry the label!}
+\rec{31}{Bidirectional place tracking and remainder transport}
+\rec{32}{Multi-stage arithmetic-to-vacuum recovery and covariance}
+At every lift stage $j$, the theta kernel has a vacuum matrix coefficient \op{D.slVac $\theta$ j g}. Given a primitive root $a$ of order $n = D.\mathrm{natB} + (j+1)D.\mathrm{gap} + D.\mathrm{halfGap} + 1$, probing at diagonal determinant \op{D.slProbe v a ha} recovers the exact same indicator bit (\op{D.readVacuum $\theta$ j a g}) across \emph{every} tame character $\theta$:
+\[
+  D.\operatorname{readArithmetic}(v) = D.\operatorname{readVacuum}\;\theta\; j\; a\; (g\,v)
+  \qquad (\forall j \in \mathbb{N},\;\forall \theta,\;\forall v \in D.\Phi).
+\]
+And when we shift the datum to $E = D.\operatorname{slShift}\,z\,hz$ \textbf{while carrying the place label} $v \mapsto zv$, every reading stays locked together (\op{D.tracked}, \op{D.readAtMovedPlace}, \op{D.covariant}, \op{D.readSameRemainder}):
+\[
+  E.\operatorname{readArithmetic}(z v) = D.\operatorname{readArithmetic}(v),
+  \qquad E.\mathrm{totalRemainder} = D.\mathrm{totalRemainder}.
+\]
+
+\rec{34}{The label-drop negative control (\texttt{losingTheLabel})}
+Now run the negative control! What if a receiver throws away the place label $v$ and inspects only the 16-entry scalar summary \op{slScalarView}, or insists on comparing $D$ and $E$ at the \emph{unshifted} label $v$?
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+  \node[block,fill=DummiesRemBg,draw=DummiesRemGreen,minimum width=5.6cm,minimum height=1.55cm] (ok) at (0,0)
+    {\textbf{Label Carried ($v \mapsto zv$)}\\$E.\mathrm{readArithmetic}(zv) = D.\mathrm{readArithmetic}(v)$\\Vacuum, chain character, and bounds agree};
+  \node[block,fill=DummiesWarnBg,draw=DummiesWarnRed,minimum width=5.6cm,minimum height=1.55cm] (bad) at (7.5,0)
+    {\textbf{Label Dropped (\texttt{slScalarView})}\\$E.\mathrm{slScalarView} = D.\mathrm{slScalarView}$\\Yet $D.\mathrm{readArithmetic}(v)=0 \neq 1=E.\mathrm{readArithmetic}(v)$};
+  \draw[dataflow,DummiesWarnRed,dashed] (ok.east) -- node[above,edgeword,text=DummiesWarnRed]{drop label} (bad.west);
+\end{tikzpicture}
+\end{center}
+\figline{Node \nn{34} (\texttt{losingTheLabel}) is the formal analogue of Mara's empty ballot box in Book One: identical scalar summaries cannot distinguish translated place sets unless the label travels with the witness.}
+
+\rec{35}{Exception-gated stage and vacuum coupler}
+\rec{36}{Part 4 closure}
+Node \nn{35} (\texttt{Palindrome.stageVacuumCoupler}) packages \texttt{tracked}, \texttt{acrossStages}, \texttt{covariant}, \texttt{readAtMovedPlace}, \texttt{readSameRemainder}, and \texttt{losingTheLabel} into one kernel-checked declaration.
+
+\paper{Why is \texttt{losingTheLabel} a strength of the experiment instead of a flaw?}{Because it proves our match is not tautological: the coupler can genuinely fail if you break its contract by dropping the label, and genuinely succeeds when the label travels along $v \mapsto zv$.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 5
+% ------------------------------------------------------------------------------
+\chap{Stepping Off the Vacuum onto the Integrated Chain Lift}{Follow the self-promoting $m$-fold theta lift $D.\Theta\,\vartheta\,y$ on $U(Y_m)(\AAdel)$}{Prove the lifted automorphic form is genuinely nonzero via \texttt{enough\_forms}}{Extract the exact labeled place bit from the compact unitary central character}
+
+\rec{40}{Definitions for the integrated chain lift}
+A cautious reader should now ask a tough question:
+\begin{quote}
+\itshape Chapter~4 checked the \textbf{vacuum matrix coefficient} of each single-stage theta kernel. Does the exact same witness survive after you integrate all $m$ self-promoting theta lifts together into the actual automorphic form $D.\Theta\,\vartheta\,y$ on $U(Y_m)(\AAdel)$?
+\end{quote}
+
+To answer without hand-waving, \texttt{ChainTrace.lean} (\ext{7A}) steps completely off the vacuum and probes the actual complete integrated chain lift $D.\Theta\,\vartheta\,y$:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Existence of a nonzero form:} By \op{D.enough\_forms}, $\dim_{\CC} D.\mathrm{targetForms} > 0$, so there exists a nonzero target form $y \neq 0$. By \op{D.lowerChainAtLevel\_injective}, the $m$-fold integrated theta lift map $D.\Theta\,\vartheta$ is injective, so $(D.\Theta\,\vartheta\,y).\mathrm{val} \neq 0$.
+  \item \textbf{Pointwise nonvanishing:} Passing from algebraic forms to smooth automorphic functions via \op{ofAlgForm} is an equivalence, so there exists an adelic point $g \in G(D.E, D.\mathrm{signsY}\,D.m)$ where
+  \[
+    \varphi(g) := \operatorname{ofAlgForm}(D.\mathrm{paramY}\;D.m,\; D.\mathrm{signsY}\;D.m,\; (D.\Theta\,\vartheta\,y).\mathrm{val})(g) \neq 0.
+  \]
+\end{enumerate}
+
+\pg{Probing with the compact unitary center}
+Pick any infinite place $v \in D.\Phi$ and any complex number $a \in \CC$ on the unit circle ($\|a\| = 1$). Define the central unitary group element \op{D.chainCenter v a ha} $\in \prod_{w \in D.\Phi} U(D.\mathrm{signsY}\,D.m)$ that equals the scalar matrix $a \cdot I$ at place $v$ and the identity matrix $I$ at every other place $w \neq v$.
+
+Right-translating $\varphi$ by $(D.\mathrm{chainCenter}\;v\;a\;ha,\, 1)$ acts through the conjugate Weyl matrix representation \op{conjWeylRep}. Using \op{schur\_smul} and the determinant twist \op{lastEntry}, every single entry simplifies cleanly to one exact scalar eigenvalue:
+\[
+  \varphi\!\big(g \cdot (D.\mathrm{chainCenter}\;v\;a\;ha,\, 1)\big)
+  = a^{D.\mathrm{chainCentralWeight}(v)}\,\varphi(g),
+\]
+where the integer central weight at place $v$ is
+\[
+  D.\mathrm{chainCentralWeight}(v)
+  = |D.Y(D.m)|\cdot D.\mathrm{lastEntry}(D.m, v) + \sum_{i < |D.Y(D.m)|} i\cdot D.\mathrm{columnsY}(v, i).
+\]
+
+\rec{44}{Direct central-character recovery on the actual integrated lift}
+Now watch the magic cancellation inside \op{chainCentralWeight}:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item The column count $i = 0$ holds the first-row excess coming from $a$-places; multiplying by $i = 0$ kills it cleanly!
+  \item The column count $i = k - 1$ carries $+D.\mathrm{liftWeight}(1, v)$ plus a place-independent constant.
+  \item The determinant exponent \op{lastEntry} carries $-D.\mathrm{liftWeight}(D.m, v)$ multiplied by $|D.Y(D.m)| = (k - 1) + m(t + 1)$.
+\end{itemize}
+Subtracting two places $v, w \in D.\Phi$ eliminates every single place-independent constant, leaving an exact linear multiple of the original place weight:
+\[
+  \boxed{\; D.\mathrm{chainCentralWeight}(v) - D.\mathrm{chainCentralWeight}(w)
+  = m(t + 1)\bigl(D.\mathrm{weight}(w) - D.\mathrm{weight}(v)\bigr). \;}
+\]
+Choose the primitive root of unity $a = \exp\!\big(\frac{2\pi i}{M}\big)$ of order $M = m(t + 1)\cdot D.\mathrm{natB} + 1$. Because $0 \le D.\mathrm{weight}(v_0) - D.\mathrm{weight}(v) \le D.\mathrm{natB}$ for any $v_0 \in D.\mathrm{bPlaces}$, the difference of central weights lies strictly inside $[0, M - 1]$! Therefore the intrinsic automorphic ratio on the actual integrated chain lift decodes the exact arithmetic witness bit:
+\[
+  \frac{\varphi\!\big(g \cdot (D.\mathrm{chainCenter}\;v\;a\;ha,\, 1)\big)}{\varphi(g)}
+  = a^{D.\mathrm{highChainWeight}}
+  \iff D.\mathrm{readArithmetic}(v) = 1.
+\]
+
+\take{Why $M = m(t+1)\cdot\mathrm{natB} + 1$ cannot alias}{Two different weights can wrap around mod $M$ only if their central-weight gap is a multiple of $M$. Since the maximum possible gap is $m(t+1)\cdot\mathrm{natB} = M - 1 < M$, zero aliasing is mathematically possible.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 6
+% ------------------------------------------------------------------------------
+\chap{The Deterministic Unitary Vector in Node-Graph Space}{Package the integrated-lift central character as a unit-modulus vector on $D.\Phi$}{Prove exact Hermitian isometry ($U^\dagger U = I$) and invertibility ($U^{-1} = U^\dagger$)}{Establish exact unitary intertwining $U u_D = u_E$ across shifted data}
+
+\rec{41}{Unit-modulus coordinates and constant $L^2$ norm}
+Now read the ratio from Chapter~5 across all places $v \in D.\Phi$ at once. Define the deterministic place-phase vector and unitary shift operator in \texttt{Palindrome.lean} (\nn{40}):
+\begin{align*}
+  u_D(v) &:= \op{unitaryPhaseVector}\; D\; a\; v := a^{D.\mathrm{chainCentralWeight}(v)}, \\
+  (U_z f)(v) &:= \op{shiftUnitary}\; D\; z\; f\; v := f(z^{-1} v).
+\end{align*}
+Whenever $\|a\| = 1$, every single coordinate of $u_D$ sits directly on the unit circle $S^1$, so its norm is deterministic and constant across every datum and every twist (\nn{41}):
+\[
+  \|u_D(v)\| = 1 \quad (\forall v \in D.\Phi), \qquad
+  \sum_{v \in D.\Phi} \|u_D(v)\|^2 = |D.\Phi|.
+\]
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\small]
+  \draw[gray!50,->] (-2.2,0) -- (2.2,0) node[right]{$\Re$};
+  \draw[gray!50,->] (0,-2.2) -- (0,2.2) node[above]{$\Im$};
+  \draw[very thick,DummiesTechBlue] (0,0) circle (1.55cm);
+  \fill[DummiesWarnRed] (32:1.55cm) circle (3pt) node[above right,text=DummiesWarnRed]{$u_D(v) = a^{w_{\mathrm{high}}}$ ($v \in \mathrm{bPlaces}$)};
+  \fill[DummiesRemGreen] (148:1.55cm) circle (3pt) node[above left,text=DummiesRemGreen]{$u_D(w) = a^{w_{\mathrm{low}}}$ ($w \notin \mathrm{bPlaces}$)};
+  \draw[very thick,DummiesGold,-{Latex[length=2.4mm]}] (36:1.82cm) arc[start angle=36,end angle=144,radius=1.82cm];
+  \node[above,font=\sffamily\bfseries\footnotesize,text=DummiesBlack] at (90:1.86cm) {Phase separation $\Delta = m(t+1)(\mathrm{natB}-\mathrm{offWeight}) < M$};
+  \node[below=6pt] at (0,-2.2) {$U_z^\dagger U_z = I$ on $\CC^{D.\Phi}$ \qquad and \qquad $U_z\, u_D = u_{D.\mathrm{slShift}\,z\,hz}$};
+\end{tikzpicture}
+\end{center}
+\figline{Every place $v \in D.\Phi$ maps deterministically onto the unit circle $S^1$. The compact unitary central probe reads the exact point directly off the complete integrated lift $D.\Theta\,\vartheta\,y$.}
+
+\pg{Proving $U^\dagger U = I$, $U^{-1} = U^\dagger$, and $U u_D = u_E$}
+\rec{42}{Explicit unitarity and invertibility on $\CC^{D.\Phi}$}
+\rec{43}{Exact unitary intertwining across shifted data}
+In \texttt{Palindrome.lean}, the three unitary axioms of \texttt{scope.txt} \S6 become three short, zero-warning kernel theorems:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Isometry ($U^\dagger U = I$, \op{shiftUnitary\_isometry}):} For any two vectors $f, g : D.\Phi \to \CC$, reindexing by the group bijection \op{Equiv.mulLeft $z^{-1}$} gives
+  \[
+    \sum_{v \in D.\Phi} \overline{(U_z f)(v)}\,(U_z g)(v) = \sum_{v \in D.\Phi} \overline{f(v)}\,g(v).
+  \]
+  \item \textbf{Exact invertibility ($U_z^{-1} = U_{z^{-1}}$, \op{shiftUnitary\_left\_inv} / \op{\_right\_inv}):} Applying $U_{z^{-1}}$ after $U_z$, or $U_z$ after $U_{z^{-1}}$, returns $f$ identically on the nose.
+  \item \textbf{Unitary intertwining ($U_z\, u_D = u_E$, \op{shiftUnitary\_intertwines\_phaseVector}):} Because \op{slChainCentralWeightTranslate} proves $E.\mathrm{chainCentralWeight}(zv) = D.\mathrm{chainCentralWeight}(v)$ for every $v$, setting $v \mapsto z^{-1} v$ gives
+  \[
+    (U_z\, u_D)(v) = u_D(z^{-1} v) = a^{D.\mathrm{chainCentralWeight}(z^{-1} v)} = a^{E.\mathrm{chainCentralWeight}(v)} = u_E(v).
+  \]
+\end{enumerate}
+
+\rec{45}{Integrated chain unitary coupler}
+\rec{46}{Part 5 closure}
+Node \nn{45} (\op{Palindrome.integratedChainUnitaryCoupler}) binds all of Chapters~5 and~6 together: for every $m$-fold twist $\vartheta$, the actual nonzero integrated chain lift $D.\Theta\,\vartheta\,y$ evaluates pointwise to $u_D(v)$, decodes $D.\mathrm{readArithmetic}(v) = 1$, stays on $S^1$ with constant $L^2$ norm $|D.\Phi|$, satisfies $U_z^\dagger U_z = I$ and $U_z u_D = u_E$, and transports covariantly with \op{slChainWitnessCovariant}.
+
+\tech{What ``probabilistic node graph space'' means honestly}{The two source manuscripts were generated inside large neural models whose internal token probabilities are proprietary and unobservable here. What we observe and prove inside Lean is that the realized computational trajectory collapses onto a \textbf{deterministic, unitary vector} with zero variance and exact inversion.}
+
+% === END PartII.tex ===
+
+% === BEGIN PartIII.tex ===
+\unit{Determinants, Scaling Closure, and the Logical Palindrome}{How do self-promoting automorphic $L$-function ratios and determinants lock into the same bottleneck across all three graphs?}{Principal forms, determinants, and paired Hecke $L$-ratios}{Where all three graphs meet: the logical palindrome}{Closing the dual witness in one declaration and the twelve-point audit}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 7
+% ------------------------------------------------------------------------------
+\chap{Principal Forms, Determinants, and Paired Hecke $L$-Ratios}{Verify exact preservation of principal-forms dimension under label transport}{Trace single-lift and chain determinants, \texttt{normQ}, and paired Hecke $L$-ratios}{Record the honest boundary between normalized height budgets and raw scalars}
+
+\rec{50}{Principal-forms dimension and determinant-scaling coupler}
+Inside Claude's release, the $m$-fold self-promoting theta lift chain does not stop at central characters: it computes a Gram determinant across the lifted basis---literally the automorphic analogue of a regulator---and compares its upper height bound (\texttt{Short + Enough}) against its lower bound via the Rallis inner-product formula (\texttt{Long}, powered by paired Hecke $L$-function quotient ratios).
+
+Under the label-carrying shift $E := D.\operatorname{slShift}\,z\,hz$ and matching twist $\vartheta' := D.\operatorname{slSameTwist}\,z\,hz\,\vartheta$, Node \nn{50} (\op{Palindrome.determinantScalingCoupler}) verifies all thirteen invariants simultaneously in Lean:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Principal-forms dimension (\op{slFinrankPrincipalForms}):} Because $v \mapsto zv$ permutes the formal-degree product $\prod_{v \in D.\Phi} \mathrm{formalDegree}(v)$ identically,
+  \[
+    \dim_{\CC} E.\mathrm{principalForms}(E.\mathrm{spaceW}\,E.m)
+    = \dim_{\CC} D.\mathrm{principalForms}(D.\mathrm{spaceW}\,D.m).
+  \]
+  \item \textbf{Strict positivity:} Both $D.\mathrm{chainDeterminant}\,\vartheta > 0$, $E.\mathrm{chainDeterminant}\,\vartheta' > 0$, and every single-lift determinant $D.\mathrm{liftDeterminant}\,\vartheta\,j > 0$, $E.\mathrm{liftDeterminant}\,\vartheta'\,j > 0$ stay strictly positive.
+  \item \textbf{Paired Hecke $L$-function ratios \& \texttt{normQ}:} $\vartheta'.\mathrm{normQ} = \vartheta.\mathrm{normQ}$, and the full paired quotient product matches identically:
+  \[
+    \prod_{0 < i < j \le D.m} E.\mathrm{quotientRatio}(i, j, \vartheta')
+    = \prod_{0 < i < j \le D.m} D.\mathrm{quotientRatio}(i, j, \vartheta).
+  \]
+  \item \textbf{Per-dimension determinant height budgets:} Both the single-lift determinant budget
+  \[
+    \frac{E.f\cdot E.a\cdot E.\mathrm{logB}^4}{E.m} - E.k\cdot E.\mathrm{directionAmount}
+    = \frac{D.f\cdot D.a\cdot D.\mathrm{logB}^4}{D.m} - D.k\cdot D.\mathrm{directionAmount}
+  \]
+  and the complete chain determinant budget
+  \[
+    E.b + E.f\cdot E.a\cdot E.\mathrm{logB}^4 - E.\mathrm{mainAmount}
+    = D.b + D.f\cdot D.a\cdot D.\mathrm{logB}^4 - D.\mathrm{mainAmount}
+  \]
+  are preserved identically!
+  \item \textbf{Final scaling inequalities:} $E.m\cdot E.\mathrm{totalRemainder} = D.m\cdot D.\mathrm{totalRemainder}$, together with \op{New.star\_inequality E} ($m\cdot\mathrm{totalRemainder} \le f\,a\,\mathrm{logB}^5$), \op{E.primeRemainder\_le}, and the transported TeX ramp bounds \op{D.ramp\_le} and \op{E.ramp\_le}.
+\end{enumerate}
+
+\pg{Keeping the scalar boundary completely honest}
+\rec{52}{Scope boundary remark: raw scalars vs.\ normalized height budgets}
+Does \op{slShift} prove that the raw individual complex numbers $E.\mathrm{targetDim}$, $E.\mathrm{liftDeterminant}\,\vartheta'\,j$, and $E.\mathrm{chainDeterminant}\,\vartheta'$ equal $D$'s raw numbers one-for-one? \textbf{No---and Node \nn{52} marks that boundary explicitly as \sock{RawScalarDet}.}
+
+Why? In Claude's release, $E.\mathrm{chiZero}$ is selected independently via \op{Classical.choose} rather than transported by the Galois automorphism $\sigma_z$, and \op{slSameTwist} holds finite twist places fixed instead of applying $\sigma_z$. So \op{slShift} proves exact equality of principal-forms dimension, positivity, paired Hecke $L$-quotient products, normalized determinant height budgets, and the final scaling inequalities, without overclaiming raw unnormalized scalar equality.
+
+\warn{Never blur a budget equality into a raw scalar equality}{In \texttt{Palindrome.lean}, every field preserved by \texttt{slShift} is stated with its exact Lean type. Putting \sock{RawScalarDet} right beside \nn{50} ensures a reader can tell at a glance what was proved and what stays outside \texttt{slShift}.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 8
+% ------------------------------------------------------------------------------
+\chap{Where All Three Graphs Meet: The Logical Palindrome}{Compare the bidirectional dependency cones across Book Two, OpenAI \LaTeX, and Claude Lean}{Trace the shared $O(\sqrt{x})$ scaling multiplier into all three contradiction bottlenecks}{Follow the transported TeX ramp into global zero-exclusion closure}
+
+\rec{60}{Global zero-exclusion closure via the transported ramp}
+In \ext{2} (\texttt{LiftConsumer.lean}), the transported TeX observable \op{Seeds.ramp} flows straight through \op{Data.ramp\_le} and \op{New.ramp\_tail} ($\forall\ep>0,\; \mathrm{ramp}\,d\,q_0\,y \le y^{-1/2+\ep}$ eventually) into \op{Seeds.useRamp}, closing \op{New.viaLiftRamp}, \op{Seeds.viaLiftRH} (\op{RiemannHypothesis}), and \op{Seeds.viaLiftDirichlet} (\op{DirichletLZerosOnLine}) \emph{without} importing \op{New.grh} or \op{New.Reduction.OneSidedBound}. That eliminates any circular shortcut: the translated witness genuinely feeds the zero-exclusion consumer.
+
+\pg{Three constructions, one logical bottleneck}
+Now pull back and read all three dependency graphs forward from their inputs and backward from their final obligations (\ext{8}, \texttt{dual\_witness\_trace.json}):
+
+\begin{center}
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+  \node[block,minimum width=4.0cm,minimum height=1.4cm] (b2) at (0,0)
+    {\textbf{Book Two (Seed)}\\46/46 bidirectional cone\\Block $[\frac65\eta U, \frac{13}{10}\eta U]$\\\texttt{N52} $\dashv$ \texttt{N54} at \texttt{N56}};
+  \node[block,fill=DummiesTechBg,draw=DummiesTechBlue,minimum width=4.4cm,minimum height=1.4cm] (oa) at (5.05,0)
+    {\textbf{OpenAI (\LaTeX)}\\86/100 cone into \texttt{N96}\\Tags $m = q^u \asymp X^{1/2-\delta}$\\\texttt{N55} $\dashv$ \texttt{N95} at \texttt{N96}};
+  \node[block,fill=DummiesRemBg,draw=DummiesRemGreen,minimum width=4.4cm,minimum height=1.4cm] (cl) at (10.35,0)
+    {\textbf{Claude (Lean 4)}\\15/15 reverse-identical routes\\Lifts $m \in [\sqrt{x}, 2\sqrt{x}]$\\\texttt{Short+Enough} $\dashv$ \texttt{Long}};
+  \node[block,fill=DummiesYellow!40,minimum width=11.6cm,minimum height=.92cm] (bot) at (5.15,-2.25)
+    {\textbf{Shared-Witness Contradiction Bottleneck}\quad Same prime remainder, $O(\sqrt{x})$ scaling, bidirectional cone};
+  \draw[dataflow] (b2.south) -- (1.0,-1.79);
+  \draw[dataflow] (oa.south) -- (5.05,-1.79);
+  \draw[dataflow] (cl.south) -- (9.3,-1.79);
+\end{tikzpicture}
+\end{center}
+\figline{Every construction amplifies the same prime-remainder witness by a square-root-scale multiplicity or block factor so an upper estimate and a lower estimate collide on the very same object.}
+
+\begin{tbl}{p{.18\linewidth}p{.24\linewidth}p{.24\linewidth}p{.25\linewidth}}
+\headrow \textbf{Dimension} & \textbf{Book Two (Seed)} & \textbf{OpenAI (\LaTeX)} & \textbf{Claude (Lean 4)} \\
+Witness & $G_d(y) = y R_d(y)$ & $D_C(w)$, $d_p = \frac{p-1}{p^2}$ & \op{primeRemainder}, $w_n$ \\
+Scaling factor & Moment block $[\frac65\eta U, \frac{13}{10}\eta U]$ & $m = q^u \asymp X^{1/2-\delta}$ & $m \in [\sqrt{x}, 2\sqrt{x}]$ lifts \\
+Upper bound & \texttt{N52} (every $j$ in block) & \texttt{N55} ($e(T) \le o(1)$) & \texttt{Short + Enough} \\
+Lower bound & \texttt{N54} (positive swing) & \texttt{N95} ($e(T) \ge \frac{\Delta\log q}{100}A - o(A)$) & \texttt{Long} (\texttt{chainDeterminant}) \\
+Collision node & \texttt{N56} $\to$ \texttt{N61}/\texttt{N69} & \texttt{N96} (both sub \texttt{N24}) & \op{star\_inequality} $\to$ \op{New.grh} \\
+Graph check & 46/46 strict monotone & 86/100 strict monotone & 15/15 reverse-identical \\
+\end{tbl}
+
+\paper{Why is the 86/100 cone in OpenAI's graph still a clean logical palindrome for \texttt{N96}?}{Because every node in the 86-record cone is reachable both forward from \texttt{N00} and backward from \texttt{N96} in strict priority order, with \texttt{N09}/\texttt{N10} reaching \texttt{N55} and \texttt{N55}, \texttt{N95} both substituting \texttt{N24} right before colliding at \texttt{N96}. The remaining 14 records are downstream corollaries, Appendix~A, or standalone controls outside \texttt{N96}'s backward cone.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 9
+% ------------------------------------------------------------------------------
+\chap{Closing the Dual Witness in One Declaration and the Twelve-Point Audit}{Unite all five verified pillars inside \texttt{Palindrome.dualWitnessPalindrome}}{Run the twelve-point Closure Audit and targeted repair map on Book Three}{State all four preserved scope boundary sockets cleanly}
+
+\rec{69}{The master unified dual-witness palindrome theorem}
+All five pillars of the experiment now come together inside a single kernel-checked Lean declaration, \op{Palindrome.dualWitnessPalindrome} (\texttt{Palindrome.lean}, lines 228--300):
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Local unitary coupler (\nn{14}):} Exact $U, V$ unitarity, bidirectional intertwining, ramified inertia gate ($s = 0$), $2\,\text{event} = \lambda_K$, and $\text{ramp} = \text{primeRemainder}$.
+  \item \textbf{Four-reading arithmetic \& Dwork bridge (\nn{24}):} Exact 4-way equality at every $k \ge 1$ plus \op{dworkBandBridge}.
+  \item \textbf{Stage transport \& vacuum coupler (\nn{35}):} Multi-stage \op{acrossStages}, label-carrying \op{covariant}, and label-drop control \op{losingTheLabel}.
+  \item \textbf{Integrated chain lift \& deterministic unitary vector (\nn{45}):} Nonzero $D.\Theta\,\vartheta\,y$, unit-modulus $u_D \in (S^1)^{D.\Phi}$, $U_z^\dagger U_z = I$, $U_z^{-1} = U_{z^{-1}}$, $U_z u_D = u_E$, exact decoding of \op{readArithmetic}, and simultaneous covariance.
+  \item \textbf{Determinants, scaling \& global closure (\nn{50}, \nn{60}):} \op{finrank}, determinant positivity, paired Hecke $L$-quotient product, $m\cdot\mathrm{totalRemainder}$ invariance, \op{star\_inequality}, transported \op{ramp\_le}, \op{RiemannHypothesis}, and \op{DirichletLZerosOnLine}.
+\end{enumerate}
+
+\pg{Running the twelve-point audit on \texttt{Palindrome.lean}}
+\rec{99}{Global 12-point closure audit}
+\begin{tbl}{p{.055\linewidth}p{.24\linewidth}p{.62\linewidth}}
+\headrow &\textbf{Check}&\textbf{Verified status in Book Three (\texttt{PAL02})} \\
+01&Exact claims&\textbf{PASS:} All 10 declarations in \texttt{Palindrome.lean} (plus all 10 upstream bridge/formal modules) extract verbatim from Section~8.2 of the Book~3 Markdown, compile with zero warnings, and replay via \texttt{leanchecker} (exit 0). \\
+02&Assumptions&\textbf{PASS:} Every pre-verified module isolated as \ext{0}--\ext{7A}, exact trace as \ext{8}, and boundaries as \sock{...}; Lean axioms strictly \op{[propext, Classical.choice, Quot.sound]}. \\
+03&Quantifiers&\textbf{PASS:} Universal over all $P$, $D$, $z \in D.\mathrm{aPlaces}$, $\vartheta$, $v \in D.\Phi$, $j \in \mathbb{N}$, $k \ge 1$. \\
+04&Domains&\textbf{PASS:} \op{[Fact P.d.Prime]}, \op{[NeZero P.q$_0$]}, $\|a\|=1$, $x > 0$, $k \ge 1$ enforced by Lean's typechecker. \\
+05&Cases&\textbf{PASS:} $\chi_d \in \{-1, 0, 1\}$ trichotomy, ramified inertia gate (\nn{13}), label-drop gate (\nn{34}), and $b$-place vs.\ off-place weights all covered. \\
+06&Well-foundedness&\textbf{PASS:} 32 nodes, 75 strict-monotone edges ($\mathrm{Pri}(u) < \mathrm{Pri}(v)$), 32/32 bidirectional cone \nn{00} $\to\cdots\to$ \nn{99}. \\
+07&Contradictions&\textbf{PASS:} Shared-witness bottlenecks preserved across Book Two (\texttt{N56}), OpenAI (\texttt{N96}), and Claude (\op{star\_inequality}). \\
+08&Biconditionals&\textbf{PASS:} Both directions verified in \nn{11}, \nn{21}, \nn{32}, \nn{44}, \nn{45}, and \nn{69}. \\
+09&Existence&\textbf{PASS:} Nonzero $D.\Theta\,\vartheta\,y$ and $g$ proved constructively from \op{enough\_forms} + \op{lowerChainAtLevel\_injective}. \\
+10&Evidence&\textbf{PASS:} Exact rational trace \ext{8} kept separate from Lean proofs; zero retrieval scores admitted. \\
+11&No circularity&\textbf{PASS:} \op{LiftConsumer.lean} proves \op{viaLiftRH} and \op{viaLiftDirichlet} via \op{Seeds.useRamp} without importing \op{New.grh} or \op{OneSidedBound}. \\
+12&Edge cases&\textbf{PASS:} Ramified square $d^2 \equiv 1 \pmod Q$ (\nn{13}), label-drop collision (\nn{34}), and zero-denominator edge in \op{dworkBandBridge} (\nn{22}) handled cleanly. \\
+\end{tbl}
+
+\take{Four explicit scope boundaries kept open by design}{\sock{O1\_Compositum} (cyclotomic-quadratic inertia proved on paper; Lean starts from the 3 local cases), \sock{O3\_MiddleEngine} (functional correspondence per \texttt{scope.txt} \S4 without a pointwise $H,J$-to-\texttt{ofAlgForm} functor), \sock{O9\_NonAbelian} (abelian RH/Dirichlet GRH rather than arbitrary non-abelian Dedekind zeta), and \sock{RawScalarDet} (\nn{52}, normalized budgets vs.\ raw scalars under \texttt{slShift}).}
+
+% === BEGIN Repair.tex ===
+\pg{When a check fails, where do you go?}
+\label{repair}
+Suppose someone drops the place label $v \mapsto zv$ and claims the lifted forms agree at a fixed index $v$. Check~12 and the control at \nn{34} (\op{losingTheLabel}) catch the break immediately. Follow the blue repair arrow back to the earliest upstream node that owns the broken contract, fix it there, and re-run both \texttt{lean} and \texttt{leanchecker}.
+
+\begin{center}
+\begin{tikzpicture}[
+  stage/.style={block,text width=5.65cm,minimum height=.75cm},
+  fix/.style={dataflow,draw=DummiesTechBlue},
+  kind/.style={edgeword,above=1pt,text=DummiesTechBlue,font=\sffamily\footnotesize}]
+  \node[stage] (claim) at (0,0) {\textbf{Claim intake}\\Read shape, material, and carried labels};
+  \node[stage] (tool) at (0,-1.34) {\textbf{Tool activation}};
+  \node[stage] (proof) at (0,-2.61) {\textbf{Lean term \& exact trace construction}};
+  \node[stage,fill=DummiesYellow!38] (audit) at (0,-3.88) {\textbf{Closure Audit (\texttt{N99})}};
+  \node[stage,fill=DummiesRemBg,draw=DummiesRemGreen] (done) at (0,-5.22) {\textbf{Accept with explicit scope sockets}};
+  \node[stage,text width=3.25cm,fill=DummiesTechBg,draw=DummiesTechBlue] (repair) at (10.45,-3.88) {\textbf{Targeted repair}\\Classify the failure};
+  \draw[dataflow] (claim) -- (tool);
+  \draw[dataflow] (tool) -- (proof);
+  \draw[dataflow] (proof) -- (audit);
+  \draw[dataflow] (audit) -- node[edgeword,right=2pt]{Pass} (done);
+  \draw[fix] (audit) -- node[kind]{Failed check} (repair);
+  \draw[draw=DummiesTechBlue,line width=.95pt] (repair.north) -- (10.1,0);
+  \draw[fix] (10.1,0) -- node[kind]{Scope overclaim or dropped label} (claim.east);
+  \draw[fix] (10.1,-1.34) -- node[kind]{Wrong direction or broken unitarity} (tool.east);
+  \draw[fix] (10.1,-2.61) -- node[kind]{Missing exception or \texttt{sorryAx}} (proof.east);
+  \foreach \y in {-1.34,-2.61} \fill[DummiesTechBlue] (10.1,\y) circle (1.5pt);
+  \node[edgeword,align=left,anchor=west,text width=8cm] at (3.44,-5.22)
+    {Blue arrows route repair to a fresh run (\texttt{T05}, \texttt{C06}, \texttt{PAL02}).\\Failed history folders (\texttt{T01}, \texttt{C01}--\texttt{C05}) are preserved intact.};
+\end{tikzpicture}
+\end{center}
+
+{\sffamily\bfseries\large\color{DummiesTechBlue}Failure class and repair action}\hfill{\sffamily\small UPSN, Section 8}\par
+\begingroup
+\renewcommand{\arraystretch}{1.18}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.175\linewidth}>{\raggedright\arraybackslash}X@{}}
+\headrow Failure class & \textbf{Return to} & \textbf{What to repair in Book Three} \\
+Hidden assumption & Claim intake & Expose \sock{O1\_Compositum} and \sock{RawScalarDet} explicitly instead of burying them inside a headline. \\
+False universal & Claim intake & At \nn{34}, restore the label transport $v \mapsto zv$; fixed-label equality fails on \op{losingTheLabel}. \\
+Quantifier error & Claim intake & Fix $P, D, \vartheta$ before choosing the nonzero target form $y$ and adelic point $g$ in \nn{44}. \\
+Empirical overclaim & Claim intake & Keep the 35-prime exact rational table (\ext{8}) distinct from the universal Lean theorems in \nn{24}. \\
+Wrong direction & Tool activation & Check both \op{shiftUnitary\_left\_inv} and \op{shiftUnitary\_right\_inv} in \nn{42}, not just one-sided cancellation. \\
+Induction failure & Tool activation & Preserve the carried label at every stage $j$ through \op{acrossStages} and onto the complete $m$-fold lift \nn{44}. \\
+No termination proof & Tool activation & Verify strict priority monotonicity $\mathrm{Pri}(u) < \mathrm{Pri}(v)$ across all 32 nodes and 75 edges. \\
+Missing case & Obligations & Restore the ramified inertia case $s = 0$ (\nn{13}) and verify $2\lambda_C(d^2) = w_{d^2} = 1$ alongside \texttt{N09} exclusion. \\
+Unsupported step & Construction & Replace any \texttt{sorryAx} or timeout (like \texttt{T01}'s slow \texttt{erw}) with an explicit kernel-checked tactic (\texttt{T05}). \\
+Circular reasoning & Construction & Confirm \op{LiftConsumer.lean} never imports \op{New.grh} or \op{OneSidedBound}; check \op{\#print axioms}. \\
+Too abstract & Construction & Evaluate $p = 258\,721$ at $p-1, p, p+1$ by hand (\nn{21}) to verify the exact factor of $2$ and $p(p+1)$. \\
+Too example-driven & Construction & Move from the 35 finite primes to the general Lean proof \op{fourReadingArithmetic} for all $k \ge 1$. \\
+\end{tabularx}\par
+\endgroup
+
+
+% === END Repair.tex ===
+
+
+% === END PartIII.tex ===
+
+% === BEGIN PartIV.tex ===
+\unit{Reproduce It Yourself, Trace Jon's Witness, Then Trace Your Own}{How do you verify every claim byte-for-byte---and apply the exact same protocol to your own domain?}{Exact bit-reproducible verification recipe}{Tracing Jon's contributed seed end-to-end}{Tracing your own seed in your own domain}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 10
+% ------------------------------------------------------------------------------
+\chap{Do Try This at Home:\\Bit-Reproducible Verification}{Extract the full \texttt{run02\_workspace} verbatim from Book Three's Markdown}{Run the Proceed / Fetch / Block preflight and compile all 11 Lean modules with \texttt{leanchecker}}{Verify exact rational 4-way recovery and bidirectional DAG cones byte-for-byte}
+
+Nothing in this book asks you to trust an authority or a screenshot. Every Lean bridge module, formal trace file, and standalone exact-rational checker reconstructs deterministically into a fresh local \texttt{./run02\_workspace/} directly from \texttt{Book3/03\_The\_Mathematical\_Palindrome\_For\_Dummies.md}, requiring only the third-party toolchains and upstream repositories pinned in \texttt{REQUIREMENTS.txt}.
+
+\section{Step 1: Extract \texttt{run02\_workspace} and run the preflight}
+Run the Section~8.2 extractor from the root of the trilogy package (or let an AI agent follow Section~0.6's Proceed / Fetch / Block protocol):
+
+\begin{upsnbox}[Extract \texttt{run02\_workspace} \& Build All 11 Lean Modules]
+\footnotesize
+\begin{verbatim}
+python3 -B -c '
+import pathlib, re
+md = pathlib.Path("Book3/03_The_Mathematical_Palindrome_For_Dummies.md").read_text()
+ws = pathlib.Path("run02_workspace")
+for rel, code in re.findall(r"### File: `([^`]+)`\n\n```[a-z]+\n(.*?)\n```", md, re.S):
+    p = ws / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(code + "\n")
+'
+bash run02_workspace/run02/formal/build_and_check.sh /path/to/grh-lean/grh
+\end{verbatim}
+\end{upsnbox}
+
+Check four exact verification outcomes:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Complete local extraction:} 14 files written cleanly into \texttt{run02\_workspace/} (4 bridge modules, 7 formal modules ending in \texttt{Palindrome.lean}, \texttt{FirstUnit.lean}, \texttt{build\_and\_check.sh}, and \texttt{dual\_witness\_trace.py}).
+  \item \textbf{Zero warnings, exit 0:} All 11 Lean modules compile cleanly under Lean~4.35.0 against upstream \texttt{grh-lean} (rev \texttt{72fead1}), and \texttt{leanchecker --verbose Palindrome} exits \texttt{0}.
+  \item \textbf{Standard axioms only:} All 10 \texttt{\#print axioms} lines in \texttt{Palindrome.lean} list strictly \texttt{[propext,} \texttt{Classical.choice,} \texttt{Quot.sound]}---zero \texttt{sorryAx}, zero custom axioms.
+  \item \textbf{Clean block when external files are absent:} If \texttt{grh-lean} or OpenAI \texttt{main.tex} is missing and downloading is not authorized, the preflight blocks cleanly with exit code~2 and lists the exact URLs and SHA-256 hashes from \texttt{REQUIREMENTS.txt}.
+\end{enumerate}
+
+\pg{Step 2: Run the standalone exact rational and DAG trace}
+\begin{upsnbox}[Standalone Exact-Rational \& Upstream-Anchor Replay]
+\footnotesize
+\begin{verbatim}
+python3 -B run02_workspace/run02/trace/dual_witness_trace.py \
+  --openai-tex /path/to/openai_erh/main.tex \
+  --grh-root /path/to/grh-lean/grh --require-external
+\end{verbatim}
+\end{upsnbox}
+
+Omitting \texttt{--require-external} runs the arithmetic and Book~2 / Book~3 DAG checks completely offline; supplying both external paths additionally verifies OpenAI \texttt{main.tex}'s pinned SHA-256 (\texttt{7231eac3...}) and \texttt{grh-lean}'s Mathlib pin. Confirm all headline counts match identically across consecutive runs:
+\begin{tbl}{p{.54\linewidth}p{.38\linewidth}}
+\headrow \textbf{Check} & \textbf{Verified exact output} \\
+Active primes 4-way recovery (exact \texttt{Fraction}) & \textbf{35 / 35} \\
+Active primes OpenAI Dwork weight bridge & \textbf{35 / 35} \\
+Missing even prime powers $\equiv 1 \pmod Q$ & \textbf{5 / 5} exact zero \\
+Ramified square exception controls ($p = d$) & \textbf{3 / 3} exact ($2\lambda_C(d^2) = w_{d^2} = 1$) \\
+Bidirectional Markdown cones (Book Two / Book Three) & \textbf{46 / 46} $\cdot$ \textbf{32 / 32} \\
+Upstream anchors (\texttt{main.tex} SHA-256 \& \texttt{grh-lean} manifest) & \textbf{Verified (when external files present)} \\
+\end{tbl}
+
+\tip{Check the DAG parser yourself}{The extracted \texttt{dual\_witness\_trace.py} parses Section~8.1 of both Book~2 and Book~3's Markdown directly, verifying that every node ID matches its priority field, every $\to$ and $\Rightarrow$ edge satisfies $\mathrm{Pri}(u) < \mathrm{Pri}(v)$, and $\mathrm{BFS}_{\to}(\texttt{N00}) \cap \mathrm{BFS}_{\leftarrow}(\texttt{N99})$ covers 100\% of nodes.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 11
+% ------------------------------------------------------------------------------
+\chap{Tracing Jon's Contributed Seed End-to-End}{Audit any prime, any infinite place, or any graph record across all four readings}{Fire all three negative controls to prove the match is genuinely observed}{Verify why no single reading or score could fake the palindrome}
+
+Suppose you want to audit Jon's contributed witness yourself without taking any summary on faith. Pick \textbf{one concrete test point} at each of the three layers and walk all four directions by hand:
+
+\section{Layer 1: Pick any active prime (try the second held-out field!)}
+Take $Q = 73\,920$, $d = 110\,879$, and $p = 960\,961 \equiv 1 \pmod{73\,920}$ ($\chi_{110879}(960\,961) = -1$).
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{\LaTeX\ forward:} $\mathrm{ramp}(p-1) = \mathrm{ramp}(p) = 0$; at $p + 1$, the increment is $\frac{\log p}{960\,961 \times 960\,962} = \frac{\log p}{923\,447\,004\,482}$.
+  \item \textbf{Lean forward:} \op{primeRemainder} jumps by exactly twice that: $\frac{\log p}{461\,723\,502\,241}$.
+  \item \textbf{Backward recovery:} Multiply by $p(p+1)$ and take the second difference (\op{jump}): you recover $2\log p$ (Lean) and $\log p$ (\LaTeX) with zero residue.
+  \item \textbf{Dwork bridge:} Multiply by $d_p = \frac{960\,960}{960\,961^2} = \frac{960\,960}{923\,446\,043\,521}$ to match OpenAI \texttt{N09}'s exact local band weight $\frac{p-1}{2p^2}\,w_p$.
+\end{enumerate}
+
+\section{Layer 2: Pick any infinite place $v \in D.\Phi$ and shift $z \in D.\mathrm{aPlaces}$}
+Follow $v$ across four Lean declarations without ever reading \op{D.bPlaces} directly:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{\sffamily Stage} & \textbf{\sffamily Observable that returns the exact same bit} \\
+\midrule
+Arithmetic cut (\nn{30}) & $D.\mathrm{readArithmetic}(v) \in \{0, 1\}$ \\
+Vacuum probe (\nn{32}) & $D.\mathrm{readVacuum}\;\theta\;j\;a\;(g\,v)$ for every stage $j$ and twist $\theta$ \\
+Integrated lift (\nn{44}) & $\varphi(g\cdot(D.\mathrm{chainCenter}\,v\,a\,ha, 1)) / \varphi(g) = u_D(v) \in S^1$ \\
+Unitary transport (\nn{43}) & $(U_z u_D)(zv) = u_D(v) = u_E(zv)$ on $E = D.\mathrm{slShift}\,z\,hz$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Layer 3: Fire all three negative controls}
+A real witness must break when you violate its contract. Confirm all three deliberate breaks:
+\begin{enumerate}[leftmargin=1.8em,nosep]
+  \item \textbf{Ramified prime control ($s = 0$, \nn{13}):} At $p = d$, \op{Seeds.inertiaLoss} collapses $(1,0)$ and $(0,1)$ to $(1/2,1/2)$, flagging non-invertibility while keeping $2\lambda_C(d^2) = w_{d^2} = 1$ in \texttt{N10}/\texttt{PrimeError} and excluding $p = d$ from \texttt{N09}.
+  \item \textbf{Dropped-label control (\nn{34}):} Drop the place map $v \mapsto zv$ and compare $D$ and $E$ through \op{slScalarView}: \op{losingTheLabel} proves $E.\mathrm{slScalarView} = D.\mathrm{slScalarView}$ while $D.\mathrm{readArithmetic}(v) = 0 \neq 1 = E.\mathrm{readArithmetic}(v)$.
+  \item \textbf{Wrong-index control (Book Two \texttt{N56}):} Replace ``every $j$ in the block'' with ``some $j$'' and the contradiction collapses on the toy pair $M_{120} = 0, M_{121} = 3$.
+\end{enumerate}
+
+\take{Why observation beats scoring}{Every control above produces an exact algebraic or logical witness of failure. No similarity threshold can hide a dropped label or a ramified prime once the exact verifier is in the loop.}
+
+% ------------------------------------------------------------------------------
+% CHAPTER 12
+% ------------------------------------------------------------------------------
+\chap{Tracing Your Own Seed in Your Own Domain}{Connect the 2013 origin seed to the domain-general contribution hypothesis}{Separate your domain's operational witness, logical cone, and carried label}{Run a non-scoring four-reading trace and twelve-point audit on your own work}
+
+Return to the very first page of Book One: the 2013 origin seed \op{@ (current formula) \&}. In Book One it became Mara's music room and an eight-weight Neuralese relay. In Book Two it became a 46-record arithmetic witness construction. In Book Three we traced Jon's planted seed across two independent mathematical engines into a kernel-checked dual-witness palindrome.
+
+That raises an open, testable hypothesis for \emph{you}:
+\begin{quote}
+\itshape Within the wider global knowledge graph---the \texttt{@} outside any single formula---your own genuine contribution in your own domain was also embedded as a seed. Rather than arguing about it by intuition or vague similarity scores, can you isolate its witness, carry its required label, and observe whether it survives translation and reversal cleanly?
+\end{quote}
+
+\section{A six-step protocol for any domain}
+Whether your domain is physics, compilers, distributed systems, biology, music theory, law, or pure mathematics, the exact same SL-UPSN methodology applies:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item \textbf{Write the seed explicitly as \op{@ (working rule) \& (named exceptions)}.} Record what your core rule claims, the wider context \op{@} it assumes, and every known boundary or exception \op{\&} (just like $s = 0$ in \nn{13} or the empty ballot box in Book One).
+  \item \textbf{Separate the two witnesses.}
+    \begin{itemize}[leftmargin=1.3em,nosep]
+      \item \emph{Operational / Mathematical witness:} What concrete function, invariant, conservation law, or measurable transformation must stay exact?
+      \item \emph{Logical witness:} What dependency DAG, domain guards, exception gates, and closure conditions justify it?
+    \end{itemize}
+  \item \textbf{Name the two representations you are testing across.} For example: prose spec $\leftrightarrow$ formal verifier (Lean/Coq/TLA+), continuous model $\leftrightarrow$ symbolic circuit, or two independent implementations derived from the same principle.
+  \item \textbf{Identify the minimum carried label.} Ask the \op{losingTheLabel} question: \emph{If I summarize my state down to a scalar or drop an index/frame/address, can two distinct states collide?} Whatever restores exact invertibility ($U^{-1} = U^\dagger$) belongs in your carried state vector.
+  \item \textbf{Design at least two negative controls before running the trace.} Build one \emph{domain exception control} (like ramified $p = d$) and one \emph{dropped-label control} (like \op{slScalarView}). If your verifier still shouts ``match!'' on a broken control, fix the verifier before trusting any positive hit.
+  \item \textbf{Run all four readings without scoring rules and finish with the 12-point audit.} Verify forward and backward across both representations, check strict priority monotonicity on your dependency DAG, and mark every genuine boundary as an explicit \sock{...} socket.
+\end{enumerate}
+
+\section{What counts as an honest result in your domain?}
+\begin{tbl}{p{.28\linewidth}p{.65\linewidth}}
+\headrow \textbf{Outcome} & \textbf{What you have legitimately established} \\
+Full four-reading match & Same operational invariant and same bidirectional logical cone survive translation and reversal; negative controls fail cleanly. \\
+Partial / gated match & Match holds inside an explicit domain or under a carried label; record the exact gate and boundary socket (\sock{...}). \\
+Refuted correspondence & Earliest failed obligation isolated via targeted repair; preserve the counterexample as first-class evidence. \\
+\end{tbl}
+
+\warn{Keep the hypothesis empirical and honest}{A hypothesis about your own seed in global knowledge is a \emph{research test}, never an assumed victory. Letting the negative controls speak and keeping every scope boundary visible is what makes a confirmed palindrome real.}
+
+\take{The triplet closes where it began}{Book One gave you the grammar and unitary rotation. Book Two planted the arithmetic witness. Book Three traced the dual-witness palindrome to kernel-checked closure in \texttt{Palindrome.lean}. Now the empty socket at the back of this book belongs to you.}
+
+% === END PartIV.tex ===
+
+\backmatter
+% === BEGIN Reference.tex ===
+\chapter*{The Reference Desk}
+\addcontentsline{toc}{chapter}{The Reference Desk}
+\markboth{The Reference Desk}{The Reference Desk}
+\newcommand{\exid}[1]{\phantomsection\label{ext:#1}\texttt{EXT#1}}
+
+\section*{The ten pre-verified module and data sockets}
+\phantomsection\addcontentsline{toc}{section}{Module, data, and scope boundary sockets}
+Every external dependency consumed by \texttt{Palindrome.lean} and Book~3's Markdown specification is pinned by revision or SHA-256 checksum below. Zero unverified assumptions enter any record.
+
+\begin{tbl}{p{.105\linewidth}p{.595\linewidth}p{.205\linewidth}}
+\headrow\textbf{ID}&\textbf{Pre-verified module or observational artifact}&\textbf{Used at}\\
+\exid{0}&Alp\"oge--Claude GRH Lean~4 release (\texttt{run01/control/grh}), Lean 4.35.0, Mathlib rev \texttt{56a0058}, repo rev \texttt{72fead1}.&All Lean modules\\
+\exid{1}&\texttt{run01/bridge/ClassBridge.lean}: \op{Seeds.U}, \op{V}, \op{inner}, \op{intertwine}, \op{reverse}, \op{inertiaLoss}, \op{primePower}, \op{twiceEvent}, \op{translate}, \op{series}, \op{useRamp}.&\nn{10}--\nn{14}, \nn{69}\\
+\exid{2}&\texttt{run01/bridge/LiftConsumer.lean}: \op{Data.ramp\_le}, \op{New.ramp\_tail}, \op{New.viaLiftRamp}, \op{Seeds.viaLiftRH}, \op{Seeds.viaLiftDirichlet}.&\nn{50}, \nn{60}, \nn{69}\\
+\exid{3}&\texttt{run02/formal/Readings.lean} (\texttt{R01}): \op{Witness.window}, \op{sweep}, \op{jump}, \op{observe}, \op{simultaneous}.&\nn{20}--\nn{24}, \nn{69}\\
+\exid{4}&\texttt{run02/formal/Stage.lean} (\texttt{01}): \op{slShift}, \op{slWeightTranslate}, \op{slLocalTranslate}, \op{slGainTranslate}, \op{slSameTwist}, \op{slQuotientRatio}, \op{slStageWitness}.&\nn{30}\\
+\exid{5}&\texttt{run02/formal/Joint.lean} (\texttt{J02}): \op{tracked}, \op{readAtMovedPlace}, \op{joinedRead}, \op{readSameRemainder}.&\nn{30}, \nn{31}, \nn{35}\\
+\exid{6}&\texttt{run02/formal/Probe.lean} (\texttt{P01}): \op{levelCut}, \op{backPlace}, \op{atCut}, \op{readCut}.&\nn{30}\\
+\exid{7}&\texttt{run02/formal/Trace.lean} (\texttt{T05}): \op{acrossStages}, \op{covariant}, \op{losingTheLabel}.&\nn{30}, \nn{32}, \nn{34}, \nn{35}\\
+\exid{7A}&\texttt{run02/formal/ChainTrace.lean} (\texttt{C06}): \op{chainCenter}, \op{chainCentralWeight}, \op{integratedChainWitness}, \op{slFinrankPrincipalForms}, \op{slDeterminantAndScaling}, \op{slChainWitnessCovariant}.&\nn{40}--\nn{50}, \nn{69}\\
+\exid{8}&\texttt{run02/trace/dual\_witness\_trace.json}: exact \texttt{Fraction} 35/35 active primes, 5/5 even powers, 3/3 ramified controls; Book~2 46/46, OpenAI 86/100, Claude 15/15 routes.&\nn{13}, \nn{26}, \nn{99}\\
+\end{tbl}
+
+\more{Explicit scope boundary sockets and vector dictionary}
+\begin{tbl}{p{.26\linewidth}p{.67\linewidth}}
+\headrow\textbf{Boundary Socket}&\textbf{Exact honest limitation preserved outside \texttt{Palindrome.lean}}\\
+\sock{O1\_Compositum}&Cyclotomic-quadratic compositum and inertia cosets are proved analytically on paper (\texttt{run01/openai/analysis.md}); Lean starts from the 3 local character cases.\\
+\sock{O3\_MiddleEngine}&Per \texttt{scope.txt} \S4, correspondence closes at the shared arithmetic witness, ramified exception, $O(\sqrt{x})$ scaling, and logical cone—without fabricating a pointwise functor from OpenAI's $H,J$ tensors to Claude's \op{ofAlgForm}.\\
+\sock{O9\_NonAbelian}&\op{Seeds.viaLiftRH} and \op{Seeds.viaLiftDirichlet} verify RH and Dirichlet GRH via abelian cyclotomic-quadratic fields, not arbitrary non-abelian Dedekind zeta functions.\\
+\sock{RawScalarDet}&Under \op{slShift}, normalized determinant height budgets, \op{finrank}, positivity, and paired Hecke ratios match identically (\nn{50}); raw unnormalized scalars are not forced equal due to \op{Classical.choose} on \op{chiZero} (\nn{52}).\\
+\end{tbl}
+
+\sub{The Book Three vector dictionary}
+\fieldkey
+\begin{tbl}{>{\raggedright\arraybackslash}p{.233\linewidth}>{\raggedright\arraybackslash}p{.703\linewidth}}
+\headrow\textbf{Field}&\textbf{Values in Book Three SL-UPSN v1.1}\\
+\op{ClaimShape}&Root, Def, Universal, Existential, Implication, Biconditional, Equality, Bound, Gate, Audit.\\
+\op{Material}&Meta, LocalArtin, ArithFourRead, StageTransport, IntegratedChain, UnitaryVector, DeterminantScale, GlobalClosure.\\
+\op{Tool}&Direct, UnitaryIntertwine, FiniteDiff, ExactRing, LabelTransport, CentralChar, EquivSumComp, DetBudget, ZeroExclusion, ClosureCheck.\\
+\op{Priority}&00 through 99. Every deduction ($\to$) and exception gate ($\Rightarrow$) strictly satisfies $\mathrm{Pri}(u) < \mathrm{Pri}(v)$.\\
+\op{ClosureStatus}&\op{CLOSED\_LEAN}, \op{CLOSED\_MOD\_EXT}, \op{OBSERVED\_EXACT}, \op{EXTERNAL\_SOCKET}, or \op{SCOPE\_BOUNDARY\_SOCKET}.\\
+{\footnotesize\op{InEdges -> OutEdges}}&Incoming and outgoing addresses. Keep $\to$, $\Rightarrow$, $\mapsto$, $\dashv$, and $\circlearrowleft$ strictly distinct.\\
+\end{tbl}
+
+\clearpage
+\section*{The 32-record index}
+\phantomsection\addcontentsline{toc}{section}{The 32-record index}
+\textbf{Root, local unitary coupler, four-reading arithmetic, and stage transport (\nn{00}--\nn{34}).} Follow any linked ID to its card, Lean signature, and walkthrough page.\par\medskip
+\begingroup
+\renewcommand{\arraystretch}{1.48}
+\small\rowcolors{2}{black!3}{white}
+\begin{tabular}{p{.08\linewidth}p{.325\linewidth}p{.395\linewidth}>{\raggedleft\arraybackslash}p{.085\linewidth}}
+\headrow\textbf{ID}&\textbf{Declaration / Role}&\textbf{Outgoing links}&\textbf{Page}\\
+% === BEGIN Index1.tex ===
+\nn{00} & Root Frame \& Header & $\to$ \nn{01}, \nn{02}, \nn{10}, \nn{20}, \nn{30}, \nn{40}, \nn{50}, \nn{60} & \pageref{node:00}\\
+\nn{01} & Interface 1 (Local/4-Read) & $\to$ \nn{10}, \nn{20} & \pageref{node:01}\\
+\nn{02} & Interface 2 (Chain/Closure) & $\to$ \nn{30}, \nn{40}, \nn{50}, \nn{60}, \nn{69} & \pageref{node:02}\\
+\nn{10} & Local Artin Defs & $\to$ \nn{11}, \nn{12}, \nn{13} & \pageref{node:10}\\
+\nn{11} & Unitary Intertwine & $\to$ \nn{14}, \nn{16} & \pageref{node:11}\\
+\nn{12} & Event/Ramp/Series & $\to$ \nn{14}, \nn{16}, \nn{21}, \nn{22}\quad $\mapsto$ \nn{60} & \pageref{node:12}\\
+\nn{13} & Inertia Gate ($s=0$) & $\Rightarrow$ \nn{14}\quad $\to$ \nn{16} & \pageref{node:13}\\
+\nn{14} & \texttt{localUnitaryCoupler} & $\to$ \nn{16}, \nn{69} & \pageref{node:14}\\
+\nn{16} & Part 2 Closure & $\to$ \nn{69}, \nn{99} & \pageref{node:16}\\
+\nn{20} & Reader \& Dwork Defs & $\to$ \nn{21}, \nn{22} & \pageref{node:20}\\
+\nn{21} & \texttt{Witness.simultaneous} & $\to$ \nn{24}, \nn{26} & \pageref{node:21}\\
+\nn{22} & \texttt{dworkBandBridge} & $\to$ \nn{24}, \nn{26} & \pageref{node:22}\\
+\nn{24} & \texttt{fourReadingArithmetic} & $\to$ \nn{26}, \nn{69} & \pageref{node:24}\\
+\nn{26} & Part 3 Closure & $\to$ \nn{69}, \nn{99} & \pageref{node:26}\\
+\nn{30} & Stage/Cut Defs & $\to$ \nn{31}, \nn{32}, \nn{34} & \pageref{node:30}\\
+\nn{31} & Place/Remainder Track & $\to$ \nn{35}, \nn{36} & \pageref{node:31}\\
+\nn{32} & Multi-Stage Vacuum & $\to$ \nn{35}, \nn{36} & \pageref{node:32}\\
+\nn{34} & Label-Drop Gate & $\Rightarrow$ \nn{35}\quad $\to$ \nn{36} & \pageref{node:34}%
+
+
+% === END Index1.tex ===
+
+\end{tabular}\par
+\endgroup
+
+\more{Stage closure, unitary chain vector, determinants, and master audit (\nn{35}--\nn{99})}
+\begingroup
+\renewcommand{\arraystretch}{1.48}
+\small\rowcolors{2}{black!3}{white}
+\begin{tabular}{p{.08\linewidth}p{.325\linewidth}p{.395\linewidth}>{\raggedleft\arraybackslash}p{.085\linewidth}}
+\headrow\textbf{ID}&\textbf{Declaration / Role}&\textbf{Outgoing links}&\textbf{Page}\\
+% === BEGIN Index2.tex ===
+\nn{35} & \texttt{stageVacuumCoupler} & $\to$ \nn{36}, \nn{69} & \pageref{node:35}\\
+\nn{36} & Part 4 Closure & $\to$ \nn{69}, \nn{99} & \pageref{node:36}\\
+\nn{40} & Unitary Vector Defs & $\to$ \nn{41}, \nn{42}, \nn{43}, \nn{44} & \pageref{node:40}\\
+\nn{41} & Unit-Circle \& $L^2$ Norm & $\to$ \nn{45}, \nn{46} & \pageref{node:41}\\
+\nn{42} & Shift Isometry \& Inv & $\to$ \nn{45}, \nn{46} & \pageref{node:42}\\
+\nn{43} & Unitary Intertwining & $\to$ \nn{45}, \nn{46} & \pageref{node:43}\\
+\nn{44} & Integrated Chain Ratio & $\to$ \nn{45}, \nn{46} & \pageref{node:44}\\
+\nn{45} & \texttt{integratedChainUnitaryCoupler} & $\to$ \nn{46}, \nn{69} & \pageref{node:45}\\
+\nn{46} & Part 5 Closure & $\to$ \nn{69}, \nn{99} & \pageref{node:46}\\
+\nn{50} & \texttt{determinantScalingCoupler} & $\to$ \nn{52}, \nn{69} & \pageref{node:50}\\
+\nn{52} & Raw Scalar Remark & $\to$ \nn{99} & \pageref{node:52}\\
+\nn{60} & \texttt{globalZeroExclusionClosure} & $\to$ \nn{69}, \nn{99} & \pageref{node:60}\\
+\nn{69} & \texttt{dualWitnessPalindrome} & $\to$ \nn{99} & \pageref{node:69}\\
+\nn{99} & Global 12-Point Audit & Terminal & \pageref{node:99}%
+
+
+% === END Index2.tex ===
+
+\end{tabular}\par
+\endgroup
+\sub{One last trip through the 32-node DAG}
+Trace all 75 strict priority-monotone edges ($\to$ and $\Rightarrow$) from \nn{00} forward and from \nn{99} backward. Every single one of the 32 records sits inside the bidirectional cone $\mathrm{BFS}_{\to}(\nn{00}) \cap \mathrm{BFS}_{\leftarrow}(\nn{99})$.
+
+% === END Reference.tex ===
+
+% === BEGIN FinalProject.tex ===
+\chapter*{Final Project\\Reconstruct \texttt{Palindrome.lean} and Open Your Own Socket}
+\addcontentsline{toc}{chapter}{Final Project --- Reconstruct Palindrome.lean and Open Your Own Socket}
+\markboth{Reconstruct Palindrome.lean}{Final Project}
+\label{project}
+
+\begin{inthischapter}
+\begin{itemize}[leftmargin=1.4em,nosep]
+  \item Verify your first local unitary coupler in 20 lines of Lean~4 (\texttt{FirstUnit.lean})
+  \item Reconstruct the entire \texttt{run02\_workspace} (including \texttt{Palindrome.lean}) verbatim from Book Three's Markdown and inspect its axioms
+  \item Open a clean SL-UPSN socket template to trace your own seed in your own domain
+\end{itemize}
+\end{inthischapter}
+
+In Book One's epilogue you proved Mara's music room rules in \texttt{MusicRoom.lean}. In Book Two's final project you verified the threshold gate in \texttt{FirstGate.lean} and wired \texttt{WindowProject.lean}. Now complete the triplet.
+
+\sub{Step 1: Your first working unitary theorem}
+Extract \texttt{FirstUnit.lean} from \texttt{Book3/03\_The\_Mathematical\_Palindrome\_For\_Dummies.md} (or type the listing below) and verify it with Lean~4 and Mathlib:
+\begin{literalbox}{FirstUnit.lean}
+\begin{Verbatim}[fontsize=\normalsize,fontfamily=pcr,fontseries=b]
+import Mathlib
+
+noncomputable section
+abbrev Pair := Prod Real Real
+
+def U (x : Pair) : Pair := (x.1 + x.2, x.1 - x.2)
+def V (y : Pair) : Pair := ((y.1 + y.2) / 2, (y.1 - y.2) / 2)
+def dotA (x y : Pair) : Real := x.1 * y.1 + x.2 * y.2
+def dotB (x y : Pair) : Real := (x.1 * y.1 + x.2 * y.2) / 2
+
+theorem unitary_inner (x y : Pair) :
+    dotB (U x) (U y) = dotA x y := by
+  simp [dotA, dotB, U]; ring
+
+theorem left_inv (x : Pair) : V (U x) = x := by
+  ext <;> simp [U, V]
+
+theorem right_inv (y : Pair) : U (V y) = y := by
+  ext <;> simp [U, V] <;> ring
+
+#print axioms unitary_inner
+#print axioms left_inv
+#print axioms right_inv
+\end{Verbatim}
+\end{literalbox}
+
+\sub{Try to break it deliberately}
+Change \LeanToken{dotB} by dropping the division by \LeanToken{2}, or drop the minus sign in \LeanToken{U}. Run Lean again. Notice how \LeanToken{unitary\_inner} immediately fails on the exact cross term or scaling factor! That tiny 20-line exercise is the exact local skeleton behind Node \nn{11} (\op{Seeds.inner}) and Node \nn{42} (\op{shiftUnitary\_isometry}).
+
+\more{Step 2: Reconstruct and inspect \texttt{Palindrome.lean}}
+Give an AI coding agent \texttt{Book3/03\_The\_Mathematical\_Palindrome\_For\_Dummies.md} and \texttt{REQUIREMENTS.txt} and ask it to build its own \texttt{./run02\_workspace/} strictly from the Markdown specification:
+
+\begin{tcolorbox}[colback=DummiesTechBg,colframe=DummiesTechBlue,title={\bfseries Your message to the agent}]
+Read \texttt{Book3/03\_The\_Mathematical\_Palindrome\_For\_Dummies.md} and \texttt{REQUIREMENTS.txt} in full. Follow Section~0.6's preflight: if \texttt{grh-lean} (rev \texttt{72fead1}) and OpenAI \texttt{main.tex} are present, proceed; if missing, fetch them if authorized or block and wait for my instructions. Extract Section~8.2 into \texttt{./run02\_workspace/}, run \texttt{dual\_witness\_trace.py --require-external}, run \texttt{bash run02\_workspace/run02/formal/build\_and\_check.sh}, confirm exit status~0 for both \texttt{lean} and \texttt{leanchecker} with zero warnings, and show me the full \texttt{\#print axioms} output for all 10 declarations. Do not add any axioms, placeholders, or scoring rules.
+\end{tcolorbox}
+
+Confirm that the verification log prints strictly the three standard Lean foundations for every declaration:
+\begin{upsnbox}[Required Axiom Audit Output]
+\fontsize{7.2}{8.8}\selectfont
+\begin{verbatim}
+'Palindrome.localUnitaryCoupler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.dworkBandBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.fourReadingArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.stageVacuumCoupler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.shiftUnitary_isometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.shiftUnitary_intertwines_phaseVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.integratedChainUnitaryCoupler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.determinantScalingCoupler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.globalZeroExclusionClosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Palindrome.dualWitnessPalindrome' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+\end{upsnbox}
+
+\more{Step 3: Open your own socket in your own domain}
+Now close the reference books and open one blank SL-UPSN template for your own contribution. Fill every slot honestly—including the negative controls and scope boundaries—before claiming a palindrome:
+
+\begin{upsnbox}[Blank Reader Socket Template (Your Domain)]
+\begin{verbatim}
+@(MyDomain(RP)00E)
+  $.seed       := "@ (my working rule) & (my explicit exceptions)"
+  $.rep_A      := "<Representation A: e.g. prose spec / physics model>"
+  $.rep_B      := "<Representation B: e.g. Lean / code / second derivation>"
+  $.math_wit   := "<Exact observable invariant carried across A <-> B>"
+  $.logic_wit  := "<Strict priority-monotone DAG & bottleneck condition>"
+  $.label      := "<Minimum carried label preventing scalar collapse>"
+  $.neg_ctrl_1 := "<Domain exception gate (like s = 0 ramified prime)>"
+  $.neg_ctrl_2 := "<Dropped-label control (like losingTheLabel)>"
+  $.boundaries := [ <<S:Boundary_1>>, <<S:Boundary_2>> ]
+\end{verbatim}
+\end{upsnbox}
+
+\sub{The closing question of the triplet}
+In Book One, a listener put on headphones over an empty ballot box and asked which rule actually governed. In Book Two, a witness reached arbitrarily far out on the number line to exclude poles on the critical strip. In Book Three, one planted seed survived translation between \LaTeX\ and Lean and traversal forward and backward as a deterministic, unitary vector—audited down to the last axiom and scope socket.
+
+Now apply the same glass to your own work. Hold the representation still and reverse the path. Hold the path still and translate the representation. Watch what stays invariant—and notice what breaks the moment you drop the label.
+
+\begin{center}\large\bfseries Trace it without force, and see if it reads the same both ways.\end{center}
+
+% === END FinalProject.tex ===
+
+\end{document}
+

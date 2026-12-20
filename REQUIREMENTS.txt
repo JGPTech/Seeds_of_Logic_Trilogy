@@ -1,0 +1,267 @@
+SEEDS OF LOGIC TRILOGY — EXTERNAL REQUIREMENTS
+==============================================
+
+This file accounts for every external software package, LaTeX package,
+Lean 4 toolchain, upstream Lean repository, Mathlib/Lake dependency,
+external manuscript, research paper, and non-bundled reference file
+required across Book 1, Book 2, and Book 3 that is not already provided
+in Book1/, Book2/, or Book3/.
+
+
+========================================================================
+1. SOFTWARE & SYSTEM TOOLCHAINS
+========================================================================
+
+1.1 PDF / LaTeX Build Toolchain (for compiling the three .tex files)
+------------------------------------------------------------------------
+Tested distribution : TeX Live 2023/Debian
+                      pdfTeX 3.141592653-2.6-1.40.25 (kpathsea 6.3.5)
+Official source     : https://tug.org/texlive/
+
+Debian / Ubuntu apt packages:
+    texlive-base
+    texlive-binaries
+    texlive-latex-base
+    texlive-latex-recommended
+    texlive-latex-extra
+    texlive-pictures
+    texlive-fonts-recommended
+    texlive-plain-generic
+    lmodern
+
+Exact LaTeX packages imported across Books 1, 2, and 3 (.tex union):
+    accsupp       (Books 2, 3)
+    amsmath       (Books 1, 2, 3)
+    amssymb       (Books 1, 2, 3)
+    array         (Books 1, 2, 3)
+    bm            (Books 2, 3)
+    booktabs      (Books 1, 2, 3)
+    enumitem      (Books 1, 2, 3)
+    fancyhdr      (Books 1, 2, 3)
+    fancyvrb      (Books 2, 3)
+    fontenc       (Books 1, 2, 3; option T1)
+    geometry      (Books 1, 2, 3)
+    graphicx      (Books 1, 2, 3)
+    hyperref      (Books 1, 2, 3)
+    iftex         (Books 1, 2, 3)
+    inputenc      (Books 1, 2, 3; option utf8)
+    lmodern       (Books 1, 2, 3)
+    longtable     (Books 1, 2, 3)
+    mathtools     (Books 1, 2, 3)
+    microtype     (Books 2, 3)
+    needspace     (Books 2, 3)
+    stringenc     (Books 2, 3)
+    tabularx      (Books 1, 2, 3)
+    tcolorbox     (Books 1, 2, 3; option most)
+    tikz          (Books 1, 2, 3)
+    titlesec      (Books 1, 2, 3)
+    xcolor        (Books 1, 2, 3; options table, dvipsnames)
+
+Exact TikZ libraries imported across Books 1, 2, and 3:
+    arrows.meta                (Books 1, 2, 3)
+    backgrounds                (Books 1, 2, 3)
+    calc                       (Books 1, 2, 3)
+    decorations.pathreplacing  (Books 2, 3)
+    fit                        (Books 1, 2, 3)
+    positioning                (Books 1, 2, 3)
+    shapes.geometric           (Books 1, 2, 3)
+
+Optional PDF inspection utilities (Poppler):
+    pdfinfo, pdftoppm (poppler-utils)
+
+1.2 Python & Standard CLI Utilities (Book 1 relay & Book 3 exact trace)
+------------------------------------------------------------------------
+Python              : Python 3 (tested: Python 3.12.3, https://www.python.org/)
+Third-party pip pkgs: None required. Uses Python standard library only:
+                      collections, fractions, hashlib, json, math,
+                      pathlib, re
+IEEE-754 arithmetic : Double-precision floating point (Book 1 Ch. 12)
+                      Exact rational fractions.Fraction (Book 3 Chs. 3, 10)
+POSIX utilities     : bash, sha256sum (GNU coreutils), /usr/bin/time, git
+Git                 : https://git-scm.com/downloads
+
+1.3 Lean 4, Elan, Lake & Kernel Replay Checker
+------------------------------------------------------------------------
+Installer           : https://lean-lang.org/install/
+Mathlib project docs: https://leanprover-community.github.io/install/project.html
+Tools               : elan, lake, lean, leanchecker
+
+Pinned Lean toolchains by book:
+  - Book 1 (MusicRoom.lean) : Lean 4 (4.35.0 or 4.36.0; no Mathlib required)
+  - Book 2 (FirstGate.lean, : Lean 4.36.0 + Mathlib 4.36.0
+            WindowProject)    https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+  - Book 3 (FirstUnit.lean, : Lean 4.35.0 (commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc)
+            Palindrome.lean)  + leanchecker (matching v4.35.0 build)
+
+
+========================================================================
+2. UPSTREAM LEAN 4 SOURCE & PINNED LAKE DEPENDENCIES (BOOK 3)
+========================================================================
+
+2.1 Alpöge–Claude GRH Lean 4 Release (Apache 2.0)
+------------------------------------------------------------------------
+Title               : The Generalized Riemann Hypothesis for Dirichlet
+                      L-functions, in Lean 4 (readable edition, grh/)
+Authors             : Levent Alpöge, with Claude (Anthropic)
+Repository (pinned) : https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh
+Archive ZIP         : https://github.com/lsernau/grh-lean/archive/72fead102f663d5c7a407964a13dc0cf9d977207.zip
+Repository commit   : 72fead102f663d5c7a407964a13dc0cf9d977207
+Background remark   : https://alpo.ge/remark.pdf
+Statements archive  : https://alpo.ge/statements_only.tar.gz (optional)
+Full build hardware : ~24 GB RAM, 1–2 hours on 12 cores after `lake exe cache get`
+
+2.2 Exact Pinned Lake Dependencies (from grh/lake-manifest.json)
+------------------------------------------------------------------------
+  mathlib
+    url : https://github.com/leanprover-community/mathlib4
+    rev : 56a005855ea17e0b0958f73ec801ae140b0a1679
+
+  batteries
+    url : https://github.com/leanprover-community/batteries
+    rev : 66e469188fe07963e5cf666c7d4433f45b8131c5
+
+  aesop
+    url : https://github.com/leanprover-community/aesop
+    rev : 4a174c490d8707121c4a9290800489f105d85e07
+
+  Qq (quote4)
+    url : https://github.com/leanprover-community/quote4
+    rev : dce0ad79c486cb1fb504af04f953c3466b0c6db8
+
+  proofwidgets (ProofWidgets4)
+    url : https://github.com/leanprover-community/ProofWidgets4
+    rev : df72b022e558978a1c50264cfc4d7fec86fa8e04
+
+  importGraph (import-graph)
+    url : https://github.com/leanprover-community/import-graph
+    rev : a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93
+
+  LeanSearchClient
+    url : https://github.com/leanprover-community/LeanSearchClient
+    rev : d6b4c7be5be75ec4917c873ac50c756dc1436372
+
+  plausible
+    url : https://github.com/leanprover-community/plausible
+    rev : dfa4f38190d07c37e315953e08b90fe2d95b3c24
+
+  Cli (lean4-cli)
+    url : https://github.com/leanprover/lean4-cli
+    rev : c24fe6078c630e89b489bffe59b3e20ac30d12c8
+
+Optional independent Lean proof checkers referenced by grh/README.md:
+  Comparator        : https://github.com/leanprover/comparator (v4.35.0)
+  Kernel checkers   : nanoda, con-leche, con-ron
+
+
+========================================================================
+3. EXTERNAL PRIMARY MATHEMATICAL MANUSCRIPT (BOOK 3)
+========================================================================
+
+Title               : The extended Riemann hypothesis for Dedekind zeta
+                      functions (11 December 2026)
+Author              : OpenAI
+License             : Apache 2.0 (https://github.com/openai/math/blob/main/LICENSE)
+PDF preprint        : https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf
+LaTeX source        : https://raw.githubusercontent.com/openai/math/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex
+Expected SHA-256    : 7231eac3da04b6f8792231b635667fc9b011441e90845778a89990e4068f2916
+                      (for main.tex, 11,823 lines / 145 printed pages)
+
+
+========================================================================
+4. CITED EXTERNAL RESEARCH PAPERS & TEXTBOOKS (ALL THREE BOOKS)
+========================================================================
+
+4.1 Book 1 — Neuralese & Latent Communication Research Trail
+------------------------------------------------------------------------
+[1] J. Foerster, I. A. Assael, N. de Freitas, and S. Whiteson (2016),
+    "Learning to Communicate with Deep Multi-Agent Reinforcement Learning."
+    https://arxiv.org/abs/1605.06676
+
+[2] J. Andreas, A. Dragan, and D. Klein (2017),
+    "Translating Neuralese," ACL 2017.
+    https://aclanthology.org/P17-1022/
+    https://aclanthology.org/P17-1022.pdf
+
+[3] J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals, and G. E. Dahl (2017),
+    "Neural Message Passing for Quantum Chemistry."
+    https://arxiv.org/abs/1704.01212
+
+[4] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+    Ł. Kaiser, and I. Polosukhin (2017),
+    "Attention Is All You Need."
+    https://arxiv.org/abs/1706.03762
+
+[5] R. Lowe, J. Foerster, Y.-L. Boureau, J. Pineau, and Y. Dauphin (2019),
+    "On the Pitfalls of Measuring Emergent Communication."
+    https://arxiv.org/abs/1903.05168
+
+[6] S. Hao, S. Sukhbaatar, D. Su, X. Li, Z. Hu, J. Weston, and Y. Tian (2024),
+    "Training Large Language Models to Reason in a Continuous Latent Space"
+    (Coconut).
+    https://arxiv.org/abs/2412.06769
+
+[7] J. Zou et al. (2025),
+    "Latent Collaboration in Multi-Agent Systems" (LatentMAS).
+    https://arxiv.org/abs/2511.20639
+
+[8] OpenAI / Korbak et al. (2025),
+    "Chain of Thought Monitorability" (cited in Book 1 Ch. 10).
+    https://cdn.openai.com/pdf/d57827c6-10bc-47fe-91aa-0fde55bd3901/monitoring-monitorability.pdf#page=8
+
+4.2 Book 2 — Analytic Number Theory References (Sockets EXT0–EXT10)
+------------------------------------------------------------------------
+[1] H. Davenport (2000),
+    Multiplicative Number Theory, 3rd ed., rev. H. L. Montgomery,
+    Graduate Texts in Mathematics 74, Springer, New York.
+    https://link.springer.com/book/9780387950976
+    (Backs EXT0, EXT1, EXT7)
+
+[2] D. R. Heath-Brown (1995),
+    "A mean value estimate for real character sums,"
+    Acta Arithmetica 72, no. 3, 235–275.
+    https://doi.org/10.4064/aa-72-3-235-275
+    (Backs EXT6 [Theorem 3] and EXT9 [Theorem 1])
+
+[3] H. Iwaniec and E. Kowalski (2004),
+    Analytic Number Theory,
+    AMS Colloquium Publications 53, Providence, RI.
+    https://search.worldcat.org/search?q=Iwaniec+Kowalski+Analytic+Number+Theory+2004
+    (Backs EXT0, EXT8 [Theorem 5.26], and EXT10 [Theorem 5.3 & Prop. 5.4])
+
+[4] J. Thorner and A. Zaman (2024),
+    "Refinements to the prime number theorem for arithmetic progressions,"
+    Mathematische Zeitschrift 306, Paper No. 54.
+    https://doi.org/10.1007/s00209-023-03414-3
+    https://arxiv.org/abs/2108.10878
+    (Backs EXT3 [Theorem 1.1 & (1.7)–(1.8)] and EXT4 [Siegel bound (1.2)])
+
+4.3 Book 3 — Primary Sources Under Experimental Trace
+------------------------------------------------------------------------
+Book 3 traces correspondence between the Alpöge–Claude Lean 4 GRH release
+(Section 2.1 above) and the OpenAI Dedekind ERH manuscript (Section 3
+above), inheriting Book 2's four analytic number theory references
+(Section 4.2 above) on the shared arithmetic witness branch.
+
+
+========================================================================
+5. LOCAL GENERATION NOTES (ZERO MISSING COMPANION FILES)
+========================================================================
+
+All book PDFs, standalone .tex sources, Book 1 raster figures
+(Book1/figures/*.jpg), and Markdown specifications are provided inside
+Book1/, Book2/, and Book3/. Every Lean companion file and verification
+script is generated locally directly from the provided files once the
+external third-party toolchains and upstream repositories in Sections
+1–3 above are installed:
+
+  - Book 1 : MusicRoom.lean extracts verbatim from Book1/01_Neuralese_For_Dummies.md
+             (and is printed in full in Book 1 Epilogue).
+  - Book 2 : FirstGate.lean and WindowProject.lean extract verbatim from
+             Section 8.2 of Book2/02_The_Riemann_Hypothesis_For_Dummies.md.
+  - Book 3 : Following Section 0.6's preflight (Proceed / Fetch / Block),
+             FirstUnit.lean, run01/bridge/*, run02/formal/* (including
+             Palindrome.lean and build_and_check.sh), and standalone
+             run02/trace/dual_witness_trace.py extract verbatim into
+             ./run02_workspace/ from Section 8.2 of
+             Book3/03_The_Mathematical_Palindrome_For_Dummies.md.
+
