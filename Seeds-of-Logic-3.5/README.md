@@ -1,5 +1,7 @@
 # Seeds of Logic
 
+Interactive walkthrough now live at https://jgptech.net/theory-of-everything/
+
 **Current state**
 
 Seeds of Logic 3.5 is a working research seed. The [interactive atlas](Graph.html) gives you 400 places to begin. Across seven recordings, 469 finite applications produced 47,362 histories on an RTX 3090. The full atlas run covers two applications per path. A separate LIN04 run follows one rule through 65 applications. The saved checkpoints let the next researcher continue from there.
